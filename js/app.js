@@ -1335,7 +1335,16 @@ header: `<header class="header">
         <button id="sidebarAddBtn" class="header-icon-link" type="button" title="Add video" aria-label="Add video"><svg class="header-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 8v8M8 12h8"/></svg></button>
         <a href="health.html" class="nav-link header-icon-link" data-page="health" title="Library Health" aria-label="Library Health"><svg class="header-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg></a>
         <button id="themeToggleBtn" class="theme-toggle header-icon-link" type="button" title="Switch dark / light mode" aria-label="Switch dark or light mode"><svg class="icon-sun" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg><svg class="icon-moon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
-        <a href="settings.html" id="sidebarSettingsBtn" class="nav-link header-icon-link" data-page="settings" title="Settings" aria-label="Settings"><svg class="header-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></a>
+        <div class="settings-menu-wrap">
+            <button id="settingsMenuBtn" class="nav-link header-icon-link" type="button" data-page="settings" title="Settings menu" aria-label="Settings menu" aria-haspopup="menu" aria-expanded="false"><svg class="header-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
+            <div id="settingsMenu" class="settings-menu" role="menu" hidden>
+                <div class="settings-menu-status" id="menuAccountStatus">Checking sign-in…</div>
+                <button type="button" role="menuitem" id="menuAuthBtn">Sign in</button>
+                <a role="menuitem" href="settings.html">Settings</a>
+                <button type="button" role="menuitem" id="menuThemeBtn">Light mode</button>
+                <button type="button" role="menuitem" id="menuShortcutsBtn">Keyboard shortcuts</button>
+            </div>
+        </div>
     </nav>
 
 </header>
@@ -6576,7 +6585,35 @@ function initializeSettings() {
 }
 
 // Wires up all Add/Edit-modal buttons, click-outside-to-close, and the Escape key shortcut.
+/* ==================== SETTINGS MENU (gear icon) ==================== */
+// The gear opens a small menu: account, Settings, light / dark mode and shortcuts.
+function initializeSettingsMenu() {
+    const button = $("settingsMenuBtn"), menu = $("settingsMenu");
+    if (!button || !menu) return;
+    const setOpen = open => { menu.hidden = !open; button.setAttribute("aria-expanded", String(open)); };
+    const updateTheme = () => { $("menuThemeBtn").textContent = document.documentElement.dataset.theme === "dark" ? "Light mode" : "Dark mode"; };
+
+    button.addEventListener("click", e => { e.stopPropagation(); setOpen(menu.hidden); updateTheme(); });
+    document.addEventListener("click", e => { if (!menu.contains(e.target) && e.target !== button) setOpen(false); });
+    document.addEventListener("keydown", e => { if (e.key === "Escape") setOpen(false); });
+
+    $("menuThemeBtn").addEventListener("click", () => { $("themeToggleBtn")?.click(); updateTheme(); setOpen(false); });
+    $("menuShortcutsBtn").addEventListener("click", () => { setOpen(false); setExtraModalOpen("shortcutsModal", true); });
+
+    const authBtn = $("menuAuthBtn"), status = $("menuAccountStatus");
+    if (window.VideoPinAuth) VideoPinAuth.onChange(user => {
+        status.textContent = user ? "Signed in: " + (user.email || "") : "Not signed in";
+        authBtn.textContent = user ? "Sign out" : "Sign in";
+    });
+    authBtn.addEventListener("click", () => {
+        setOpen(false);
+        if (VideoPinAuth.user()) VideoPinAuth.signOut();
+        else location.href = "login.html?next=" + encodeURIComponent(location.pathname.split("/").pop() || "index.html");
+    });
+}
+
 function initializeSharedEvents() {
+    initializeSettingsMenu();
     initializeDataPages();
     $("closeAddModal")?.addEventListener("click", closeAddVideoModal);
     $("cancelAddVideo")?.addEventListener("click", closeAddVideoModal);

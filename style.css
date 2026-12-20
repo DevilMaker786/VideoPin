@@ -4406,3 +4406,43 @@ body[data-page="settings"] .search-container { visibility: hidden; }   /* header
 /* Icon-only toolbar button (e.g. Clear empty fields) */
 .toolbar-icon-btn { display: inline-flex; align-items: center; justify-content: center; padding: 6px 8px; }
 .toolbar-icon-btn svg { width: 16px; height: 16px; }
+
+/* Settings menu (gear icon in the header) */
+.settings-menu-wrap { position: relative; display: inline-flex; }
+.settings-menu {
+    position: absolute;
+    right: 0;
+    top: calc(100% + 6px);
+    z-index: 1100;
+    min-width: 230px;
+    padding: 6px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    background: var(--surface-2);
+    box-shadow: 0 12px 32px rgb(0 0 0 / .35);
+}
+.settings-menu[hidden] { display: none; }
+.settings-menu-status {
+    margin-bottom: 4px;
+    padding: 8px 10px;
+    border-bottom: 1px solid var(--border);
+    color: var(--text-2);
+    font-size: 12px;
+}
+.settings-menu button,
+.settings-menu a {
+    display: block;
+    width: 100%;
+    padding: 8px 10px;
+    border: 0;
+    border-radius: 8px;
+    background: none;
+    color: var(--text);
+    font: inherit;
+    font-size: 13px;
+    text-align: left;
+    text-decoration: none;
+    cursor: pointer;
+}
+.settings-menu button:hover,
+.settings-menu a:hover { background: var(--surface-3); color: var(--text-strong); }
