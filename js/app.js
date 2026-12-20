@@ -389,6 +389,11 @@ async function pasteIntoField(targetId) {
     }
 
     // Saves a whole database file as documents: changed records are written, removed records are deleted.
+    // Progress of the task that is running (Clear / Replace). The Settings page reads it from GET /api/progress.
+    const task = { label: "", done: 0, total: 0, active: false };
+    function startTask(label) { Object.assign(task, { label, done: 0, total: 0, active: true }); }
+    function endTask() { task.active = false; }
+
     async function writeCollection(spec, coll, value) {
         const list = Array.isArray(value[spec.list]) ? value[spec.list] : [];
         const keep = new Map();
@@ -405,10 +410,13 @@ async function pasteIntoField(targetId) {
         const ops = [];
         existing.docs.forEach(d => { if (!keep.has(d.id)) ops.push({ del: true, ref: d.ref }); });
         keep.forEach((data, id) => ops.push({ del: false, ref: coll.doc(id), data }));
+        task.total += ops.length;
         for (let i = 0; i < ops.length; i += 400) {          // Firestore allows up to 500 writes per batch
+            const part = ops.slice(i, i + 400);
             const batch = fbDb.batch();
-            ops.slice(i, i + 400).forEach(op => op.del ? batch.delete(op.ref) : batch.set(op.ref, op.data));
+            part.forEach(op => op.del ? batch.delete(op.ref) : batch.set(op.ref, op.data));
             await batch.commit();
+            task.done += part.length;
         }
     }
 
@@ -1157,14 +1165,20 @@ async function pasteIntoField(targetId) {
             const day = new Date().toISOString().slice(0, 10);
             return { text, headers: { "Content-Disposition": `attachment; filename="videopin-${only || "all"}-${day}.json"` } };
         }
-        if (method === "POST" && path === "/api/import") return { ok: true, ...(await importData(body.data, { mode: body.mode, only: body.only || undefined })) };
+        if (method === "POST" && path === "/api/import") {
+            startTask(`${body.mode === "replace" ? "Replacing" : "Importing"} ${body.only || "all databases"}`);
+            try { return { ok: true, ...(await importData(body.data, { mode: body.mode, only: body.only || undefined })) }; }
+            finally { endTask(); }
+        }
+        if (method === "GET" && path === "/api/progress") return { ok: true, task: { ...task } };
 
         if (method === "GET" && path === "/api/video-files") return { ok: true, folder: "allVideos", paths: [] };
 
         if (path === "/api/clear-db" && method === "POST") {
             if (!KEYS.includes(body.only)) throw fail("Unknown database.", 400);
-            const remaining = await clearDatabase(body.only);
-            return { ok: true, remaining };
+            startTask(`Clearing ${body.only}`);
+            try { return { ok: true, remaining: await clearDatabase(body.only) }; }
+            finally { endTask(); }
         }
         if (path === "/api/clear-empty" && method === "POST") {
             for (const name of KEYS) await writeJsonFile(await getDataFolder(), FILES[name], data[name]);
@@ -6006,6 +6020,23 @@ function renderSettingsDatabaseRows() {
     }).join("");
 }
 
+// Runs a Clear or Replace and shows its progress (records written / deleted) while it runs.
+async function followProgress(run) {
+    const row = $("settingsDbProgressRow"), bar = $("settingsDbProgress");
+    const timer = setInterval(async () => {
+        try {
+            const { task } = await (await fetch("/api/progress")).json();
+            if (!task.active) return;
+            row.hidden = false;
+            bar.max = Math.max(task.total, 1);
+            bar.value = task.done;
+            showSettingsDbStatus(`${task.label}: ${task.done} of ${task.total} records`);
+        } catch { /* keep trying */ }
+    }, 200);
+    try { return await run(); }
+    finally { clearInterval(timer); row.hidden = true; }
+}
+
 function showSettingsDbStatus(message, isError = false) {
     const row = $("settingsDbStatusRow"), box = $("settingsDbStatus");
     if (!row || !box) return;
@@ -6037,7 +6068,7 @@ function initializeSettingsDatabaseRows() {
             if (!window.VideoPinAuth || !VideoPinAuth.user()) { showSettingsDbStatus("Sign in to clear a database.", true); return; }
             if (!confirm(`Clear ALL ${DB_LABELS[key].toLowerCase()}? A backup copy is saved first.`)) return;
             try {
-                const response = await fetch("/api/clear-db", { method: "POST", body: JSON.stringify({ only: key }) });
+                const response = await followProgress(() => fetch("/api/clear-db", { method: "POST", body: JSON.stringify({ only: key }) }));
                 const payload = await response.json().catch(() => ({}));
                 if (!response.ok) throw new Error(payload.error || "HTTP " + response.status);
                 await loadDatabase();
@@ -6061,7 +6092,7 @@ function initializeSettingsDatabaseRows() {
         if (mode === "replace" && !confirm(`Replace ${label} with the contents of "${file.name}"?\n\nA backup copy is saved first.`)) return;
 
         try {
-            const summary = await importDatabaseFile(file, { only: importTarget, mode });
+            const summary = await followProgress(() => importDatabaseFile(file, { only: importTarget, mode }));
             renderSettingsDatabaseRows();
             renderSettingsLibraryInfo();
             showSettingsDbStatus(describeImport(summary));
