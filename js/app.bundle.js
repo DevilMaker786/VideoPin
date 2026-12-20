@@ -6231,6 +6231,7 @@ function initializeSettingsDataFolder() {
 }
 
 function initializeSettingsDatabaseRows() {
+    renderSettingsDatabaseRows();          // draw the four rows (Videos, Stars, Companies, Tags)
     let importTarget = "";
     let importMode = "replace";
     $("settingsDbRows")?.addEventListener("click", async e => {
