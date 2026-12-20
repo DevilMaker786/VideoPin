@@ -1,0 +1,8 @@
+{
+  "nextId": 4,
+  "videos": [
+    {"id": 3, "title": "Dummy Video Three", "femaleStars": "Dummy Star A", "maleStars": "Dummy Star B", "studio": "Dummy Studio One", "distributor": "Dummy Distributor One", "date": "2026-12-01", "duration": "00:12:30", "views": 10, "tags": ["Dummy Tag"], "thumbnail": "", "local": "", "iafd": "", "data18": "", "website": "", "url1": "", "url2": "", "url3": "", "url4": "", "url5": "", "url6": "", "url7": ""},
+    {"id": 2, "title": "Dummy Video Two", "femaleStars": "Dummy Star A", "maleStars": "", "studio": "Dummy Studio Two", "distributor": "", "date": "2026-11-15", "duration": "00:08:05", "views": 4, "tags": ["Dummy Tag", "Sample"], "thumbnail": "", "local": "", "iafd": "", "data18": "", "website": "", "url1": "", "url2": "", "url3": "", "url4": "", "url5": "", "url6": "", "url7": ""},
+    {"id": 1, "title": "Dummy Video One", "femaleStars": "Dummy Star B", "maleStars": "Dummy Star C", "studio": "Dummy Studio One", "distributor": "", "date": "2026-10-20", "duration": "00:20:00", "views": 0, "tags": ["Sample"], "thumbnail": "", "local": "", "iafd": "", "data18": "", "website": "", "url1": "", "url2": "", "url3": "", "url4": "", "url5": "", "url6": "", "url7": ""}
+  ]
+}

@@ -1,0 +1,7 @@
+{
+  "items": [
+    {"name": "Dummy Studio One", "roles": ["studio"], "Thumbnails": "", "Website": "", "IAFD-Studios": "", "DATA 18-Studios": "", "URL 1": "", "URL 2": "", "URL 3": "", "URL 4": "", "URL 5": "", "URL 6": "", "URL 7": "", "URL 8": "", "URL 9": "", "URL 10": ""},
+    {"name": "Dummy Studio Two", "roles": ["studio"], "Thumbnails": "", "Website": "", "IAFD-Studios": "", "DATA 18-Studios": "", "URL 1": "", "URL 2": "", "URL 3": "", "URL 4": "", "URL 5": "", "URL 6": "", "URL 7": "", "URL 8": "", "URL 9": "", "URL 10": ""},
+    {"name": "Dummy Distributor One", "roles": ["distributor"], "Thumbnails": "", "Website": "", "IAFD-Distributors": "", "DATA 18-Distributors": "", "URL 1": "", "URL 2": "", "URL 3": "", "URL 4": "", "URL 5": "", "URL 6": "", "URL 7": "", "URL 8": "", "URL 9": "", "URL 10": ""}
+  ]
+}
