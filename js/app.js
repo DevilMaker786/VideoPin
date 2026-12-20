@@ -250,13 +250,13 @@ async function pasteIntoField(targetId) {
    keeps a copy in the browser so pages open at once. Writes need the owner's Google sign-in.
 ===================================================== */
 (function () {
-    const KEYS = ["videos", "stars", "companies", "tags"];
+    const KEYS = ["videos", "stars", "companies", "tags", "imageSettings"];
     const DEFAULTS = {
         videos: { nextId: 1, videos: [] },
         stars: { items: [] }, companies: { items: [] },
-        tags: { tags: [] }
+        tags: { tags: [] }, imageSettings: { items: [] }
     };
-    const FILES = { videos: "videos.json", stars: "stars.json", companies: "companies.json", tags: "tags.json" };
+    const FILES = { videos: "videos.json", stars: "stars.json", companies: "companies.json", tags: "tags.json", imageSettings: "imageSettings.json" };
     const SC_TYPES = ["female", "male", "studio", "distributor"];   // categories the Stars & Companies pages use
     const STAR_TYPES = ["female", "male"];                           // both live in the "stars" database
     const COMPANY_TYPES = ["studio", "distributor"];                 // both live in the "companies" database
@@ -362,7 +362,8 @@ async function pasteIntoField(targetId) {
         "videos.json":    { coll: "videos",    list: "videos", key: v => encodeURIComponent(String(v.title ?? "").trim()) || String(v.id ?? "") },
         "stars.json":     { coll: "stars",     list: "items",  key: s => encodeURIComponent(String(s.name ?? "").trim()) },
         "companies.json": { coll: "companies", list: "items",  key: c => encodeURIComponent(String(c.name ?? "").trim()) },
-        "tags.json":      { coll: "tags",      list: "tags",   key: t => encodeURIComponent(String(t.id ?? t.name ?? "").trim()) }
+        "tags.json":      { coll: "tags",      list: "tags",   key: t => encodeURIComponent(String(t.id ?? t.name ?? "").trim()) },
+        "imageSettings.json": { coll: "imageSettings", list: "items", key: i => encodeURIComponent(String(i.key ?? "").trim()) }
     };
 
     // Builds the same JSON shape the app already uses, from the documents of one collection.
@@ -1239,6 +1240,11 @@ async function pasteIntoField(targetId) {
         onChange(fn) { firebaseLoaded.then(() => { firebaseReady(); fbAuth.onAuthStateChanged(fn); }); }
     };
 
+    // Used by the page for the manual Fit / Fill choices (stored in the imageSettings database).
+    window.VideoPinImageFits = () => (data && data.imageSettings ? data.imageSettings.items : null);
+    window.VideoPinSaveImageFits = items => update("imageSettings", () => ({ items }));
+    window.VideoPinLoad = () => load();
+
     window.fetch = async function (input, init = {}) {
         const raw = typeof input === "string" ? input : (input && input.url) || "";
         if (!raw.startsWith("/api/")) return realFetch(input, init);
@@ -1803,7 +1809,7 @@ async function deleteVideoRecord(video) {
            is saved to Firebase backups first). */
 const DB_LABELS = {
     videos: "Videos", stars: "Stars (female & male)",
-    companies: "Companies (studios & distributors)", tags: "Tags"
+    companies: "Companies (studios & distributors)", tags: "Tags", imageSettings: "Image settings"
 };
 
 async function exportDatabase(only) {
@@ -4192,8 +4198,8 @@ function renderStarsCompanies() {
 const SC_FIT_STORAGE_KEY = "videopin.thumbFit";
 
 function readThumbFitMap() {
-    try { return JSON.parse(localStorage.getItem(SC_FIT_STORAGE_KEY) || "{}") || {}; }
-    catch { return {}; }
+    const items = VideoPinImageFits() || [];
+    return Object.fromEntries(items.map(item => [item.key, item.fit]));
 }
 
 function getThumbFit(type, name) {
@@ -4201,10 +4207,12 @@ function getThumbFit(type, name) {
 }
 
 function setThumbFit(type, name, mode) {
-    const map = readThumbFitMap();
-    if (mode === "crop") delete map[`${type}:${name}`];
-    else map[`${type}:${name}`] = mode;
-    try { localStorage.setItem(SC_FIT_STORAGE_KEY, JSON.stringify(map)); } catch { /* storage blocked: not saved */ }
+    const current = VideoPinImageFits();
+    if (!current) return;                                   // the database is not loaded yet
+    const key = `${type}:${name}`;
+    const items = current.filter(item => item.key !== key);
+    if (mode !== "crop") items.push({ key, fit: mode });
+    VideoPinSaveImageFits(items).catch(error => showNotice(`Could not save the image setting: ${error.message}`));
 }
 
 // True when a company name is in both the studios and the distributors databases.
@@ -4493,6 +4501,19 @@ function clearScHeaderActions() {
 }
 
 /* Fit / Fill buttons for a studio or distributor, shown in the details footer left of Edit. */
+// One-time move: Fit / Fill choices that were kept in this browser go into the imageSettings database.
+async function migrateLocalImageFits() {
+    let old = null;
+    try { old = JSON.parse(localStorage.getItem(SC_FIT_STORAGE_KEY) || "null"); } catch { old = null; }
+    if (!old || typeof old !== "object") return;
+    await VideoPinLoad();
+    const current = VideoPinImageFits() || [];
+    const have = new Set(current.map(item => item.key));
+    const added = Object.entries(old).filter(([key]) => !have.has(key)).map(([key, fit]) => ({ key, fit }));
+    if (added.length) await VideoPinSaveImageFits([...current, ...added]);
+    localStorage.removeItem(SC_FIT_STORAGE_KEY);
+}
+
 function renderScFitControls() {
     return `
         <div class="sc-align-controls" title="Thumbnail alignment (studios and distributors)">
@@ -6015,10 +6036,11 @@ function settingsDbCount(key) {
     if (key === "tags") return tagDatabase.length;
     if (key === "stars") return scDetails.female.size + scDetails.male.size;
     if (key === "companies") return new Set([...scDetails.studio.keys(), ...scDetails.distributor.keys()]).size;
+    if (key === "imageSettings") return (VideoPinImageFits() || []).length;
     return null;
 }
 
-const SETTINGS_DB_KEYS = ["videos", "stars", "companies", "tags"];
+const SETTINGS_DB_KEYS = ["videos", "stars", "companies", "tags", "imageSettings"];
 
 function renderSettingsDatabaseRows() {
     const container = $("settingsDbRows");
@@ -6543,6 +6565,7 @@ function initializeSettings() {
 
 // Wires up all Add/Edit-modal buttons, click-outside-to-close, and the Escape key shortcut.
 function initializeSharedEvents() {
+    migrateLocalImageFits().catch(error => console.error("Image settings move failed:", error));
     initializeDataPages();
     $("closeAddModal")?.addEventListener("click", closeAddVideoModal);
     $("cancelAddVideo")?.addEventListener("click", closeAddVideoModal);
