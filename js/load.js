@@ -23,12 +23,13 @@
         "18-sticky-offsets.js",
         "18b-sign-in-button.js",
         "18c-clear-empty.js",
+        "18d-settings-account.js",
         "17-main.js"
     ];
     // Version suffix so the browser fetches fresh copies after an update (bump with the page links).
     // Firebase SDK (Firestore + Google sign-in), loaded before the app scripts.
     const firebaseSdk = ["firebase-app-compat.js", "firebase-auth-compat.js", "firebase-firestore-compat.js"];
     for (const f of firebaseSdk) document.write('<script src="https://www.gstatic.com/firebasejs/10.14.1/' + f + '"><\/script>');
-    const version = "20261220f";
+    const version = "20261220g";
     for (const f of files) document.write('<script src="js/' + f + '?v=' + version + '"><\/script>');
 })();
