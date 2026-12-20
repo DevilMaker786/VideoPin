@@ -1976,9 +1976,59 @@ function createHomeTagButtons() {
         previousKey = key;
     });
 
+    // Phone and tablet: a "More" button opens the other tags in a dropdown.
+    const more = document.createElement("button");
+    more.type = "button";
+    more.id = "homeTagMoreBtn";
+    more.className = "home-tag-more";
+    more.textContent = "More ▾";
+    more.setAttribute("aria-haspopup", "menu");
+    more.setAttribute("aria-expanded", "false");
+    more.addEventListener("click", e => { e.stopPropagation(); setHomeTagMenuOpen($("homeTagMenu").hidden); });
+    container.appendChild(more);
+
     initializeHomeTagEvents();
     syncHomeTag();
+    buildHomeTagMenu();
     renderSubTagButtons();
+}
+
+// Fills the dropdown with the tag buttons. Each item presses the real tag button, so the filter works the same.
+function buildHomeTagMenu() {
+    const menu = $("homeTagMenu");
+    if (!menu) return;
+    menu.innerHTML = "";
+    document.querySelectorAll("#homeTagSection .tag[data-tag]").forEach(tag => {
+        const item = document.createElement("button");
+        item.type = "button";
+        item.className = "home-tag-menu-item";
+        item.setAttribute("role", "menuitem");
+        item.dataset.tag = tag.dataset.tag;
+        item.textContent = tag.textContent;
+        if (tag.title) item.title = tag.title;
+        item.addEventListener("click", () => { tag.click(); setHomeTagMenuOpen(false); });
+        menu.appendChild(item);
+    });
+    syncHomeTagMenu();
+}
+
+function syncHomeTagMenu() {
+    document.querySelectorAll("#homeTagMenu [data-tag]").forEach(item => {
+        const tag = document.querySelector(`#homeTagSection .tag[data-tag="${CSS.escape(item.dataset.tag)}"]`);
+        item.classList.toggle("active", !!tag && tag.classList.contains("active"));
+    });
+}
+
+function setHomeTagMenuOpen(open) {
+    const menu = $("homeTagMenu"), button = $("homeTagMoreBtn");
+    if (!menu) return;
+    if (open && button) {
+        const r = button.getBoundingClientRect();
+        menu.style.top = `${r.bottom + 6}px`;
+        menu.style.right = `${Math.max(8, innerWidth - r.right)}px`;
+    }
+    menu.hidden = !open;
+    button?.setAttribute("aria-expanded", String(open));
 }
 
 // Creates one clickable tag button.
@@ -2027,6 +2077,7 @@ function syncHomeTag() {
         button.classList.toggle("active", !favoritesOn && getTagKey(button.dataset.tag) === currentTag);
     });
     syncHomeFavorite();
+    syncHomeTagMenu();
 }
 
 // The favorites star before All: same job as the star on the Stars / Companies pages.
@@ -6635,6 +6686,10 @@ function initializeSettingsMenu() {
 
 function initializeSharedEvents() {
     initializeSettingsMenu();
+    document.addEventListener("click", e => {
+        if (!e.target.closest("#homeTagMenu") && !e.target.closest("#homeTagMoreBtn")) setHomeTagMenuOpen(false);
+    });
+    document.addEventListener("keydown", e => { if (e.key === "Escape") setHomeTagMenuOpen(false); });
     $("bottomAddBtn")?.addEventListener("click", () => $("sidebarAddBtn")?.click());
     $("bottomMoreBtn")?.addEventListener("click", () => $("settingsMenuBtn")?.click());
     initializeDataPages();
