@@ -373,9 +373,9 @@
     let data = null;
     let loading = null;
     // One shared load: concurrent calls wait for the same promise instead of racing to create the files.
-    function load() {
-        if (data) return Promise.resolve(data);
-        return loading || (loading = (async () => {
+    // Reads every database from Firebase (each collection once, in parallel).
+    async function fetchFromServer() {
+        {
             const dir = await getDataFolder();   // each collection is read once, in parallel below
             const loaded = {};
             await Promise.all(KEYS.map(async name => {
@@ -393,8 +393,43 @@
                 loaded[name] = value;
             }));
             await migrateFolderNames(dir, loaded);
-            return (data = loaded);
-        })().finally(() => { loading = null; }));
+            return loaded;
+        }
+    }
+
+    /* ---------- fast start: show the saved copy in this browser, refresh it from Firebase in the background ---------- */
+    const CACHE_KEY = "videopin-cache-v1";
+    function readCache() {
+        try { return JSON.parse(localStorage.getItem(CACHE_KEY) || "null"); } catch { return null; }
+    }
+    function writeCache(value) {
+        try { localStorage.setItem(CACHE_KEY, JSON.stringify(value)); } catch { /* full or blocked: just skip the copy */ }
+    }
+    let refreshing = null;
+    // Fetches the latest data; if it differs from what the page shows, the page is told to redraw.
+    function refreshInBackground() {
+        if (refreshing) return refreshing;
+        return refreshing = fetchFromServer().then(fresh => {
+            writeCache(fresh);
+            if (JSON.stringify(fresh) !== JSON.stringify(data)) {
+                data = fresh;
+                window.dispatchEvent(new Event("vp-data-updated"));
+            }
+        }).catch(error => console.error("Background refresh failed:", error))
+          .finally(() => { refreshing = null; });
+    }
+    function load() {
+        if (data) return Promise.resolve(data);
+        if (loading) return loading;
+        const cached = readCache();
+        if (cached && KEYS.every(k => cached[k])) {
+            data = cached;                    // instant: the page opens from the saved copy
+            refreshInBackground();
+            return Promise.resolve(data);
+        }
+        return loading = fetchFromServer()
+            .then(fresh => { writeCache(fresh); return (data = fresh); })
+            .finally(() => { loading = null; });
     }
     // Read -> change -> save. `change` may mutate the copy or return a replacement; throwing saves nothing.
     async function update(name, change) {
@@ -403,6 +438,7 @@
         const next = result === undefined ? copy : result;
         await writeJsonFile(await getDataFolder(), FILES[name], next);
         data[name] = next;
+        writeCache(data);
     }
 
     /* ---------- videos ---------- */
