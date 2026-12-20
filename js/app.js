@@ -543,8 +543,8 @@ async function pasteIntoField(targetId) {
         if (refreshing) return refreshing;
         const startVersion = dataVersion;
         return refreshing = fetchFromServer().then(fresh => {
-            // A save happened while this was reading: its result may be older than what was just saved, so drop it.
-            if (startVersion !== dataVersion) return;
+            // A save happened while this was reading (or is still being written): its result may be older, so drop it.
+            if (startVersion !== dataVersion || pendingSaves > 0) return;
             writeCache(fresh);
             if (JSON.stringify(fresh) !== JSON.stringify(data)) {
                 data = fresh;
@@ -581,13 +581,30 @@ async function pasteIntoField(targetId) {
     }
 
     // Read -> change -> save. `change` may mutate the copy or return a replacement; throwing saves nothing.
+    // Saves are instant: the page and the saved copy change at once, and the Firebase write follows in order.
+    // A write that fails reloads the data from Firebase and tells the user.
+    let pendingSaves = 0;
+    let saveQueue = Promise.resolve();
     async function update(name, change) {
         const copy = structuredClone(data[name]);
         const result = change(copy);
         const next = result === undefined ? copy : result;
-        await writeJsonFile(await getDataFolder(), FILES[name], next);
+        if (!isOwnerSignedIn()) throw fail("Sign in with the owner Google account to save changes.", 403);
         data[name] = next;
+        dataVersion++;
         writeCache(data);
+        pendingSaves++;
+        saveQueue = saveQueue
+            .then(() => writeJsonFile(getDataFolder(), FILES[name], next))
+            .catch(async error => {
+                console.error("Save failed:", error);
+                if (typeof showNotice === "function") showNotice("Could not save to Firebase: " + (error.message || error));
+                const fresh = await fetchFromServer();
+                data = fresh;
+                writeCache(fresh);
+                window.dispatchEvent(new Event("vp-data-updated"));
+            })
+            .finally(() => { pendingSaves--; });
     }
 
     /* ---------- videos ---------- */
