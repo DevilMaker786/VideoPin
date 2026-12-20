@@ -1,5 +1,6 @@
 /* Floating button: "Sign in to edit" opens the sign-in page; for the signed-in owner it shows the email and signs out. */
 (function () {
+    const OWNER_EMAIL = "bigdaddy697199@gmail.com";
     function mount() {
         const button = document.createElement("button");
         button.id = "vp-sign-in";
@@ -17,7 +18,14 @@
                 location.href = "login.html?next=" + encodeURIComponent(here);
             }
         };
-        VideoPinAuth.onChange(show);
+        VideoPinAuth.onChange(user => {
+            show(user);
+            // Every page needs the owner's sign-in first: anyone else goes to the sign-in page.
+            if (!user || user.email !== OWNER_EMAIL) {
+                const here = (location.pathname.split("/").pop() || "index.html");
+                location.replace("login.html?next=" + encodeURIComponent(here));
+            }
+        });
     }
     if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", mount);
     else mount();
