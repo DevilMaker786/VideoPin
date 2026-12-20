@@ -445,6 +445,9 @@
         await writeJsonFile(dir, FILES[key], structuredClone(DEFAULTS[key]));
         data[key] = structuredClone(DEFAULTS[key]);
         writeCache(data);
+        // Check Firebase itself: how many records of this database are still there (the videos "_meta" record is not counted).
+        const remaining = await firebaseReady().collection(COLLECTION_SPEC[FILES[key]].coll).get();
+        return remaining.docs.filter(d => d.id !== META_DOC).length;
     }
 
     // Read -> change -> save. `change` may mutate the copy or return a replacement; throwing saves nothing.
@@ -1071,8 +1074,8 @@
 
         if (path === "/api/clear-db" && method === "POST") {
             if (!KEYS.includes(body.only)) throw fail("Unknown database.", 400);
-            await clearDatabase(body.only);
-            return { ok: true };
+            const remaining = await clearDatabase(body.only);
+            return { ok: true, remaining };
         }
         if (path === "/api/clear-empty" && method === "POST") {
             for (const name of KEYS) await writeJsonFile(await getDataFolder(), FILES[name], data[name]);

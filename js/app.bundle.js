@@ -691,6 +691,9 @@ async function pasteIntoField(targetId) {
         await writeJsonFile(dir, FILES[key], structuredClone(DEFAULTS[key]));
         data[key] = structuredClone(DEFAULTS[key]);
         writeCache(data);
+        // Check Firebase itself: how many records of this database are still there (the videos "_meta" record is not counted).
+        const remaining = await firebaseReady().collection(COLLECTION_SPEC[FILES[key]].coll).get();
+        return remaining.docs.filter(d => d.id !== META_DOC).length;
     }
 
     // Read -> change -> save. `change` may mutate the copy or return a replacement; throwing saves nothing.
@@ -1317,8 +1320,8 @@ async function pasteIntoField(targetId) {
 
         if (path === "/api/clear-db" && method === "POST") {
             if (!KEYS.includes(body.only)) throw fail("Unknown database.", 400);
-            await clearDatabase(body.only);
-            return { ok: true };
+            const remaining = await clearDatabase(body.only);
+            return { ok: true, remaining };
         }
         if (path === "/api/clear-empty" && method === "POST") {
             for (const name of KEYS) await writeJsonFile(await getDataFolder(), FILES[name], data[name]);
@@ -6263,7 +6266,9 @@ function initializeSettingsDatabaseRows() {
                 if (!response.ok) throw new Error(payload.error || "HTTP " + response.status);
                 await loadDatabase();
                 renderSettingsDatabaseRows();
-                showSettingsDbStatus(`Cleared ${DB_LABELS[key].toLowerCase()}. A backup was saved.`);
+                showSettingsDbStatus(payload.remaining
+                    ? `Cleared, but Firebase still has ${payload.remaining} ${DB_LABELS[key].toLowerCase()} record(s). Check the sign-in and rules.`
+                    : `Cleared ${DB_LABELS[key].toLowerCase()} in Firebase (0 records left). A backup was saved.`, !!payload.remaining);
             } catch (error) {
                 showSettingsDbStatus(`Could not clear: ${error.message || error}`, true);
             }

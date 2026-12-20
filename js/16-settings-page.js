@@ -290,7 +290,9 @@ function initializeSettingsDatabaseRows() {
                 if (!response.ok) throw new Error(payload.error || "HTTP " + response.status);
                 await loadDatabase();
                 renderSettingsDatabaseRows();
-                showSettingsDbStatus(`Cleared ${DB_LABELS[key].toLowerCase()}. A backup was saved.`);
+                showSettingsDbStatus(payload.remaining
+                    ? `Cleared, but Firebase still has ${payload.remaining} ${DB_LABELS[key].toLowerCase()} record(s). Check the sign-in and rules.`
+                    : `Cleared ${DB_LABELS[key].toLowerCase()} in Firebase (0 records left). A backup was saved.`, !!payload.remaining);
             } catch (error) {
                 showSettingsDbStatus(`Could not clear: ${error.message || error}`, true);
             }
