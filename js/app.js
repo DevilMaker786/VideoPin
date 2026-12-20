@@ -1348,6 +1348,15 @@ header: `<header class="header">
 
 </header>
 
+<!-- ==================== BOTTOM TABS (phone and tablet) ==================== -->
+<nav class="bottom-tabs" aria-label="Main">
+    <a href="index.html" class="bottom-tab" data-page="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg><span>Home</span></a>
+    <a href="stars.html" class="bottom-tab" data-page="stars"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg><span>Stars</span></a>
+    <button type="button" class="bottom-tab-add" id="bottomAddBtn" aria-label="Add video"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+    <a href="companies.html" class="bottom-tab" data-page="companies"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M9 7h2M13 7h2M9 11h2M13 11h2M9 15h2M13 15h2"/></svg><span>Companies</span></a>
+    <button type="button" class="bottom-tab" id="bottomMoreBtn" aria-label="More"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span>More</span></button>
+</nav>
+
 <!-- ==================== KEYBOARD SHORTCUTS POPUP ==================== -->
 <div id="shortcutsModal" class="modal settings-modal">
     <div class="add-modal-content settings-modal-content">
@@ -6398,7 +6407,7 @@ function initializeSharedHeader() {
 
     // Mark whichever nav link matches this page's <body data-page="..."> as active.
     const page = document.body.dataset.page;
-    document.querySelectorAll(".nav-link, .sidebar-link[data-page]").forEach(link => {
+    document.querySelectorAll(".nav-link, .sidebar-link[data-page], .bottom-tab[data-page]").forEach(link => {
         link.classList.toggle("active", link.dataset.page === page);
     });
 
@@ -6626,6 +6635,8 @@ function initializeSettingsMenu() {
 
 function initializeSharedEvents() {
     initializeSettingsMenu();
+    $("bottomAddBtn")?.addEventListener("click", () => $("sidebarAddBtn")?.click());
+    $("bottomMoreBtn")?.addEventListener("click", () => $("settingsMenuBtn")?.click());
     initializeDataPages();
     $("closeAddModal")?.addEventListener("click", closeAddVideoModal);
     $("cancelAddVideo")?.addEventListener("click", closeAddVideoModal);

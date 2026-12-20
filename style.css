@@ -4477,3 +4477,76 @@ body[data-page="settings"] .search-container { visibility: hidden; }   /* header
     .video-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; padding: 0 8px 26px; }
     .sc-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; padding: 0 8px 26px; }
 }
+
+/* ==================== BOTTOM TABS (phone and tablet) ==================== */
+.bottom-tabs { display: none; }
+
+@media (max-width: 1024px) {
+    /* the top text links are replaced by the bottom tabs; the header keeps the search and the gear menu */
+    .header a.nav-link { display: none; }
+
+    .bottom-tabs {
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 1000;
+        height: calc(64px + env(safe-area-inset-bottom, 0px));
+        padding-bottom: env(safe-area-inset-bottom, 0px);
+        display: flex;
+        align-items: center;
+        justify-content: space-around;
+        background: var(--surface-2);
+        border-top: 1px solid var(--border);
+    }
+    body { padding-bottom: calc(64px + env(safe-area-inset-bottom, 0px)); }
+
+    .bottom-tab {
+        flex: 1;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 3px;
+        padding: 0;
+        border: 0;
+        background: none;
+        color: var(--text-2);
+        font: inherit;
+        font-size: 11px;
+        text-decoration: none;
+        cursor: pointer;
+    }
+    .bottom-tab.active { color: var(--accent-strong); }
+    .bottom-tab svg,
+    .bottom-tab-add svg {
+        width: 22px;
+        height: 22px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+    }
+
+    .bottom-tab-add {
+        flex: 0 0 auto;
+        width: 56px;
+        height: 56px;
+        margin-top: -22px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border: 0;
+        border-radius: 16px;
+        background: var(--accent-strong);
+        color: #fff;
+        box-shadow: 0 8px 20px rgb(0 0 0 / .35);
+        cursor: pointer;
+    }
+    .bottom-tab-add svg { width: 26px; height: 26px; }
+
+    /* the settings menu opens above the bottom tabs */
+    .settings-menu { top: auto; bottom: calc(100% + 10px); right: 0; }
+}
