@@ -265,20 +265,25 @@ function initializeSettingsDataFolder() {
 }
 
 function initializeSettingsDatabaseRows() {
-    initializeSettingsDataFolder();
-    renderSettingsDatabaseRows();
     let importTarget = "";
-
-    $("settingsDbRows")?.addEventListener("click", async e => {
-        const exportBtn = e.target.closest("[data-db-export]");
-        const importBtn = e.target.closest("[data-db-import]");
-        if (exportBtn) {
-            const ok = await exportDatabase(exportBtn.dataset.dbExport);
-            if (ok) showSettingsDbStatus(`Exported ${exportBtn.dataset.dbExport ? DB_LABELS[exportBtn.dataset.dbExport].toLowerCase() : "all databases"}.`);
-        }
-        if (importBtn) {
-            importTarget = importBtn.dataset.dbImport;
-            $("settingsDbFile")?.click();
+    $("settingsDbExportBtn")?.addEventListener("click", async () => {
+        const ok = await exportDatabase("");
+        if (ok) showSettingsDbStatus("Exported all databases.");
+    });
+    $("settingsDbImportBtn")?.addEventListener("click", () => {
+        importTarget = "";                       // the file may hold every database
+        $("settingsDbFile")?.click();
+    });
+    $("settingsDbClearBtn")?.addEventListener("click", async () => {
+        if (!window.VideoPinAuth || !VideoPinAuth.user()) { showSettingsDbStatus("Sign in to clear empty fields.", true); return; }
+        if (!confirm("Remove empty fields from every record in the database?")) return;
+        try {
+            const response = await fetch("/api/clear-empty", { method: "POST" });
+            const payload = await response.json().catch(() => ({}));
+            if (!response.ok) throw new Error(payload.error || "HTTP " + response.status);
+            showSettingsDbStatus("Empty fields cleared.");
+        } catch (error) {
+            showSettingsDbStatus(`Could not clear empty fields: ${error.message || error}`, true);
         }
     });
 

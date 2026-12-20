@@ -204,16 +204,27 @@
                         </select>
                     </div>
 
-                    <div class="sp-row" data-search="data folder location choose change move path where saved">
-                        <div class="sp-row-text">
-                            <div class="settings-name">Data folder</div>
-                            <div class="sp-desc" id="settingsDataFolderDesc">Where your JSON databases are saved. Choose it again if you moved the project.</div>
-                        </div>
-                        <button type="button" class="sp-btn" id="settingsDataFolderBtn">Choose folder…</button>
+                    <div class="sp-row" data-search="import mode merge replace database">
+                        <div class="sp-row-text"><div class="settings-name">Import mode</div><div class="sp-desc"><strong>Merge</strong> adds what is new and keeps what you have. <strong>Replace</strong> makes the file the whole database (a backup is saved first).</div></div>
+                        <select id="settingsImportMode" class="sort-select" aria-label="Database import mode"><option value="merge">Merge</option><option value="replace">Replace</option></select>
                     </div>
 
-                    <!-- One row per database (All, Videos, Female stars, ... Tags) is built by js/14-settings-page.js -->
-                    <div id="settingsDbRows"></div>
+                    <div class="sp-row" data-search="export database json backup">
+                        <div class="sp-row-text"><div class="settings-name">Export</div><div class="sp-desc">Save every database to one JSON file.</div></div>
+                        <button type="button" class="sp-btn" id="settingsDbExportBtn">Export</button>
+                    </div>
+
+                    <div class="sp-row" data-search="import database json restore">
+                        <div class="sp-row-text"><div class="settings-name">Import</div><div class="sp-desc">Load a database JSON file, using the mode above.</div></div>
+                        <button type="button" class="sp-btn" id="settingsDbImportBtn">Import</button>
+                    </div>
+
+                    <div class="sp-row" data-search="clear empty fields database">
+                        <div class="sp-row-text"><div class="settings-name">Clear</div><div class="sp-desc">Remove empty fields from every record in the database. Owner only.</div></div>
+                        <button type="button" class="sp-btn danger" id="settingsDbClearBtn">Clear</button>
+                    </div>
+
+                    <input type="file" id="settingsDbFile" accept="application/json,.json" hidden>
                     <input type="file" id="settingsDbFile" accept="application/json,.json" hidden>
                     <div class="sp-row" id="settingsDbStatusRow" hidden><div class="sp-row-text"><div class="sp-desc" id="settingsDbStatus" role="status"></div></div></div>
 
