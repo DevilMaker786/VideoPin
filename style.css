@@ -4564,3 +4564,26 @@ body[data-page="settings"] .search-container { visibility: hidden; }   /* header
     .tag-section::-webkit-scrollbar,
     .sc-alpha-row::-webkit-scrollbar { display: none; }
 }
+
+/* ==================== TAG BAR (one place for every page) ====================
+   The filter switch and the tag pills stay on one row at their natural size.
+   If they are wider than the screen, the bar scrolls sideways. Used by the home tag bar and the Tags page bar. */
+.tag-section,
+.sc-bar {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+}
+.tag-section > *,
+.sc-bar > * {
+    flex: 0 0 auto;
+}
+.tag-section .sc-type-switch,
+.sc-bar .sc-type-switch {
+    flex-shrink: 0;
+}
+.tag-section .sc-type-btn,
+.sc-bar .sc-type-btn {
+    min-width: 34px;
+    flex-shrink: 0;
+}
