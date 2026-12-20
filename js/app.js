@@ -2022,13 +2022,18 @@ function syncHomeTagMenu() {
 function setHomeTagMenuOpen(open) {
     const menu = $("homeTagMenu"), button = $("homeTagMoreBtn");
     if (!menu) return;
-    if (open && button) {
-        const r = button.getBoundingClientRect();
-        menu.style.top = `${r.bottom + 6}px`;
-        menu.style.right = `${Math.max(8, innerWidth - r.right)}px`;
-    }
     menu.hidden = !open;
     button?.setAttribute("aria-expanded", String(open));
+    if (!open || !button) return;
+    // Place the dropdown under the button, but keep it fully on screen (above the button if there is no room below).
+    const r = button.getBoundingClientRect();
+    const w = menu.offsetWidth, h = menu.offsetHeight;
+    const left = Math.min(Math.max(8, r.right - w), innerWidth - w - 8);
+    const below = r.bottom + 6;
+    const top = below + h > innerHeight - 8 ? Math.max(8, r.top - h - 6) : below;
+    menu.style.left = `${left}px`;
+    menu.style.top = `${top}px`;
+    menu.style.right = "auto";
 }
 
 // Creates one clickable tag button.
