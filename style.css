@@ -4446,3 +4446,10 @@ body[data-page="settings"] .search-container { visibility: hidden; }   /* header
 }
 .settings-menu button:hover,
 .settings-menu a:hover { background: var(--surface-3); color: var(--text-strong); }
+
+/* Light / dark mode item in the settings menu: sun shows in dark mode, moon in light mode */
+.settings-menu button.settings-menu-theme { display: flex; align-items: center; gap: 10px; }
+.settings-menu-theme svg { width: 16px; height: 16px; flex-shrink: 0; }
+.settings-menu-theme .icon-moon { display: none; }
+:root[data-theme="light"] .settings-menu-theme .icon-sun { display: none; }
+:root[data-theme="light"] .settings-menu-theme .icon-moon { display: block; }
