@@ -5884,6 +5884,9 @@ function initializeSettingsPage() {
     const page = $("settingsPage");
     if (!page) return;
 
+    // Account tab: how many records each database holds.
+    if (typeof loadDatabase === "function") loadDatabase().then(renderAccountRecords).catch(() => {});
+
     renderSettingsShortcuts();
     renderSettingsLibraryInfo();
     renderListWidthSettings();
@@ -6062,6 +6065,14 @@ function initializeSettingsDataButtons() {
    One row per database. "All databases" exports/imports every database in one file;
    the others only touch their own database (and also accept a plain database JSON file).
    Merge vs Replace comes from the mode drop-down above the rows. */
+function renderAccountRecords() {
+    const el = $("accRecords");
+    if (!el) return;
+    el.textContent = ["videos", "stars", "companies", "tags"]
+        .map(key => `${settingsDbCount(key) ?? 0} ${DB_LABELS[key].split(" (")[0].toLowerCase()}`)
+        .join(" · ");
+}
+
 function settingsDbCount(key) {
     if (key === "videos") return videos.length;
     if (key === "tags") return tagDatabase.length;
@@ -6279,6 +6290,8 @@ function initializeSettingsDatabaseRows() {
         const button = card.querySelector("#spAccountBtn");
         VideoPinAuth.onChange(user => {
             name.textContent = user ? "Signed in: " + (user.email || "") : "Not signed in";
+            $("accEmail").textContent = user ? (user.email || "") : "Not signed in";
+            $("accRole").textContent = !user ? "—" : user.email === "bigdaddy697199@gmail.com" ? "Owner (can add and edit)" : "Visitor (read only)";
             button.textContent = user ? "Sign out" : "Sign in";
             button.onclick = () => {
                 if (user) VideoPinAuth.signOut();
