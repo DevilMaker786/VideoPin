@@ -4564,3 +4564,26 @@ body[data-page="settings"] .search-container { visibility: hidden; }   /* header
     .tag-section::-webkit-scrollbar,
     .sc-alpha-row::-webkit-scrollbar { display: none; }
 }
+
+/* ==================== LIST VIEW (phone and tablet) ====================
+   Narrow screens show the main columns only, so each row fits the width without sideways scrolling. */
+@media (max-width: 1024px) {
+    .list-row.list-header { display: none; }
+
+    .list-female-stars,
+    .list-male-stars,
+    .list-distributor,
+    .list-tags,
+    .list-views { display: none; }
+}
+
+@media (min-width: 601px) and (max-width: 1024px) {
+    .list-row { grid-template-columns: minmax(0, 1fr) minmax(0, .8fr) 80px 64px 36px; gap: 8px; }
+}
+
+@media (max-width: 600px) {
+    .list-row { grid-template-columns: minmax(0, 1fr) 54px 36px; gap: 6px; padding: 6px 8px; min-height: 44px; }
+    .list-studio,
+    .list-date { display: none; }
+    .list-title strong { font-size: 13.5px; }
+}
