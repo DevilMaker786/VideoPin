@@ -4407,3 +4407,7 @@ body[data-page="settings"] .search-container { visibility: hidden; }   /* header
     border-color: var(--accent-strong);
     color: #fff;
 }
+
+/* Icon-only toolbar button (e.g. Clear empty fields) */
+.toolbar-icon-btn { display: inline-flex; align-items: center; justify-content: center; padding: 6px 8px; }
+.toolbar-icon-btn svg { width: 16px; height: 16px; }

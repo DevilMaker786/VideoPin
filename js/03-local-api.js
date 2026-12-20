@@ -258,6 +258,14 @@
         return spec.list === "videos" ? { nextId, videos: list } : { [spec.list]: list };
     }
 
+    // Empty fields (missing, null, blank text, empty lists) are not stored; the app treats a missing field as empty.
+    const isEmptyValue = v => v === undefined || v === null || (typeof v === "string" && !v.trim()) || (Array.isArray(v) && v.length === 0);
+    function withoutEmpty(item) {
+        const out = {};
+        for (const [k, v] of Object.entries(item)) if (!isEmptyValue(v)) out[k] = JSON.parse(JSON.stringify(v));
+        return out;
+    }
+
     // Saves a whole database file as documents: changed records are written, removed records are deleted.
     async function writeCollection(spec, coll, value) {
         const list = Array.isArray(value[spec.list]) ? value[spec.list] : [];
@@ -267,7 +275,7 @@
             if (!id) throw fail(`A ${spec.coll} record has no name or ID, so it cannot be saved.`, 500);
             // Two records with the same name (or a name that clashes with _meta) get an extra suffix.
             if (keep.has(id) || id === META_DOC) id = `${id}_${item.id ?? position}`;
-            keep.set(id, { ...JSON.parse(JSON.stringify(item)), position });   // drops undefined fields
+            keep.set(id, { ...withoutEmpty(item), position });
         });
         if (spec.list === "videos") keep.set(META_DOC, { nextId: value.nextId || 1 });
 
@@ -1016,6 +1024,10 @@
 
         if (method === "GET" && path === "/api/video-files") return { ok: true, folder: "allVideos", paths: [] };
 
+        if (path === "/api/clear-empty" && method === "POST") {
+            for (const name of KEYS) await writeJsonFile(await getDataFolder(), FILES[name], data[name]);
+            return { ok: true };
+        }
         if (path === "/api/videos") {
             if (method === "GET") return { ok: true, videos: data.videos.videos };
             if (method === "POST") { const video = await addVideo(body.video || {}); return { ok: true, id: video.id, video }; }
