@@ -29,6 +29,6 @@
     // Firebase SDK (Firestore + Google sign-in), loaded before the app scripts.
     const firebaseSdk = ["firebase-app-compat.js", "firebase-auth-compat.js", "firebase-firestore-compat.js"];
     for (const f of firebaseSdk) document.write('<script src="https://www.gstatic.com/firebasejs/10.14.1/' + f + '"><\/script>');
-    const version = "20261220d";
+    const version = "20261220e";
     for (const f of files) document.write('<script src="js/' + f + '?v=' + version + '"><\/script>');
 })();

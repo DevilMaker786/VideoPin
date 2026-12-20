@@ -1,4 +1,4 @@
-/* Small floating button: "Sign in to edit" for visitors, and the signed-in email with a sign-out click for the owner. */
+/* Floating button: "Sign in to edit" opens the sign-in page; for the signed-in owner it shows the email and signs out. */
 (function () {
     function mount() {
         const button = document.createElement("button");
@@ -10,8 +10,12 @@
             button.textContent = user ? "Signed in: " + (user.email || "") + " (sign out)" : "Sign in to edit";
         };
         button.onclick = () => {
-            if (VideoPinAuth.user()) VideoPinAuth.signOut();
-            else VideoPinAuth.signIn().catch(error => alert("Sign-in failed: " + error.message));
+            if (VideoPinAuth.user()) {
+                VideoPinAuth.signOut();
+            } else {
+                const here = (location.pathname.split("/").pop() || "index.html");
+                location.href = "login.html?next=" + encodeURIComponent(here);
+            }
         };
         VideoPinAuth.onChange(show);
     }

@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VideoPin - Sign in</title>
+    <style>
+        :root { color-scheme: dark; }
+        body { margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center;
+               background: #0f1114; color: #e8e8e8; font: 15px system-ui, -apple-system, Segoe UI, sans-serif; }
+        .card { width: min(380px, 92vw); padding: 28px 24px; border: 1px solid #2a2d33; border-radius: 12px;
+                background: #171a1f; text-align: center; }
+        h1 { margin: 0 0 6px; font-size: 22px; }
+        .sub { margin: 0 0 22px; color: #9aa0a6; font-size: 14px; }
+        .status { min-height: 44px; margin: 0 0 18px; line-height: 1.4; }
+        button, a.btn { display: inline-block; padding: 10px 18px; border: 0; border-radius: 8px; font: inherit;
+                        cursor: pointer; text-decoration: none; color: #fff; background: #e0213a; }
+        button.secondary, a.secondary { background: #2a2d33; }
+        button[hidden], a[hidden] { display: none; }
+        .row { display: flex; flex-direction: column; gap: 10px; align-items: center; }
+    </style>
+</head>
+<body>
+    <main class="card">
+        <h1>VideoPin</h1>
+        <p class="sub">Sign in to add and edit videos, stars, studios and tags.</p>
+        <p class="status" id="status">Checking sign-in...</p>
+        <div class="row">
+            <button id="signInBtn" type="button" hidden>Sign in with Google</button>
+            <a id="continueBtn" class="btn" href="index.html" hidden>Continue to VideoPin</a>
+            <button id="signOutBtn" class="secondary" type="button" hidden>Sign out</button>
+        </div>
+    </main>
+
+    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+    <script src="js/login.js"></script>
+</body>
+</html>
