@@ -208,9 +208,29 @@
         });
     }
 
+    // On GitHub Pages there is no server and no folder to pick: the site reads the allData/ JSON files
+    // that are published with it. That copy is read-only, so adding or editing needs the local app.
+    const READ_ONLY_SITE = /\.github\.io$/i.test(location.hostname);
+    function staticDir() {
+        const readOnlyError = () => fail("This online copy is read-only. Run VideoPin locally (start.bat) to add or edit.", 403);
+        return {
+            name: "allData (read-only, from this site)",
+            readOnly: true,
+            async getFileHandle(name, opts = {}) {
+                if (opts.create) throw readOnlyError();
+                const r = await fetchReal(`allData/${encodeURIComponent(name)}?v=${Date.now()}`, { cache: "no-store" });
+                if (r.status === 404) throw notFound();
+                if (!r.ok) throw fail(`Could not read ${name}.`, 500);
+                const text = await r.text();
+                return { async getFile() { return { async text() { return text; } }; } };
+            },
+            async getDirectoryHandle() { throw notFound(); }
+        };
+    }
     function getDataFolder() {
         if (dataDir) return Promise.resolve(dataDir);
         if (serverMode) return Promise.resolve(dataDir = serverDir(""));
+        if (READ_ONLY_SITE) return Promise.resolve(dataDir = staticDir());
         return connecting || (connecting = (async () => {
             const remembered = await kvGet("folder-data").catch(() => null);
             let handle = null;
@@ -226,7 +246,7 @@
         try { handle = await dir.getFileHandle(fileName); }
         catch (error) {
             if (error.name !== "NotFoundError") throw error;
-            await writeJsonFile(dir, fileName, fallback);          // a missing file is created empty, existing files are never touched
+            if (!dir.readOnly) await writeJsonFile(dir, fileName, fallback);          // a missing file is created empty, existing files are never touched
             return structuredClone(fallback);
         }
         const text = await (await handle.getFile()).text();
@@ -257,7 +277,7 @@
             const next = fixPath(i.Thumbnails);
             if (next !== i.Thumbnails) { i.Thumbnails = next; changed.add(name); }
         }));
-        if (!changed.size) return;
+        if (!changed.size || dir.readOnly) return;   // the read-only online copy is never rewritten
         // keep a copy of the files as they were before the rename
         const stamp = "before-rename-" + new Date().toISOString().replace(/[:.]/g, "-");
         const backup = await (await dir.getDirectoryHandle("backups", { create: true })).getDirectoryHandle(stamp, { create: true });
@@ -276,7 +296,7 @@
         return loading || (loading = (async () => {
             let dir = await getDataFolder();
             // A remembered folder that was moved or deleted can't be read: ask for the folder again.
-            try { await dir.getFileHandle(FILES.videos); }
+            try { if (!dir.readOnly) await dir.getFileHandle(FILES.videos); }
             catch (error) {
                 if (error.name !== "NotFoundError") {
                     dir = dataDir = await askForFolder(null);
