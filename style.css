@@ -3958,13 +3958,6 @@ body[data-page="settings"] .search-container { visibility: hidden; }   /* header
 :root[data-blur="medium"] { --blur-amount: 10px; }
 :root[data-blur="high"]   { --blur-amount: 18px; }
 
-/* Header: a see-through background so the blur shows through it. */
-:root:not([data-blur="off"]) .header {
-    background: color-mix(in srgb, var(--bg) 78%, transparent);
-    -webkit-backdrop-filter: blur(var(--blur-amount));
-    backdrop-filter: blur(var(--blur-amount));
-}
-
 /* Modal backdrops blur the page behind them. */
 :root:not([data-blur="off"]) .modal {
     -webkit-backdrop-filter: blur(var(--blur-amount));
