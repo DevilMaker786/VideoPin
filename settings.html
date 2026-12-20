@@ -29,7 +29,7 @@
         <div class="sp-layout">
             <!-- ============ SECTION NAV ============ -->
             <nav class="sp-nav" aria-label="Settings tabs">
-                <button type="button" class="sp-nav-link" data-tab="appearance">Appearance</button>
+                <button type="button" class="sp-nav-link active" data-tab="appearance">Appearance</button>
                 <button type="button" class="sp-nav-link" data-tab="library">Home &amp; library</button>
                 <button type="button" class="sp-nav-link" data-tab="playback">Playback</button>
                 <button type="button" class="sp-nav-link" data-tab="behavior">Behavior</button>
@@ -40,7 +40,7 @@
             <div class="sp-content">
 
                 <!-- ============ ACCOUNT (Behavior tab) ============ -->
-                <section class="sp-card" id="sp-account" data-tab="behavior">
+                <section class="sp-card" id="sp-account" hidden data-tab="behavior">
                     <h2 class="sp-card-title">Account</h2>
                     <div class="sp-row"><div class="sp-row-text">
                         <div class="settings-name" id="spAccountName">Checking sign-in...</div>
@@ -97,7 +97,7 @@
                 </section>
 
                 <!-- ============ HOME & LIBRARY ============ -->
-                <section class="sp-card" id="sp-library" data-tab="library">
+                <section class="sp-card" id="sp-library" hidden data-tab="library">
                     <h2 class="sp-card-title">Home &amp; library</h2>
 
                     <div class="sp-row" data-search="default home view grid list layout">
@@ -133,7 +133,7 @@
                 </section>
 
                 <!-- ============ LIST VIEW COLUMN WIDTHS ============ -->
-                <section class="sp-card" id="sp-list-widths" data-tab="library">
+                <section class="sp-card" id="sp-list-widths" hidden data-tab="library">
                     <h2 class="sp-card-title">List view column widths</h2>
 
                     <div id="settingsListWidths"></div>
@@ -145,7 +145,7 @@
                 </section>
 
                 <!-- ============ PLAYBACK ============ -->
-                <section class="sp-card" id="sp-playback" data-tab="playback">
+                <section class="sp-card" id="sp-playback" hidden data-tab="playback">
                     <h2 class="sp-card-title">Playback</h2>
 
                     <div class="sp-row" data-search="hover preview play card mouse">
@@ -170,7 +170,7 @@
                 </section>
 
                 <!-- ============ BEHAVIOR ============ -->
-                <section class="sp-card" id="sp-behavior" data-tab="behavior">
+                <section class="sp-card" id="sp-behavior" hidden data-tab="behavior">
                     <h2 class="sp-card-title">Behavior</h2>
 
                     <div class="sp-row" data-search="confirm delete warning ask before deleting">
@@ -190,13 +190,13 @@
                 </section>
 
                 <!-- ============ SHORTCUTS ============ -->
-                <section class="sp-card" id="sp-shortcuts" data-tab="shortcuts">
+                <section class="sp-card" id="sp-shortcuts" hidden data-tab="shortcuts">
                     <h2 class="sp-card-title">Shortcuts</h2>
                     <div id="settingsShortcuts" class="shortcuts-list sp-shortcuts" data-search="keyboard shortcuts hotkeys keys list"></div>
                 </section>
 
                 <!-- ============ DATA & BACKUP ============ -->
-                <section class="sp-card" id="sp-data" data-tab="data">
+                <section class="sp-card" id="sp-data" hidden data-tab="data">
                     <h2 class="sp-card-title">Data &amp; backup</h2>
 
                     <div class="sp-row" data-search="library summary videos favorites count info">
