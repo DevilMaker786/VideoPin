@@ -587,6 +587,7 @@ async function pasteIntoField(targetId) {
         const writable = await handle.createWritable();          // written to a temporary copy, swapped in on close()
         await writable.write(JSON.stringify(value, null, 2));
         await writable.close();
+        dataVersion++;                                            // any background read started before this is now out of date
     }
 
     /* ---------- one-time rename: videos/ -> allVideos/ in stored paths ---------- */
@@ -653,9 +654,13 @@ async function pasteIntoField(targetId) {
     }
     let refreshing = null;
     // Fetches the latest data; if it differs from what the page shows, the page is told to redraw.
+    let dataVersion = 0;   // goes up on every save to Firebase
     function refreshInBackground() {
         if (refreshing) return refreshing;
+        const startVersion = dataVersion;
         return refreshing = fetchFromServer().then(fresh => {
+            // A save happened while this was reading: its result may be older than what was just saved, so drop it.
+            if (startVersion !== dataVersion) return;
             writeCache(fresh);
             if (JSON.stringify(fresh) !== JSON.stringify(data)) {
                 data = fresh;
