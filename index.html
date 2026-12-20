@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script>try{var t=localStorage.getItem("videopin.theme")||"dark";if(t==="system")t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.dataset.theme=t}catch(e){}</script>
+    <title>VideoPin</title>
+    <link id="siteFavicon" rel="icon">
+    <!-- ==================== CSS ==================== -->
+    <link rel="stylesheet" href="style.css?v=20261219h">
+</head>
+<body data-page="home">
+    <!-- ================== SHARED HEADER ================== -->
+    <div id="sharedHeader"></div>
+
+    <!-- ==================== ADD / EDIT VIDEO MODAL ==================== -->
+    <div id="addVideoModalContainer"></div>
+
+    <div class="sticky-bars">
+    <!-- ==================== TAGS BAR ==================== -->
+    <section class="tag-section" id="homeTagSection">
+        <button class="tag active" data-tag="all">All</button>
+    </section>
+
+    <!-- ==================== TOOLBAR ==================== -->
+    <div class="toolbar">
+        <div class="result-count" id="resultCount">0 videos</div>
+
+        <div class="subtag-section" id="subTagSection" aria-label="Sub-tags"></div>
+
+        <div class="toolbar-actions">
+            <div class="source-dropdown" id="sourceFilter">
+                <button class="source-dropdown-toggle" id="sourceFilterToggle" type="button" aria-haspopup="true" aria-expanded="false">
+                    <span id="sourceFilterLabel">All</span><span class="source-dropdown-chevron">▾</span>
+                </button>
+                <div class="source-dropdown-menu" id="sourceFilterMenu" role="menu">
+                    <button class="sc-type-btn active" data-source="all" type="button" role="menuitem">All</button>
+                    <button class="sc-type-btn" data-source="local" type="button" role="menuitem">Local</button>
+                    <button class="sc-type-btn" data-source="new" type="button" role="menuitem">New</button>
+                </div>
+            </div>
+            <div class="column-dropdown" id="columnVisibility">
+                <button class="column-dropdown-toggle" id="columnVisibilityToggle" type="button" aria-haspopup="true" aria-expanded="false" title="Choose visible columns">
+                    <span>Columns</span><span class="source-dropdown-chevron">▾</span>
+                </button>
+                <div class="column-dropdown-menu" id="columnVisibilityMenu" role="menu" aria-label="Visible list columns"></div>
+            </div>
+            <div class="view-switcher">
+                <button id="listViewBtn" class="view-btn" title="List View">☰</button>
+                <button id="gridViewBtn" class="view-btn active" title="Grid View">▦</button>
+            </div>
+            <select id="sortSelect" class="sort-select">
+                <option value="default">Default</option>
+                <option value="views">Most Viewed</option>
+                <option value="oldest">Oldest</option>
+                <option value="longest">Longest</option>
+                <option value="title">Title A–Z</option>
+                <option value="random">Random Sort</option>
+            </select>
+        </div>
+    </div>
+    </div>
+
+    <!-- ==================== GRID VIEW ==================== -->
+    <main id="gridViewContainer">
+        <div id="videoGrid" class="video-grid"></div>
+        <div id="emptyMessage" class="empty-message" style="display:none;">No videos found.</div>
+    </main>
+
+    <!-- ==================== LIST VIEW ==================== -->
+    <main id="listViewContainer" class="list-page" style="display:none;">
+        <div id="listTable" class="list-table"></div>
+        <div id="listEmptyMessage" class="empty-message" style="display:none;">No videos found.</div>
+    </main>
+
+    <script src="js/load.js?v=20261219h"></script>
+</body>
+</html>

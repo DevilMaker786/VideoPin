@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script>try{var t=localStorage.getItem("videopin.theme")||"dark";if(t==="system")t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.dataset.theme=t}catch(e){}</script>
+    <title>VideoPin — Settings</title>
+    <link id="siteFavicon" rel="icon">
+    <link rel="stylesheet" href="style.css?v=20261219h">
+</head>
+<body data-page="settings">
+    <!-- ================== SHARED HEADER ================== -->
+    <div id="sharedHeader"></div>
+
+    <!-- ==================== ADD / EDIT VIDEO MODAL ==================== -->
+    <div id="addVideoModalContainer"></div>
+
+    <main class="page-main sp-main" id="settingsPage">
+        <div class="page-head">
+            <div>
+                <h1 class="page-title">Settings</h1>
+                <div class="page-sub">Changes apply instantly and are saved in this browser. <span id="settingsSaved" class="sp-saved" aria-live="polite"></span></div>
+            </div>
+            <div class="tm-toolbar">
+                <input type="search" id="settingsFilter" class="sp-filter" placeholder="Search settings…" autocomplete="off" aria-label="Search settings">
+            </div>
+        </div>
+
+        <div class="sp-layout">
+            <!-- ============ SECTION NAV ============ -->
+            <nav class="sp-nav" aria-label="Settings sections">
+                <a href="#sp-appearance" class="sp-nav-link">Appearance</a>
+                <a href="#sp-library" class="sp-nav-link">Home &amp; library</a>
+                <a href="#sp-playback" class="sp-nav-link">Playback</a>
+                <a href="#sp-behavior" class="sp-nav-link">Behavior</a>
+                <a href="#sp-shortcuts" class="sp-nav-link">Shortcuts</a>
+                <a href="#sp-data" class="sp-nav-link">Data &amp; backup</a>
+            </nav>
+
+            <div class="sp-content">
+
+                <!-- ============ APPEARANCE ============ -->
+                <section class="sp-card" id="sp-appearance">
+                    <h2 class="sp-card-title">Appearance</h2>
+
+                    <div class="sp-row" data-search="theme dark light system mode">
+                        <div class="sp-row-text"><div class="settings-name">Theme</div><div class="sp-desc">Dark, light, or follow your device.</div></div>
+                        <div class="settings-options" data-setting="theme"><button type="button" class="settings-seg" data-value="dark">Dark</button><button type="button" class="settings-seg" data-value="light">Light</button><button type="button" class="settings-seg" data-value="system">System</button></div>
+                    </div>
+
+                    <div class="sp-row" data-search="accent color colour red blue green purple orange pink teal">
+                        <div class="sp-row-text"><div class="settings-name">Accent color</div><div class="sp-desc">Buttons, highlights and the active menu item.</div></div>
+                        <div class="settings-options" data-setting="accent">
+                            <button type="button" class="settings-swatch" data-value="red" style="background:#e60023" title="Red" aria-label="Red"></button>
+                            <button type="button" class="settings-swatch" data-value="orange" style="background:#ea580c" title="Orange" aria-label="Orange"></button>
+                            <button type="button" class="settings-swatch" data-value="green" style="background:#15803d" title="Green" aria-label="Green"></button>
+                            <button type="button" class="settings-swatch" data-value="teal" style="background:#0f766e" title="Teal" aria-label="Teal"></button>
+                            <button type="button" class="settings-swatch" data-value="blue" style="background:#2563eb" title="Blue" aria-label="Blue"></button>
+                            <button type="button" class="settings-swatch" data-value="purple" style="background:#7c3aed" title="Purple" aria-label="Purple"></button>
+                            <button type="button" class="settings-swatch" data-value="pink" style="background:#db2777" title="Pink" aria-label="Pink"></button>
+                        </div>
+                    </div>
+
+                    <div class="sp-row" data-search="interface size zoom scale text bigger smaller font">
+                        <div class="sp-row-text"><div class="settings-name">Interface size</div><div class="sp-desc">Zoom the whole app in or out.</div></div>
+                        <div class="settings-options" data-setting="scale"><button type="button" class="settings-seg" data-value="90">90%</button><button type="button" class="settings-seg" data-value="100">100%</button><button type="button" class="settings-seg" data-value="110">110%</button><button type="button" class="settings-seg" data-value="125">125%</button></div>
+                    </div>
+
+                    <div class="sp-row" data-search="corners radius rounded sharp square">
+                        <div class="sp-row-text"><div class="settings-name">Corner style</div><div class="sp-desc">Roundness of cards, buttons and popups.</div></div>
+                        <div class="settings-options" data-setting="radius"><button type="button" class="settings-seg" data-value="sharp">Sharp</button><button type="button" class="settings-seg" data-value="default">Default</button><button type="button" class="settings-seg" data-value="round">Round</button></div>
+                    </div>
+
+                    <div class="sp-row" data-search="density spacing compact gap comfortable spacious">
+                        <div class="sp-row-text"><div class="settings-name">Card spacing</div><div class="sp-desc">Gap between video cards in the grid.</div></div>
+                        <div class="settings-options" data-setting="density"><button type="button" class="settings-seg" data-value="compact">Compact</button><button type="button" class="settings-seg" data-value="comfortable">Comfortable</button><button type="button" class="settings-seg" data-value="spacious">Spacious</button></div>
+                    </div>
+
+                    <div class="sp-row" data-search="blur blur effect glass frosted backdrop header popup strength power">
+                        <div class="sp-row-text"><div class="settings-name">Blur effect</div><div class="sp-desc">Frosted blur behind the header and popups. Off turns it off.</div></div>
+                        <div class="settings-options" data-setting="blur"><button type="button" class="settings-seg" data-value="off">Off</button><button type="button" class="settings-seg" data-value="low">Low</button><button type="button" class="settings-seg" data-value="medium">Medium</button><button type="button" class="settings-seg" data-value="high">High</button></div>
+                    </div>
+
+                    <div class="sp-row" data-search="reduce motion animations transitions">
+                        <div class="sp-row-text"><div class="settings-name">Reduce motion</div><div class="sp-desc">Turn off hover zoom, fades and smooth scrolling.</div></div>
+                        <button type="button" class="sp-switch" role="switch" data-toggle="reduceMotion" aria-label="Reduce motion"></button>
+                    </div>
+                </section>
+
+                <!-- ============ HOME & LIBRARY ============ -->
+                <section class="sp-card" id="sp-library">
+                    <h2 class="sp-card-title">Home &amp; library</h2>
+
+                    <div class="sp-row" data-search="default home view grid list layout">
+                        <div class="sp-row-text"><div class="settings-name">Default home view</div><div class="sp-desc">How the video library opens.</div></div>
+                        <div class="settings-options" data-setting="view"><button type="button" class="settings-seg" data-value="grid">Grid</button><button type="button" class="settings-seg" data-value="list">List</button></div>
+                    </div>
+
+                    <div class="sp-row" data-search="default sort order views oldest title longest shortest">
+                        <div class="sp-row-text"><div class="settings-name">Default sort</div><div class="sp-desc">Order used when the home page loads.</div></div>
+                        <select class="settings-select" data-setting="sort" aria-label="Default sort"><option value="default">Default</option><option value="views">Most Viewed</option><option value="oldest">Oldest</option><option value="longest">Longest</option><option value="shortest">Shortest</option><option value="views-low">Least Viewed</option><option value="title">Title A–Z</option></select>
+                    </div>
+
+                    <div class="sp-row" data-search="grid columns count auto 3 4 5 6 7">
+                        <div class="sp-row-text"><div class="settings-name">Grid columns</div><div class="sp-desc">Auto fits the window; or fix a number (screens wider than 700px).</div></div>
+                        <div class="settings-options" data-setting="columns"><button type="button" class="settings-seg" data-value="auto">Auto</button><button type="button" class="settings-seg" data-value="3">3</button><button type="button" class="settings-seg" data-value="4">4</button><button type="button" class="settings-seg" data-value="5">5</button><button type="button" class="settings-seg" data-value="6">6</button><button type="button" class="settings-seg" data-value="7">7</button></div>
+                    </div>
+
+                    <div class="sp-row" data-search="show duration badge time length cards">
+                        <div class="sp-row-text"><div class="settings-name">Show duration on cards</div><div class="sp-desc">The time badge in the corner of each thumbnail.</div></div>
+                        <button type="button" class="sp-switch" role="switch" data-toggle="showDuration" aria-label="Show duration on cards"></button>
+                    </div>
+
+                    <div class="sp-row" data-search="show view count views cards">
+                        <div class="sp-row-text"><div class="settings-name">Show view count on cards</div><div class="sp-desc">The “K views” label on each thumbnail.</div></div>
+                        <button type="button" class="sp-switch" role="switch" data-toggle="showViews" aria-label="Show view count on cards"></button>
+                    </div>
+
+                    <div class="sp-row" data-search="card titles captions always hover overlay">
+                        <div class="sp-row-text"><div class="settings-name">Card titles</div><div class="sp-desc">Show the title over each thumbnail only on hover, or all the time.</div></div>
+                        <div class="settings-options" data-setting="cardTitles"><button type="button" class="settings-seg" data-value="hover">On hover</button><button type="button" class="settings-seg" data-value="always">Always</button></div>
+                    </div>
+
+                </section>
+
+                <!-- ============ LIST VIEW COLUMN WIDTHS ============ -->
+                <section class="sp-card" id="sp-list-widths">
+                    <h2 class="sp-card-title">List view column widths</h2>
+
+                    <div id="settingsListWidths"></div>
+
+                    <div class="sp-row" data-search="reset list column widths defaults">
+                        <div class="sp-row-text"><div class="settings-name">Reset column widths</div><div class="sp-desc">Go back to the default width of each column.</div></div>
+                        <button type="button" class="sp-btn" id="settingsListWidthsReset">Reset</button>
+                    </div>
+                </section>
+
+                <!-- ============ PLAYBACK ============ -->
+                <section class="sp-card" id="sp-playback">
+                    <h2 class="sp-card-title">Playback</h2>
+
+                    <div class="sp-row" data-search="hover preview play card mouse">
+                        <div class="sp-row-text"><div class="settings-name">Hover preview</div><div class="sp-desc">Play a muted preview when the mouse is over a card.</div></div>
+                        <button type="button" class="sp-switch" role="switch" data-toggle="hoverPreview" aria-label="Hover preview"></button>
+                    </div>
+
+                    <div class="sp-row" data-search="autoplay watch page start playing">
+                        <div class="sp-row-text"><div class="settings-name">Autoplay on watch page</div><div class="sp-desc">Start playing as soon as a video opens.</div></div>
+                        <button type="button" class="sp-switch" role="switch" data-toggle="autoplay" aria-label="Autoplay on watch page"></button>
+                    </div>
+
+                    <div class="sp-row" data-search="loop repeat watch page">
+                        <div class="sp-row-text"><div class="settings-name">Loop videos</div><div class="sp-desc">Replay the video on the watch page when it ends.</div></div>
+                        <button type="button" class="sp-switch" role="switch" data-toggle="loop" aria-label="Loop videos"></button>
+                    </div>
+
+                    <div class="sp-row" data-search="playback speed default rate watch page">
+                        <div class="sp-row-text"><div class="settings-name">Default playback speed</div><div class="sp-desc">Speed used when a video opens on the watch page.</div></div>
+                        <div class="settings-options" data-setting="speed"><button type="button" class="settings-seg" data-value="0.75">0.75×</button><button type="button" class="settings-seg" data-value="1">1×</button><button type="button" class="settings-seg" data-value="1.25">1.25×</button><button type="button" class="settings-seg" data-value="1.5">1.5×</button><button type="button" class="settings-seg" data-value="2">2×</button></div>
+                    </div>
+                </section>
+
+                <!-- ============ BEHAVIOR ============ -->
+                <section class="sp-card" id="sp-behavior">
+                    <h2 class="sp-card-title">Behavior</h2>
+
+                    <div class="sp-row" data-search="confirm delete warning ask before deleting">
+                        <div class="sp-row-text"><div class="settings-name">Confirm before delete</div><div class="sp-desc">Ask first when deleting a video or a tag.</div></div>
+                        <button type="button" class="sp-switch" role="switch" data-toggle="confirmDelete" aria-label="Confirm before delete"></button>
+                    </div>
+
+                    <div class="sp-row" data-search="keyboard shortcuts hotkeys keys">
+                        <div class="sp-row-text"><div class="settings-name">Keyboard shortcuts</div><div class="sp-desc">Single-key shortcuts such as <kbd>/</kbd>, <kbd>g</kbd> and <kbd>r</kbd>.</div></div>
+                        <button type="button" class="sp-switch" role="switch" data-toggle="shortcuts" aria-label="Keyboard shortcuts"></button>
+                    </div>
+
+                    <div class="sp-row" data-search="back to top button scroll arrow">
+                        <div class="sp-row-text"><div class="settings-name">Back-to-top button</div><div class="sp-desc">Show the ↑ button after scrolling down.</div></div>
+                        <button type="button" class="sp-switch" role="switch" data-toggle="backToTop" aria-label="Back-to-top button"></button>
+                    </div>
+                </section>
+
+                <!-- ============ SHORTCUTS ============ -->
+                <section class="sp-card" id="sp-shortcuts">
+                    <h2 class="sp-card-title">Shortcuts</h2>
+                    <div id="settingsShortcuts" class="shortcuts-list sp-shortcuts" data-search="keyboard shortcuts hotkeys keys list"></div>
+                </section>
+
+                <!-- ============ DATA & BACKUP ============ -->
+                <section class="sp-card" id="sp-data">
+                    <h2 class="sp-card-title">Data &amp; backup</h2>
+
+                    <div class="sp-row" data-search="library summary videos favorites count info">
+                        <div class="sp-row-text"><div class="settings-name">Library</div><div class="sp-desc" id="settingsLibraryInfo">Loading…</div></div>
+                    </div>
+
+                    <div class="sp-row sp-subhead" data-search="databases json import export backup mode merge replace videos stars studios distributors tags">Databases (JSON)</div>
+
+                    <div class="sp-row" data-search="database json import export backup mode merge replace">
+                        <div class="sp-row-text"><div class="settings-name">Import mode</div><div class="sp-desc"><strong>Merge</strong> adds what is new and keeps what you have. <strong>Replace</strong> makes the file the whole database (data is backed up first).</div></div>
+                        <select id="settingsImportMode" class="sort-select" aria-label="Database import mode">
+                            <option value="merge">Merge</option>
+                            <option value="replace">Replace</option>
+                        </select>
+                    </div>
+
+                    <div class="sp-row" data-search="data folder location choose change move path where saved">
+                        <div class="sp-row-text">
+                            <div class="settings-name">Data folder</div>
+                            <div class="sp-desc" id="settingsDataFolderDesc">Where your JSON databases are saved. Choose it again if you moved the project.</div>
+                        </div>
+                        <button type="button" class="sp-btn" id="settingsDataFolderBtn">Choose folder…</button>
+                    </div>
+
+                    <!-- One row per database (All, Videos, Female stars, ... Tags) is built by js/14-settings-page.js -->
+                    <div id="settingsDbRows"></div>
+                    <input type="file" id="settingsDbFile" accept="application/json,.json" hidden>
+                    <div class="sp-row" id="settingsDbStatusRow" hidden><div class="sp-row-text"><div class="sp-desc" id="settingsDbStatus" role="status"></div></div></div>
+
+                    <div class="sp-row sp-subhead" data-search="preferences settings browser favorites reset clear export import json">Preferences &amp; browser</div>
+
+                    <div class="sp-row" data-search="export settings preferences json save">
+                        <div class="sp-row-text"><div class="settings-name">Export settings</div><div class="sp-desc">Save these preferences to a file.</div></div>
+                        <button type="button" class="sp-btn" id="settingsExportBtn">Export</button>
+                    </div>
+
+                    <div class="sp-row" data-search="import settings preferences restore json load file">
+                        <div class="sp-row-text"><div class="settings-name">Import settings</div><div class="sp-desc">Load preferences from an exported file.</div></div>
+                        <button type="button" class="sp-btn" id="settingsImportBtn">Import</button>
+                        <input type="file" id="settingsImportFile" accept="application/json,.json" hidden>
+                    </div>
+
+                    <div class="sp-row" data-search="clear favorites remove stars">
+                        <div class="sp-row-text"><div class="settings-name">Clear favorites</div><div class="sp-desc">Remove every ★ from this browser. Videos are not deleted.</div></div>
+                        <button type="button" class="sp-btn danger" id="settingsClearFavsBtn">Clear</button>
+                    </div>
+
+                    <div class="sp-row" data-search="reset defaults restore settings">
+                        <div class="sp-row-text"><div class="settings-name">Reset all settings</div><div class="sp-desc">Return every setting above to its default.</div></div>
+                        <button type="button" class="sp-btn danger" id="resetSettings">Reset to defaults</button>
+                    </div>
+                </section>
+
+                <div id="settingsNoResults" class="empty-message" style="display:none;">No settings match your search.</div>
+            </div>
+        </div>
+    </main>
+
+    <script src="js/load.js?v=20261219h"></script>
+</body>
+</html>

@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script>try{var t=localStorage.getItem("videopin.theme")||"dark";if(t==="system")t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.dataset.theme=t}catch(e){}</script>
+    <title>VideoPin — Tags</title>
+    <link id="siteFavicon" rel="icon">
+    <!-- ==================== CSS ==================== -->
+    <link rel="stylesheet" href="style.css?v=20261219h">
+</head>
+<body data-page="tags">
+    <!-- ================== SHARED HEADER ================== -->
+    <div id="sharedHeader"></div>
+
+    <!-- ==================== ADD / EDIT VIDEO MODAL ==================== -->
+    <div id="addVideoModalContainer"></div>
+
+    <div class="sticky-bars">
+    <!-- ==================== TAGS BAR ====================
+         Filled automatically from the videos in the video database (js/15b-tags-browse.js).
+         Bar 1: All / Main / Sub-tags, then the tag buttons, all on one row. Bar 2: count, "Not in database", sort. -->
+    <section class="sc-bar" id="tbBar">
+        <div class="sc-type-switch sc-type-icons" id="tbTypeSwitch" role="group" aria-label="Tag type">
+            <button type="button" class="sc-type-btn active" data-type="all" title="All tags" aria-label="All tags"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L2 12V2h10l8.6 8.6a2 2 0 0 1 0 2.8z"/><circle cx="7" cy="7" r="1.5"/></svg></button>
+            <button type="button" class="sc-type-btn" data-type="main" title="Main tags" aria-label="Main tags"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 12l10 5 10-5"/><path d="M2 17l10 5 10-5"/></svg></button>
+            <button type="button" class="sc-type-btn" data-type="sub" title="Sub-tags" aria-label="Sub-tags"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="5" r="2"/><circle cx="6" cy="19" r="2"/><circle cx="18" cy="12" r="2"/><path d="M6 7v10M8 12h8"/></svg></button>
+            <button type="button" class="sc-type-btn sc-details-mode-btn" id="tbDetailsModeBtn" title="Details: selected tag on the left, its videos on the right" aria-label="Details" aria-pressed="false" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M10 4v16"/></svg></button>
+        </div>
+        <span class="tag-separator">|</span>
+        <!-- Tag buttons: same as the home page tag bar, built from the tag database (js/15b-tags-browse.js). -->
+        <div class="tb-tag-row" id="tbTagSection" role="group" aria-label="Tags"></div>
+    </section>
+
+    <div id="tagsStatus" class="tm-status" hidden></div>
+
+    <!-- ==================== TOOLBAR ==================== -->
+    <div class="toolbar">
+        <div class="result-count" id="tbResultCount">0 tags</div>
+
+        <div class="toolbar-actions">
+            <button id="orderTagsBtn" class="tm-toolbtn" type="button" title="Choose the order of the tags in the tags bar on the home page">Tags bar order</button>
+            <button id="tbNotInDbBtn" class="sc-check-btn" type="button" aria-pressed="false" title="Show only tags used by videos that are not in the tag database">Not in database</button>
+            <select id="tbSortSelect" class="sort-select">
+                <option value="count">Most used</option>
+                <option value="order">Tag bar order</option>
+                <option value="name-asc">Name A–Z</option>
+                <option value="name-desc">Name Z–A</option>
+            </select>
+        </div>
+    </div>
+    </div>
+
+    <!-- ==================== TAGS GRID ==================== -->
+    <main id="tbGridContainer">
+        <div id="tbGrid" class="tg-grid"></div>
+        <div id="tbSplit" class="sc-split" hidden>
+            <aside id="tbSplitLeft" class="sc-split-left"></aside>
+            <div class="sc-split-right"><div id="tbSplitVideos" class="video-grid sc-split-videos"></div></div>
+        </div>
+        <div id="tbEmpty" class="empty-message" style="display:none;">No tags found.</div>
+    </main>
+
+    <!-- ==================== TAGS BAR ORDER MODAL ==================== -->
+    <div id="orderModal" class="modal">
+        <div class="modal-content add-modal-content tm-modal">
+            <div class="add-modal-header">
+                <div>
+                    <div class="add-modal-kicker">TAGS BAR</div>
+                    <h2>Tags bar order</h2>
+                </div>
+                <button id="closeOrderModal" class="modal-close" type="button" aria-label="Close">×</button>
+            </div>
+            <div class="add-modal-body tm-modal-body">
+                <p class="tm-section-note" style="margin:0;">Drag tags (or use the arrows) to set the order they appear in on the home page. "All" always stays first. Tick "Remove from bar" to hide a tag from the tag bar; it stays in the database.</p>
+                <div class="tm-order-tools">
+                    <button type="button" class="tm-btn" id="orderSortName">Sort A–Z</button>
+                    <button type="button" class="tm-btn" id="orderSortUsed">Most used first</button>
+                </div>
+                <ul id="orderList" class="tm-order-list"></ul>
+            </div>
+            <div class="modal-actions">
+                <div class="modal-actions-right">
+                    <button type="button" id="orderCancelBtn" class="cancel-btn">Cancel</button>
+                    <button type="button" id="orderSaveBtn" class="save-btn">Save order</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== NEW / EDIT TAG MODAL ==================== -->
+    <div id="tagModal" class="modal">
+        <div class="modal-content add-modal-content tm-modal">
+            <div class="add-modal-header">
+                <div>
+                    <div class="add-modal-kicker">TAG DATABASE</div>
+                    <h2 id="tagModalTitle">New tag</h2>
+                </div>
+                <button id="closeTagModal" class="modal-close" type="button" aria-label="Close">×</button>
+            </div>
+            <div class="add-modal-body tm-modal-body">
+                <div class="form-group">
+                    <label for="tagNameInput">Main tag <span>*</span></label>
+                    <input type="text" id="tagNameInput" autocomplete="off" maxlength="80">
+                </div>
+                <div class="form-group">
+                    <label for="tagDescInput">Description <small>(shown when hovering the tag)</small></label>
+                    <input type="text" id="tagDescInput" autocomplete="off" maxlength="300">
+                </div>
+                <div class="form-group">
+                    <label for="tagSubInput">Sub-tags <small>(press Enter or comma to add)</small></label>
+                    <div class="tm-subtag-box" onclick="document.getElementById('tagSubInput').focus()">
+                        <span id="tagSubTagList"></span>
+                        <input type="text" id="tagSubInput" autocomplete="off" placeholder="Add a sub-tag…">
+                    </div>
+                </div>
+                <div id="tagModalError" class="tm-modal-error" hidden></div>
+            </div>
+            <div class="modal-actions">
+                <div class="modal-actions-right">
+                    <button type="button" id="tagCancelBtn" class="cancel-btn">Cancel</button>
+                    <button type="button" id="tagSaveBtn" class="save-btn">Save</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/load.js?v=20261219h"></script>
+</body>
+</html>

@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script>try{var t=localStorage.getItem("videopin.theme")||"dark";if(t==="system")t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.dataset.theme=t}catch(e){}</script>
+    <title>VideoPin — Library health</title>
+    <link id="siteFavicon" rel="icon">
+    <link rel="stylesheet" href="style.css?v=20261219h">
+</head>
+<body data-page="health">
+    <!-- ================== SHARED HEADER ================== -->
+    <div id="sharedHeader"></div>
+
+    <!-- ==================== ADD / EDIT VIDEO MODAL ==================== -->
+    <div id="addVideoModalContainer"></div>
+
+    <main class="page-main">
+        <div class="page-head">
+            <div>
+                <h1 class="page-title">Library health</h1>
+                <div class="page-sub">Library stats plus incomplete or duplicate entries. Click a video to edit it; the search box filters the lists.</div>
+            </div>
+        </div>
+        <h2 class="section-title">Library stats</h2>
+        <div id="healthStats" class="stats-grid kpi-grid"></div>
+        <div id="healthTops" class="stats-tops"></div>
+
+        <h2 class="section-title">Health checks</h2>
+        <div id="healthSummary" class="stats-grid kpi-grid"></div>
+        <div id="healthChecks" class="health-list"></div>
+    </main>
+
+    <script src="js/load.js?v=20261219h"></script>
+</body>
+</html>
