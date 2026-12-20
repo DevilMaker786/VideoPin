@@ -5965,7 +5965,7 @@ function initializeSettingsFilter() {
             const titleMatch = query && card.querySelector(".sp-card-title").textContent.toLowerCase().includes(query);
             if (titleMatch) items.forEach(item => { item.hidden = false; });
             const show = !query || titleMatch || visibleInCard > 0;
-            card.hidden = !show;
+            card.hidden = query ? !show : card.dataset.tab !== activeSettingsTab;
             if (show) anyVisible = true;
         });
 
@@ -5973,21 +5973,26 @@ function initializeSettingsFilter() {
     });
 }
 
-/* ==================== SECTION NAV ==================== */
-// Highlights the nav link of the section currently in view.
+/* ==================== TABS (left) ==================== */
+// Shows one tab's sections on the right. A search box entry takes precedence while it has text.
+let activeSettingsTab = "appearance";
+function showSettingsTab(tab) {
+    activeSettingsTab = tab;
+    document.querySelectorAll(".sp-nav-link").forEach(link => link.classList.toggle("active", link.dataset.tab === tab));
+    if ($("settingsFilter")?.value.trim()) return;
+    document.querySelectorAll("#settingsPage .sp-card").forEach(card => { card.hidden = card.dataset.tab !== tab; });
+}
+
 function initializeSettingsNav() {
     const links = [...document.querySelectorAll(".sp-nav-link")];
-    const sections = links.map(link => document.querySelector(link.getAttribute("href"))).filter(Boolean);
-    if (!links.length || !("IntersectionObserver" in window)) return;
-
-    const setActive = id => links.forEach(link => link.classList.toggle("active", link.getAttribute("href") === `#${id}`));
-    setActive(sections[0]?.id);
-
-    const observer = new IntersectionObserver(entries => {
-        const visible = entries.filter(entry => entry.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)[0];
-        if (visible) setActive(visible.target.id);
-    }, { rootMargin: "-60px 0px -65% 0px" });
-    sections.forEach(section => observer.observe(section));
+    if (!links.length) return;
+    links.forEach(link => link.addEventListener("click", () => {
+        const filter = $("settingsFilter");
+        if (filter && filter.value) { filter.value = ""; filter.dispatchEvent(new Event("input")); }
+        showSettingsTab(link.dataset.tab);
+    }));
+    const start = location.hash.slice(1);
+    showSettingsTab(links.some(link => link.dataset.tab === start) ? start : links[0].dataset.tab);
 }
 
 /* ==================== DATA & BACKUP ==================== */
@@ -6260,18 +6265,8 @@ function initializeSettingsDatabaseRows() {
 /* Account card at the top of the Settings page: who is signed in, with Sign in / Sign out. */
 (function () {
     function mount() {
-        const anchor = document.getElementById("sp-appearance");
-        if (!anchor || !window.VideoPinAuth) return;
-        const card = document.createElement("section");
-        card.className = "sp-card";
-        card.id = "sp-account";
-        card.innerHTML =
-            '<h2 class="sp-card-title">Account</h2>' +
-            '<div class="sp-row"><div class="sp-row-text">' +
-            '<div class="settings-name" id="spAccountName">Checking sign-in...</div>' +
-            '<div class="sp-desc">Only the owner account can add and edit.</div>' +
-            '</div><div><button type="button" class="settings-seg" id="spAccountBtn">...</button></div></div>';
-        anchor.parentElement.insertBefore(card, anchor);
+        const card = document.getElementById("sp-account");
+        if (!card || !window.VideoPinAuth) return;
         const name = card.querySelector("#spAccountName");
         const button = card.querySelector("#spAccountBtn");
         VideoPinAuth.onChange(user => {

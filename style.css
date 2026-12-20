@@ -3502,35 +3502,33 @@ body[data-page="settings"] .search-container { visibility: hidden; }   /* header
 }
 .sp-filter:focus { outline: 2px solid rgb(var(--accent-rgb) / .6); outline-offset: 0; }
 
-.sp-layout { display: block; }
+.sp-layout { display: flex; align-items: flex-start; gap: 16px; }
 
-/* sticky pill nav (same look as the tag bar) */
+/* tabs down the left side */
 .sp-nav {
     position: sticky;
-    top: 49px;
+    top: 60px;
     z-index: 5;
+    flex: 0 0 170px;
     display: flex;
-    gap: 5px;
-    overflow-x: auto;
-    margin: 0 -16px 10px;
-    padding: 5px 16px;
-    background: var(--bg);
-    border-bottom: 1px solid var(--border);
-    scrollbar-width: none;
+    flex-direction: column;
+    gap: 4px;
 }
 
 .sp-nav-link {
-    flex: 0 0 auto;
-    display: inline-flex;
+    display: flex;
     align-items: center;
-    height: 24px;
-    padding: 0 11px;
-    border: 1px solid var(--border);
-    border-radius: 999px;
-    background: var(--surface);
+    width: 100%;
+    height: 34px;
+    padding: 0 12px;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    background: none;
     color: var(--text-2);
-    font-size: 12px;
-    text-decoration: none;
+    font: inherit;
+    font-size: 13px;
+    text-align: left;
+    cursor: pointer;
     white-space: nowrap;
 }
 .sp-nav-link:hover { background: var(--surface-2); color: var(--text-strong); }
@@ -3541,6 +3539,8 @@ body[data-page="settings"] .search-container { visibility: hidden; }   /* header
 }
 
 .sp-content {
+    flex: 1;
+    min-width: 0;
     columns: 380px;
     column-gap: 10px;
 }
@@ -3695,7 +3695,9 @@ body[data-page="settings"] .search-container { visibility: hidden; }   /* header
 @media (max-width: 700px) {
     .sp-main { padding: 8px 10px 28px; }
     .sp-main .page-head { flex-direction: row; align-items: center; }
-    .sp-nav { top: 51px; margin: 0 -10px 8px; padding: 5px 10px; }
+    .sp-layout { flex-direction: column; gap: 8px; }
+    .sp-nav { position: sticky; top: 51px; flex: none; width: 100%; flex-direction: row; overflow-x: auto; gap: 5px; margin: 0 -10px; padding: 5px 10px; background: var(--bg); border-bottom: 1px solid var(--border); scrollbar-width: none; }
+    .sp-nav-link { width: auto; flex: 0 0 auto; height: 24px; border-radius: 999px; border-color: var(--border); background: var(--surface); }
     .sp-content { columns: 1; }
     .sp-filter { width: 150px; }
 }

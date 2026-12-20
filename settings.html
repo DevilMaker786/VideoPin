@@ -28,19 +28,28 @@
 
         <div class="sp-layout">
             <!-- ============ SECTION NAV ============ -->
-            <nav class="sp-nav" aria-label="Settings sections">
-                <a href="#sp-appearance" class="sp-nav-link">Appearance</a>
-                <a href="#sp-library" class="sp-nav-link">Home &amp; library</a>
-                <a href="#sp-playback" class="sp-nav-link">Playback</a>
-                <a href="#sp-behavior" class="sp-nav-link">Behavior</a>
-                <a href="#sp-shortcuts" class="sp-nav-link">Shortcuts</a>
-                <a href="#sp-data" class="sp-nav-link">Data &amp; backup</a>
+            <nav class="sp-nav" aria-label="Settings tabs">
+                <button type="button" class="sp-nav-link" data-tab="appearance">Appearance</button>
+                <button type="button" class="sp-nav-link" data-tab="library">Home &amp; library</button>
+                <button type="button" class="sp-nav-link" data-tab="playback">Playback</button>
+                <button type="button" class="sp-nav-link" data-tab="behavior">Behavior</button>
+                <button type="button" class="sp-nav-link" data-tab="shortcuts">Shortcuts</button>
+                <button type="button" class="sp-nav-link" data-tab="data">Data &amp; backup</button>
             </nav>
 
             <div class="sp-content">
 
+                <!-- ============ ACCOUNT (Behavior tab) ============ -->
+                <section class="sp-card" id="sp-account" data-tab="behavior">
+                    <h2 class="sp-card-title">Account</h2>
+                    <div class="sp-row"><div class="sp-row-text">
+                        <div class="settings-name" id="spAccountName">Checking sign-in...</div>
+                        <div class="sp-desc">Only the owner account can add and edit.</div>
+                    </div><div><button type="button" class="settings-seg" id="spAccountBtn">...</button></div></div>
+                </section>
+
                 <!-- ============ APPEARANCE ============ -->
-                <section class="sp-card" id="sp-appearance">
+                <section class="sp-card" id="sp-appearance" data-tab="appearance">
                     <h2 class="sp-card-title">Appearance</h2>
 
                     <div class="sp-row" data-search="theme dark light system mode">
@@ -88,7 +97,7 @@
                 </section>
 
                 <!-- ============ HOME & LIBRARY ============ -->
-                <section class="sp-card" id="sp-library">
+                <section class="sp-card" id="sp-library" data-tab="library">
                     <h2 class="sp-card-title">Home &amp; library</h2>
 
                     <div class="sp-row" data-search="default home view grid list layout">
@@ -124,7 +133,7 @@
                 </section>
 
                 <!-- ============ LIST VIEW COLUMN WIDTHS ============ -->
-                <section class="sp-card" id="sp-list-widths">
+                <section class="sp-card" id="sp-list-widths" data-tab="library">
                     <h2 class="sp-card-title">List view column widths</h2>
 
                     <div id="settingsListWidths"></div>
@@ -136,7 +145,7 @@
                 </section>
 
                 <!-- ============ PLAYBACK ============ -->
-                <section class="sp-card" id="sp-playback">
+                <section class="sp-card" id="sp-playback" data-tab="playback">
                     <h2 class="sp-card-title">Playback</h2>
 
                     <div class="sp-row" data-search="hover preview play card mouse">
@@ -161,7 +170,7 @@
                 </section>
 
                 <!-- ============ BEHAVIOR ============ -->
-                <section class="sp-card" id="sp-behavior">
+                <section class="sp-card" id="sp-behavior" data-tab="behavior">
                     <h2 class="sp-card-title">Behavior</h2>
 
                     <div class="sp-row" data-search="confirm delete warning ask before deleting">
@@ -181,13 +190,13 @@
                 </section>
 
                 <!-- ============ SHORTCUTS ============ -->
-                <section class="sp-card" id="sp-shortcuts">
+                <section class="sp-card" id="sp-shortcuts" data-tab="shortcuts">
                     <h2 class="sp-card-title">Shortcuts</h2>
                     <div id="settingsShortcuts" class="shortcuts-list sp-shortcuts" data-search="keyboard shortcuts hotkeys keys list"></div>
                 </section>
 
                 <!-- ============ DATA & BACKUP ============ -->
-                <section class="sp-card" id="sp-data">
+                <section class="sp-card" id="sp-data" data-tab="data">
                     <h2 class="sp-card-title">Data &amp; backup</h2>
 
                     <div class="sp-row" data-search="library summary videos favorites count info">
