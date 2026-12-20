@@ -6187,8 +6187,8 @@ function renderSettingsDatabaseRows() {
                     <div class="settings-name">${escapeHTML(DB_LABELS[key])}<span class="sp-count">${count} ${count === 1 ? "entry" : "entries"}</span></div>
                 </div>
                 <div class="sp-actions">
+                    <button type="button" class="sp-btn" data-db-replace="${key}">Replace</button>
                     <button type="button" class="sp-btn" data-db-export="${key}">Export</button>
-                    <button type="button" class="sp-btn" data-db-import="${key}">Import</button>
                     <button type="button" class="sp-btn danger" data-db-clear="${key}">Clear</button>
                 </div>
             </div>`;
@@ -6232,17 +6232,19 @@ function initializeSettingsDataFolder() {
 
 function initializeSettingsDatabaseRows() {
     let importTarget = "";
+    let importMode = "replace";
     $("settingsDbRows")?.addEventListener("click", async e => {
         const exportBtn = e.target.closest("[data-db-export]");
-        const importBtn = e.target.closest("[data-db-import]");
+        const replaceBtn = e.target.closest("[data-db-replace]");
         const clearBtn = e.target.closest("[data-db-clear]");
         if (exportBtn) {
             const key = exportBtn.dataset.dbExport;
             const ok = await exportDatabase(key);
             if (ok) showSettingsDbStatus(`Exported ${DB_LABELS[key].toLowerCase()}.`);
         }
-        if (importBtn) {
-            importTarget = importBtn.dataset.dbImport;
+        if (replaceBtn) {
+            importTarget = replaceBtn.dataset.dbReplace;
+            importMode = "replace";                // the file's records replace this database
             $("settingsDbFile")?.click();
         }
         if (clearBtn) {
@@ -6267,9 +6269,9 @@ function initializeSettingsDatabaseRows() {
         e.target.value = "";
         if (!file) return;
 
-        const mode = "merge";
+        const mode = importMode;
         const label = importTarget ? DB_LABELS[importTarget].toLowerCase() : "ALL databases found in the file";
-        if (mode === "replace" && !confirm(`Replace ${label} with the contents of "${file.name}"?\n\nA backup copy is saved to allData/backups first.`)) return;
+        if (mode === "replace" && !confirm(`Replace ${label} with the contents of "${file.name}"?\n\nA backup copy is saved first.`)) return;
 
         try {
             const summary = await importDatabaseFile(file, { only: importTarget, mode });
