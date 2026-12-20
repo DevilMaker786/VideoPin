@@ -4550,3 +4550,17 @@ body[data-page="settings"] .search-container { visibility: hidden; }   /* header
     /* the settings menu opens above the bottom tabs */
     .settings-menu { top: auto; bottom: calc(100% + 10px); right: 0; }
 }
+
+/* ==================== HIDDEN SCROLLBARS (phone and tablet) ====================
+   The filter and letter bars still scroll by touch and swipe, without the scrollbar. */
+@media (max-width: 1024px) {
+    .sc-bar,
+    .tag-section,
+    .sc-alpha-row {
+        scrollbar-width: none;
+        -ms-overflow-style: none;
+    }
+    .sc-bar::-webkit-scrollbar,
+    .tag-section::-webkit-scrollbar,
+    .sc-alpha-row::-webkit-scrollbar { display: none; }
+}
