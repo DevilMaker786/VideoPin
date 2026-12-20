@@ -208,37 +208,60 @@
         });
     }
 
-    // On GitHub Pages there is no server and no folder to pick: the site reads the allData/ JSON files
-    // that are published with it. That copy is read-only, so adding or editing needs the local app.
-    const READ_ONLY_SITE = /\.github\.io$/i.test(location.hostname);
-    function staticDir() {
-        const readOnlyError = () => fail("This online copy is read-only. Run VideoPin locally (start.bat) to add or edit.", 403);
+    /* ---------- Firebase storage ----------
+       Each database is one Firestore document in the "vp" collection (videos, stars, companies, tags,
+       plus backup copies). Reading is open to everyone; writing needs the owner's Google sign-in
+       (enforced by the Firestore security rules in firestore.rules). */
+    const FIREBASE_CONFIG = {
+        apiKey: "AIzaSyBZkqMlHv11l-sNepiRTYWKCz-TdBqYtl8",
+        authDomain: "videopin-968cc.firebaseapp.com",
+        projectId: "videopin-968cc",
+        storageBucket: "videopin-968cc.firebasestorage.app",
+        messagingSenderId: "728839739481",
+        appId: "1:728839739481:web:a6e9cabc6b41ca5d113948"
+    };
+    const OWNER_EMAIL = "bigdaddy697199@gmail.com";
+    let fbDb = null, fbAuth = null;
+    function firebaseReady() {
+        if (!fbDb) {
+            firebase.initializeApp(FIREBASE_CONFIG);
+            fbDb = firebase.firestore();
+            fbAuth = firebase.auth();
+        }
+        return fbDb;
+    }
+    const isOwnerSignedIn = () => !!(fbAuth && fbAuth.currentUser && fbAuth.currentUser.email === OWNER_EMAIL);
+
+    // Mimics the small part of the folder-handle API used by readJsonFile / writeJsonFile.
+    // "prefix" keeps backup copies apart: a backup of videos is the document backups_<stamp>_videos.
+    function firestoreDir(prefix) {
+        const docRef = name => firebaseReady().collection("vp").doc(prefix + name.replace(/\.json$/i, ""));
         return {
-            name: "allData (read-only, from this site)",
-            readOnly: true,
+            name: "Firebase (videopin-968cc)",
             async getFileHandle(name, opts = {}) {
-                if (opts.create) throw readOnlyError();
-                const r = await fetchReal(`allData/${encodeURIComponent(name)}?v=${Date.now()}`, { cache: "no-store" });
-                if (r.status === 404) throw notFound();
-                if (!r.ok) throw fail(`Could not read ${name}.`, 500);
-                const text = await r.text();
-                return { async getFile() { return { async text() { return text; } }; } };
+                const ref = docRef(name);
+                const snap = await ref.get();
+                if (!opts.create && !snap.exists) throw notFound();
+                return {
+                    async getFile() { return { async text() { return snap.exists ? (snap.data().json || "") : ""; } }; },
+                    async createWritable() {
+                        let text = "";
+                        return {
+                            async write(chunk) { text += chunk; },
+                            async close() {
+                                if (!isOwnerSignedIn()) throw fail("Sign in with the owner Google account to save changes.", 403);
+                                await ref.set({ json: text, updated: firebase.firestore.FieldValue.serverTimestamp() });
+                            }
+                        };
+                    }
+                };
             },
-            async getDirectoryHandle() { throw notFound(); }
+            async getDirectoryHandle(sub) { return firestoreDir(`${prefix}${sub}_`); }
         };
     }
     function getDataFolder() {
         if (dataDir) return Promise.resolve(dataDir);
-        if (serverMode) return Promise.resolve(dataDir = serverDir(""));
-        if (READ_ONLY_SITE) return Promise.resolve(dataDir = staticDir());
-        return connecting || (connecting = (async () => {
-            const remembered = await kvGet("folder-data").catch(() => null);
-            let handle = null;
-            if (remembered) {
-                try { if ((await remembered.queryPermission({ mode: "readwrite" })) === "granted") handle = remembered; } catch { /* ask below */ }
-            }
-            return (dataDir = handle || await askForFolder(remembered));
-        })().finally(() => { connecting = null; }));
+        return Promise.resolve(dataDir = firestoreDir(""));
     }
 
     async function readJsonFile(dir, fileName, fallback) {
@@ -246,7 +269,7 @@
         try { handle = await dir.getFileHandle(fileName); }
         catch (error) {
             if (error.name !== "NotFoundError") throw error;
-            if (!dir.readOnly) await writeJsonFile(dir, fileName, fallback);          // a missing file is created empty, existing files are never touched
+            await writeJsonFile(dir, fileName, fallback).catch(() => { /* visitors who are not signed in only read */ });
             return structuredClone(fallback);
         }
         const text = await (await handle.getFile()).text();
@@ -299,8 +322,7 @@
             try { if (!dir.readOnly) await dir.getFileHandle(FILES.videos); }
             catch (error) {
                 if (error.name !== "NotFoundError") {
-                    dir = dataDir = await askForFolder(null);
-                    await kvSet("folder-data", dir);
+                    throw error;
                 }
             }
             const loaded = {};
@@ -941,7 +963,7 @@
         }
         if (method === "POST" && path === "/api/import") return { ok: true, ...(await importData(body.data, { mode: body.mode, only: body.only || undefined })) };
 
-        if (method === "GET" && path === "/api/video-files") return { ok: true, folder: "allVideos", paths: await listFolder("videos", VIDEO_EXT) };
+        if (method === "GET" && path === "/api/video-files") return { ok: true, folder: "allVideos", paths: [] };
 
         if (path === "/api/videos") {
             if (method === "GET") return { ok: true, videos: data.videos.videos };
@@ -974,12 +996,21 @@
     }
 
     // Used by Settings > Data & backup: show which folder is in use, or choose a different one.
+    // Sign-in for the owner's edits (used by the sign-in button, js/18b-sign-in-button.js).
+    window.VideoPinAuth = {
+        user() { firebaseReady(); return fbAuth.currentUser; },
+        signIn() { firebaseReady(); return fbAuth.signInWithPopup(new firebase.auth.GoogleAuthProvider()); },
+        signOut() { firebaseReady(); return fbAuth.signOut(); },
+        onChange(fn) { firebaseReady(); return fbAuth.onAuthStateChanged(fn); }
+    };
+
     window.VideoPinFolder = {
         async name() {
             if (serverMode) return "allData (saved directly by the VideoPin server)";
             try { const h = dataDir || await kvGet("folder-data"); return h ? h.name : ""; } catch { return ""; }
         },
         async choose() {
+            throw fail("Data is stored in Firebase now; there is no folder to choose.", 400);
             if (serverMode) throw fail("The VideoPin server saves directly into the allData folder next to server.js.", 400);
             if (!window.showDirectoryPicker) throw fail("Choosing a folder needs Chrome or Edge.", 501);
             const handle = await window.showDirectoryPicker({ id: "videopin-data", mode: "readwrite" });   // AbortError if cancelled

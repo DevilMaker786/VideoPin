@@ -1,0 +1,12 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Everyone can read the library. Only the owner's verified Google account can change it.
+    match /vp/{docId} {
+      allow read: if true;
+      allow write: if request.auth != null
+        && request.auth.token.email == "bigdaddy697199@gmail.com"
+        && request.auth.token.email_verified == true;
+    }
+  }
+}

@@ -1,49 +1,47 @@
 VideoPin
 ========
 
-START
------
-Install Node.js once (https://nodejs.org, nothing else to install), then double-click  start.bat
-and the browser opens VideoPin at http://localhost:3000. Keep the black window open while you use it.
-server.js saves every add / edit / delete straight into the allData/ files: no folder permission
-prompts, nothing stored in the browser.
-(If you open index.html directly without the server, it still works the old way and asks you to
-choose the allData folder.)
+VideoPin runs in the browser and keeps its data in Firebase (Firestore), project videopin-968cc.
+Nothing needs to be installed and there is no start file: open the site.
 
-WHERE YOUR DATA IS
-------------------
-Every database is a JSON file in the  allData/  folder next to index.html:
-    videos.json  stars.json (female and male)  companies.json (studios and distributors)  tags.json
-    backups/<time>/   copies made automatically before a "Replace" import
+    Live site: https://devilmaker786.github.io/VideoPin/
 
-With start.bat the server writes these files itself. If you already have JSON files from an older
-version, put them in allData/ (same file names): they are used as they are. Missing files are created
-empty and existing files are never touched.
+READING: anyone with the link can browse the library.
+EDITING: click "Sign in to edit" (bottom right) and sign in with the owner Google account.
+         Add, edit and delete then save straight to Firestore.
 
-BACK UP: copy the allData/ folder, or use Settings > Data & backup > Export > All databases.
-To share the project, leave allData/ out.
+DATA IN FIREBASE
+----------------
+Collection "vp", one document per database:
+    videos       videos
+    stars        female and male stars
+    companies    studios and distributors
+    tags         tags
+    backups_*    copies made before a "Replace" import
 
-IMPORT / EXPORT
----------------
-Settings > Data & backup has one row per database with Export and Import.
-  Merge    adds what is new and keeps everything you already have
-  Replace  makes the file the whole database (current data is copied to allData/backups first)
-Settings > Data & backup also exports and imports the tags (tags.json).
+Settings > Data & backup > Export / Import still works: export a JSON backup, import it to restore.
+"Merge" adds what is new; "Replace" makes the file the whole database (a backup is kept first).
 
-FOLDERS
--------
-Put your files beside index.html (folders called videos and data from an older version are
-renamed automatically the first time you start the server, and the paths stored in your databases
-are updated; a backup of the old files goes to allData/backups):
-    allVideos/   local video files (referenced as allVideos/clip.mp4)
-The "New" filters scan these folders automatically (no prompt when running start.bat).
+SECURITY RULES
+--------------
+firestore.rules in this folder is the rule set. Paste it in the Firebase console under
+Firestore Database > Rules, then Publish. It lets everyone read and only the owner's Google
+account write.
+
+LIMITS
+------
+- A Firestore document holds about 1 MB. Large libraries need the data split into several documents.
+- Video files are not stored in Firebase. Local paths such as allVideos/clip.mp4 only work on
+  the computer that has those files; online playback needs web links.
+- The "New" folder scan and the link-preview thumbnails need the old local server, so they are
+  not available on the website.
 
 PROJECT LAYOUT
 --------------
-    *.html   the pages (each one just loads js/load.js)
-    allData/ your databases (JSON files)
-    js/      the app, loaded in the order listed in js/load.js
-        03-local-api.js    reads and writes the allData/ files (replaces the old Node server)
-        04-templates.js    the shared header and the Add/Edit video modal
-    server.js, start.bat   the local server (saves allData/ files directly)
+    *.html    the pages (each one just loads js/load.js)
+    js/       the app, loaded in the order listed in js/load.js
+        03-local-api.js    reads and writes the Firestore documents (same /api routes as before)
+        18b-sign-in-button.js   the sign-in button
+    firestore.rules    security rules for the database
+    allData/  the older JSON files (kept as a copy; the site no longer reads them)
     style.css
