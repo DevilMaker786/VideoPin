@@ -232,11 +232,12 @@
     }
     const isOwnerSignedIn = () => !!(fbAuth && fbAuth.currentUser && fbAuth.currentUser.email === OWNER_EMAIL);
 
-    // Each database file is a Firestore collection; each record is its own document, keyed by its ID.
-    // Order is kept in a "position" field. The videos collection also has a "_meta" document (nextId).
+    // Each database file is a Firestore collection; each record is its own document. Videos are keyed by
+    // their title, stars and companies by their name, tags by their ID. Order is kept in a "position" field.
+    // The videos collection also has a "_meta" document (nextId). The numeric video id stays inside each document.
     const META_DOC = "_meta";
     const COLLECTION_SPEC = {
-        "videos.json":    { coll: "videos",    list: "videos", key: v => String(v.id ?? "") },
+        "videos.json":    { coll: "videos",    list: "videos", key: v => encodeURIComponent(String(v.title ?? "").trim()) || String(v.id ?? "") },
         "stars.json":     { coll: "stars",     list: "items",  key: s => encodeURIComponent(String(s.name ?? "").trim()) },
         "companies.json": { coll: "companies", list: "items",  key: c => encodeURIComponent(String(c.name ?? "").trim()) },
         "tags.json":      { coll: "tags",      list: "tags",   key: t => encodeURIComponent(String(t.id ?? t.name ?? "").trim()) }
@@ -262,8 +263,10 @@
         const list = Array.isArray(value[spec.list]) ? value[spec.list] : [];
         const keep = new Map();
         list.forEach((item, position) => {
-            const id = spec.key(item);
-            if (!id) throw fail(`A ${spec.coll} record has no ID, so it cannot be saved.`, 500);
+            let id = spec.key(item);
+            if (!id) throw fail(`A ${spec.coll} record has no name or ID, so it cannot be saved.`, 500);
+            // Two records with the same name (or a name that clashes with _meta) get an extra suffix.
+            if (keep.has(id) || id === META_DOC) id = `${id}_${item.id ?? position}`;
             keep.set(id, { ...JSON.parse(JSON.stringify(item)), position });   // drops undefined fields
         });
         if (spec.list === "videos") keep.set(META_DOC, { nextId: value.nextId || 1 });

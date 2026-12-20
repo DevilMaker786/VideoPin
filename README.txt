@@ -13,7 +13,7 @@ EDITING: click "Sign in to edit" (bottom right) and sign in with the owner Googl
 DATA IN FIREBASE
 ----------------
 Each database is a collection of documents, one document per record, keyed by its ID:
-    videos       one document per video (ID = video id; "_meta" holds nextId)
+    videos       one document per video (ID = video title; "_meta" holds nextId)
     stars        one document per star (ID = name)
     companies    one document per studio / distributor (ID = name)
     tags         one document per tag (ID = tag id)
