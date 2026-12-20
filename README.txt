@@ -36,10 +36,9 @@ LIMITS
 
 FILES
 -----
-    *.html               the pages
-    js/NN-*.js           the app source (one file per part)
-    js/app.bundle.js     the app as one file, built from js/NN-*.js
-    build.sh             run it after changing js/ (rebuilds app.bundle.js)
-    js/load.js           loads Firebase and the bundle
-    firestore.rules      security rules
-    style.css            styles
+    *.html            the pages (sign-in page: login.html)
+    js/load.js        loads Firebase in the background, then the app
+    js/app.js         the whole app (edit this file directly)
+    style.css         styles
+    firestore.rules   security rules (publish in the Firebase console)
+    allData/          favicon.svg (not used by the code)
