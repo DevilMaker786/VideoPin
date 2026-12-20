@@ -376,14 +376,7 @@
     function load() {
         if (data) return Promise.resolve(data);
         return loading || (loading = (async () => {
-            let dir = await getDataFolder();
-            // A remembered folder that was moved or deleted can't be read: ask for the folder again.
-            try { if (!dir.readOnly) await dir.getFileHandle(FILES.videos); }
-            catch (error) {
-                if (error.name !== "NotFoundError") {
-                    throw error;
-                }
-            }
+            const dir = await getDataFolder();   // each collection is read once, in parallel below
             const loaded = {};
             await Promise.all(KEYS.map(async name => {
                 let value = await readJsonFile(dir, FILES[name], DEFAULTS[name]);
