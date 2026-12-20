@@ -24,6 +24,6 @@
         "17-main.js"
     ];
     // Version suffix so the browser fetches fresh copies after an update (bump with the page links).
-    const version = "20261219h";
+    const version = "20261220a";
     for (const f of files) document.write('<script src="js/' + f + '?v=' + version + '"><\/script>');
 })();
