@@ -209,9 +209,9 @@
     }
 
     /* ---------- Firebase storage ----------
-       Each database is one Firestore document in the "vp" collection (videos, stars, companies, tags,
-       plus backup copies). Reading is open to everyone; writing needs the owner's Google sign-in
-       (enforced by the Firestore security rules in firestore.rules). */
+       Each database is a Firestore collection (videos, stars, companies, tags, plus backup copies), and each
+       record is one document keyed by its ID. Reading is open to everyone; writing needs the owner's Google
+       sign-in (enforced by the Firestore security rules in firestore.rules). */
     const FIREBASE_CONFIG = {
         apiKey: "AIzaSyBZkqMlHv11l-sNepiRTYWKCz-TdBqYtl8",
         authDomain: "videopin-968cc.firebaseapp.com",
@@ -232,25 +232,73 @@
     }
     const isOwnerSignedIn = () => !!(fbAuth && fbAuth.currentUser && fbAuth.currentUser.email === OWNER_EMAIL);
 
+    // Each database file is a Firestore collection; each record is its own document, keyed by its ID.
+    // Order is kept in a "position" field. The videos collection also has a "_meta" document (nextId).
+    const META_DOC = "_meta";
+    const COLLECTION_SPEC = {
+        "videos.json":    { coll: "videos",    list: "videos", key: v => String(v.id ?? "") },
+        "stars.json":     { coll: "stars",     list: "items",  key: s => encodeURIComponent(String(s.name ?? "").trim()) },
+        "companies.json": { coll: "companies", list: "items",  key: c => encodeURIComponent(String(c.name ?? "").trim()) },
+        "tags.json":      { coll: "tags",      list: "tags",   key: t => encodeURIComponent(String(t.id ?? t.name ?? "").trim()) }
+    };
+
+    // Builds the same JSON shape the app already uses, from the documents of one collection.
+    function collectionToJson(spec, snap) {
+        const rows = [];
+        let nextId = 1;
+        snap.docs.forEach(d => {
+            const data = d.data();
+            if (d.id === META_DOC) { nextId = data.nextId || 1; return; }
+            const { position = 0, ...item } = data;
+            rows.push({ position, item });
+        });
+        rows.sort((a, b) => a.position - b.position);
+        const list = rows.map(r => r.item);
+        return spec.list === "videos" ? { nextId, videos: list } : { [spec.list]: list };
+    }
+
+    // Saves a whole database file as documents: changed records are written, removed records are deleted.
+    async function writeCollection(spec, coll, value) {
+        const list = Array.isArray(value[spec.list]) ? value[spec.list] : [];
+        const keep = new Map();
+        list.forEach((item, position) => {
+            const id = spec.key(item);
+            if (!id) throw fail(`A ${spec.coll} record has no ID, so it cannot be saved.`, 500);
+            keep.set(id, { ...JSON.parse(JSON.stringify(item)), position });   // drops undefined fields
+        });
+        if (spec.list === "videos") keep.set(META_DOC, { nextId: value.nextId || 1 });
+
+        const existing = await coll.get();
+        const ops = [];
+        existing.docs.forEach(d => { if (!keep.has(d.id)) ops.push({ del: true, ref: d.ref }); });
+        keep.forEach((data, id) => ops.push({ del: false, ref: coll.doc(id), data }));
+        for (let i = 0; i < ops.length; i += 400) {          // Firestore allows up to 500 writes per batch
+            const batch = fbDb.batch();
+            ops.slice(i, i + 400).forEach(op => op.del ? batch.delete(op.ref) : batch.set(op.ref, op.data));
+            await batch.commit();
+        }
+    }
+
     // Mimics the small part of the folder-handle API used by readJsonFile / writeJsonFile.
-    // "prefix" keeps backup copies apart: a backup of videos is the document backups_<stamp>_videos.
+    // "prefix" keeps backup copies apart: backups_<stamp>_videos is its own collection.
     function firestoreDir(prefix) {
-        const docRef = name => firebaseReady().collection("vp").doc(prefix + name.replace(/\.json$/i, ""));
         return {
             name: "Firebase (videopin-968cc)",
             async getFileHandle(name, opts = {}) {
-                const ref = docRef(name);
-                const snap = await ref.get();
-                if (!opts.create && !snap.exists) throw notFound();
+                const spec = COLLECTION_SPEC[name];
+                if (!spec) throw fail(`Unknown database file ${name}.`, 500);
+                const coll = firebaseReady().collection(prefix + spec.coll);
+                const snap = await coll.get();
+                if (!opts.create && snap.empty) throw notFound();
                 return {
-                    async getFile() { return { async text() { return snap.exists ? (snap.data().json || "") : ""; } }; },
+                    async getFile() { return { async text() { return JSON.stringify(collectionToJson(spec, snap)); } }; },
                     async createWritable() {
                         let text = "";
                         return {
                             async write(chunk) { text += chunk; },
                             async close() {
                                 if (!isOwnerSignedIn()) throw fail("Sign in with the owner Google account to save changes.", 403);
-                                await ref.set({ json: text, updated: firebase.firestore.FieldValue.serverTimestamp() });
+                                await writeCollection(spec, coll, JSON.parse(text));
                             }
                         };
                     }

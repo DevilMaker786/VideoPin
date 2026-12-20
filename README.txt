@@ -12,11 +12,11 @@ EDITING: click "Sign in to edit" (bottom right) and sign in with the owner Googl
 
 DATA IN FIREBASE
 ----------------
-Collection "vp", one document per database:
-    videos       videos
-    stars        female and male stars
-    companies    studios and distributors
-    tags         tags
+Each database is a collection of documents, one document per record, keyed by its ID:
+    videos       one document per video (ID = video id; "_meta" holds nextId)
+    stars        one document per star (ID = name)
+    companies    one document per studio / distributor (ID = name)
+    tags         one document per tag (ID = tag id)
     backups_*    copies made before a "Replace" import
 
 Settings > Data & backup > Export / Import still works: export a JSON backup, import it to restore.
@@ -43,5 +43,4 @@ PROJECT LAYOUT
         03-local-api.js    reads and writes the Firestore documents (same /api routes as before)
         18b-sign-in-button.js   the sign-in button
     firestore.rules    security rules for the database
-    allData/  the older JSON files (kept as a copy; the site no longer reads them)
     style.css
