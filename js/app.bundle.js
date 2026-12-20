@@ -677,6 +677,17 @@ async function pasteIntoField(targetId) {
             .then(fresh => { writeCache(fresh); return (data = fresh); })
             .finally(() => { loading = null; });
     }
+    // Empties one database: a backup copy is written first, then every record of it is removed.
+    async function clearDatabase(key) {
+        const dir = await getDataFolder();
+        const stamp = "before-clear-" + new Date().toISOString().replace(/[:.]/g, "-");
+        const backup = await (await dir.getDirectoryHandle("backups", { create: true })).getDirectoryHandle(stamp, { create: true });
+        await writeJsonFile(backup, FILES[key], data[key]);
+        await writeJsonFile(dir, FILES[key], structuredClone(DEFAULTS[key]));
+        data[key] = structuredClone(DEFAULTS[key]);
+        writeCache(data);
+    }
+
     // Read -> change -> save. `change` may mutate the copy or return a replacement; throwing saves nothing.
     async function update(name, change) {
         const copy = structuredClone(data[name]);
@@ -1299,6 +1310,11 @@ async function pasteIntoField(targetId) {
 
         if (method === "GET" && path === "/api/video-files") return { ok: true, folder: "allVideos", paths: [] };
 
+        if (path === "/api/clear-db" && method === "POST") {
+            if (!KEYS.includes(body.only)) throw fail("Unknown database.", 400);
+            await clearDatabase(body.only);
+            return { ok: true };
+        }
         if (path === "/api/clear-empty" && method === "POST") {
             for (const name of KEYS) await writeJsonFile(await getDataFolder(), FILES[name], data[name]);
             return { ok: true };
@@ -6158,24 +6174,22 @@ function settingsDbCount(key) {
     return null;
 }
 
+const SETTINGS_DB_KEYS = ["videos", "stars", "companies", "tags"];
+
 function renderSettingsDatabaseRows() {
     const container = $("settingsDbRows");
     if (!container) return;
-
-    const rows = [["", "All databases", "videos, stars, studios, distributors and tags in one file"],
-        ...Object.entries(DB_LABELS).map(([key, label]) => [key, label, ""])];
-
-    container.innerHTML = rows.map(([key, label, note]) => {
+    container.innerHTML = SETTINGS_DB_KEYS.map(key => {
         const count = settingsDbCount(key);
-        const name = key
-            ? `<div class="settings-name">${escapeHTML(label)}<span class="sp-count">${count} ${count === 1 ? "entry" : "entries"}</span></div>`
-            : `<div class="settings-name">${escapeHTML(label)}</div><div class="sp-desc">${escapeHTML(note)}</div>`;
         return `
-            <div class="sp-row" data-search="export import json database backup ${escapeHTML(label.toLowerCase())}">
-                <div class="sp-row-text">${name}</div>
+            <div class="sp-row" data-search="${key} database json export import clear">
+                <div class="sp-row-text">
+                    <div class="settings-name">${escapeHTML(DB_LABELS[key])}<span class="sp-count">${count} ${count === 1 ? "entry" : "entries"}</span></div>
+                </div>
                 <div class="sp-actions">
                     <button type="button" class="sp-btn" data-db-export="${key}">Export</button>
                     <button type="button" class="sp-btn" data-db-import="${key}">Import</button>
+                    <button type="button" class="sp-btn danger" data-db-clear="${key}">Clear</button>
                 </div>
             </div>`;
     }).join("");
@@ -6218,24 +6232,33 @@ function initializeSettingsDataFolder() {
 
 function initializeSettingsDatabaseRows() {
     let importTarget = "";
-    $("settingsDbExportBtn")?.addEventListener("click", async () => {
-        const ok = await exportDatabase("");
-        if (ok) showSettingsDbStatus("Exported all databases.");
-    });
-    $("settingsDbImportBtn")?.addEventListener("click", () => {
-        importTarget = "";                       // the file may hold every database
-        $("settingsDbFile")?.click();
-    });
-    $("settingsDbClearBtn")?.addEventListener("click", async () => {
-        if (!window.VideoPinAuth || !VideoPinAuth.user()) { showSettingsDbStatus("Sign in to clear empty fields.", true); return; }
-        if (!confirm("Remove empty fields from every record in the database?")) return;
-        try {
-            const response = await fetch("/api/clear-empty", { method: "POST" });
-            const payload = await response.json().catch(() => ({}));
-            if (!response.ok) throw new Error(payload.error || "HTTP " + response.status);
-            showSettingsDbStatus("Empty fields cleared.");
-        } catch (error) {
-            showSettingsDbStatus(`Could not clear empty fields: ${error.message || error}`, true);
+    $("settingsDbRows")?.addEventListener("click", async e => {
+        const exportBtn = e.target.closest("[data-db-export]");
+        const importBtn = e.target.closest("[data-db-import]");
+        const clearBtn = e.target.closest("[data-db-clear]");
+        if (exportBtn) {
+            const key = exportBtn.dataset.dbExport;
+            const ok = await exportDatabase(key);
+            if (ok) showSettingsDbStatus(`Exported ${DB_LABELS[key].toLowerCase()}.`);
+        }
+        if (importBtn) {
+            importTarget = importBtn.dataset.dbImport;
+            $("settingsDbFile")?.click();
+        }
+        if (clearBtn) {
+            const key = clearBtn.dataset.dbClear;
+            if (!window.VideoPinAuth || !VideoPinAuth.user()) { showSettingsDbStatus("Sign in to clear a database.", true); return; }
+            if (!confirm(`Clear ALL ${DB_LABELS[key].toLowerCase()}? A backup copy is saved first.`)) return;
+            try {
+                const response = await fetch("/api/clear-db", { method: "POST", body: JSON.stringify({ only: key }) });
+                const payload = await response.json().catch(() => ({}));
+                if (!response.ok) throw new Error(payload.error || "HTTP " + response.status);
+                await loadDatabase();
+                renderSettingsDatabaseRows();
+                showSettingsDbStatus(`Cleared ${DB_LABELS[key].toLowerCase()}. A backup was saved.`);
+            } catch (error) {
+                showSettingsDbStatus(`Could not clear: ${error.message || error}`, true);
+            }
         }
     });
 
@@ -6244,7 +6267,7 @@ function initializeSettingsDatabaseRows() {
         e.target.value = "";
         if (!file) return;
 
-        const mode = $("settingsImportMode")?.value === "replace" ? "replace" : "merge";
+        const mode = "merge";
         const label = importTarget ? DB_LABELS[importTarget].toLowerCase() : "ALL databases found in the file";
         if (mode === "replace" && !confirm(`Replace ${label} with the contents of "${file.name}"?\n\nA backup copy is saved to allData/backups first.`)) return;
 

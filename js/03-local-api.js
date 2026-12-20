@@ -431,6 +431,17 @@
             .then(fresh => { writeCache(fresh); return (data = fresh); })
             .finally(() => { loading = null; });
     }
+    // Empties one database: a backup copy is written first, then every record of it is removed.
+    async function clearDatabase(key) {
+        const dir = await getDataFolder();
+        const stamp = "before-clear-" + new Date().toISOString().replace(/[:.]/g, "-");
+        const backup = await (await dir.getDirectoryHandle("backups", { create: true })).getDirectoryHandle(stamp, { create: true });
+        await writeJsonFile(backup, FILES[key], data[key]);
+        await writeJsonFile(dir, FILES[key], structuredClone(DEFAULTS[key]));
+        data[key] = structuredClone(DEFAULTS[key]);
+        writeCache(data);
+    }
+
     // Read -> change -> save. `change` may mutate the copy or return a replacement; throwing saves nothing.
     async function update(name, change) {
         const copy = structuredClone(data[name]);
@@ -1053,6 +1064,11 @@
 
         if (method === "GET" && path === "/api/video-files") return { ok: true, folder: "allVideos", paths: [] };
 
+        if (path === "/api/clear-db" && method === "POST") {
+            if (!KEYS.includes(body.only)) throw fail("Unknown database.", 400);
+            await clearDatabase(body.only);
+            return { ok: true };
+        }
         if (path === "/api/clear-empty" && method === "POST") {
             for (const name of KEYS) await writeJsonFile(await getDataFolder(), FILES[name], data[name]);
             return { ok: true };
