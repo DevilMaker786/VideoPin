@@ -19,7 +19,11 @@
     const $ = id => document.getElementById(id);
     const statusEl = $("status"), signInBtn = $("signInBtn"), signOutBtn = $("signOutBtn"), continueBtn = $("continueBtn");
 
+    let sentBack = false;
     function show(user) {
+        if (user && user.email === OWNER_EMAIL) localStorage.setItem("vp-owner", "1");
+        else localStorage.removeItem("vp-owner");
+        if (user && user.email === OWNER_EMAIL && !sentBack) { sentBack = true; location.replace(next); return; }
         if (!user) {
             statusEl.textContent = "You are not signed in.";
             signInBtn.hidden = false; signOutBtn.hidden = true; continueBtn.hidden = true;
@@ -37,7 +41,7 @@
         signInBtn.disabled = true;
         auth.signInWithPopup(new firebase.auth.GoogleAuthProvider())
             .then(result => {
-                if (result.user && result.user.email === OWNER_EMAIL) location.href = next;
+                if (result.user && result.user.email === OWNER_EMAIL) location.replace(next);
                 else show(result.user);
             })
             .catch(error => { statusEl.textContent = "Sign-in failed: " + error.message; })

@@ -476,6 +476,10 @@ async function pasteIntoField(targetId) {
         }
         return fbDb;
     }
+    const firebaseLoaded = new Promise(resolve => {
+        if (window.firebase) resolve();
+        else window.addEventListener("vp-firebase-ready", () => resolve(), { once: true });
+    });
     const isOwnerSignedIn = () => !!(fbAuth && fbAuth.currentUser && fbAuth.currentUser.email === OWNER_EMAIL);
 
     // Each database file is a Firestore collection; each record is its own document. Videos are keyed by
@@ -622,6 +626,7 @@ async function pasteIntoField(targetId) {
     // One shared load: concurrent calls wait for the same promise instead of racing to create the files.
     // Reads every database from Firebase (each collection once, in parallel).
     async function fetchFromServer() {
+        await firebaseLoaded;
         {
             const dir = await getDataFolder();   // each collection is read once, in parallel below
             const loaded = {};
@@ -1360,10 +1365,10 @@ async function pasteIntoField(targetId) {
     // Used by Settings > Data & backup: show which folder is in use, or choose a different one.
     // Sign-in for the owner's edits (used by the sign-in button, js/18b-sign-in-button.js).
     window.VideoPinAuth = {
-        user() { firebaseReady(); return fbAuth.currentUser; },
-        signIn() { firebaseReady(); return fbAuth.signInWithPopup(new firebase.auth.GoogleAuthProvider()); },
-        signOut() { firebaseReady(); return fbAuth.signOut(); },
-        onChange(fn) { firebaseReady(); return fbAuth.onAuthStateChanged(fn); }
+        user() { return fbAuth ? fbAuth.currentUser : null; },
+        async signIn() { await firebaseLoaded; firebaseReady(); return fbAuth.signInWithPopup(new firebase.auth.GoogleAuthProvider()); },
+        async signOut() { await firebaseLoaded; firebaseReady(); return fbAuth.signOut(); },
+        onChange(fn) { firebaseLoaded.then(() => { firebaseReady(); fbAuth.onAuthStateChanged(fn); }); }
     };
 
     window.VideoPinFolder = {
@@ -6348,15 +6353,19 @@ function initializeSettingsDatabaseRows() {
 ;
 
 /* ---- js/18b-sign-in-button.js ---- */
-/* Sign-in gate: visitors who are not signed in as the owner are sent to the sign-in page first.
-   (The sign-in controls themselves are in the Account card on the Settings page: js/18d-settings-account.js.) */
+/* Sign-in gate. The owner flag saved on sign-in lets pages decide at once, without waiting for Firebase.
+   Firebase then confirms the session: anyone who is not the owner goes to the sign-in page. */
 (function () {
     const OWNER_EMAIL = "bigdaddy697199@gmail.com";
+    const FLAG = "vp-owner";
+    const goLogin = () => {
+        const here = (location.pathname.split("/").pop() || "index.html");
+        location.replace("login.html?next=" + encodeURIComponent(here));
+    };
+    if (localStorage.getItem(FLAG) !== "1") { goLogin(); return; }
     VideoPinAuth.onChange(user => {
-        if (!user || user.email !== OWNER_EMAIL) {
-            const here = (location.pathname.split("/").pop() || "index.html");
-            location.replace("login.html?next=" + encodeURIComponent(here));
-        }
+        if (user && user.email === OWNER_EMAIL) localStorage.setItem(FLAG, "1");
+        else { localStorage.removeItem(FLAG); goLogin(); }
     });
 })();
 
