@@ -1144,7 +1144,7 @@ async function pasteIntoField(targetId) {
         const name = new Date().toISOString().replace(/[:.]/g, "-");
         const dir = await (await (await getDataFolder()).getDirectoryHandle("backups", { create: true })).getDirectoryHandle(name, { create: true });
         for (const k of KEYS) await writeJsonFile(dir, FILES[k], data[k]);
-        return `allData/backups/${name}`;
+        return `Firebase backups_${name}_ (all databases)`;
     }
 
     // Older files have separate "female" and "male" lists. Turns them into one "stars" list
