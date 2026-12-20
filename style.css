@@ -4453,3 +4453,27 @@ body[data-page="settings"] .search-container { visibility: hidden; }   /* header
 .settings-menu-theme .icon-moon { display: none; }
 :root[data-theme="light"] .settings-menu-theme .icon-sun { display: none; }
 :root[data-theme="light"] .settings-menu-theme .icon-moon { display: block; }
+
+/* ==================== DEVICE VIEWS ====================
+   Phone   : up to 600px wide
+   Tablet  : 601px to 1024px wide
+   Desktop : 1025px wide and more
+   These rules come last, so they take priority over the older per-width rules above. */
+
+/* ---- Desktop ---- */
+@media (min-width: 1025px) {
+    .video-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px; padding: 0 20px 40px; }
+    .sc-grid { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 14px; padding: 0 20px 40px; }
+}
+
+/* ---- Tablet ---- */
+@media (min-width: 601px) and (max-width: 1024px) {
+    .video-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; padding: 0 14px 30px; }
+    .sc-grid { grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 12px; padding: 0 14px 30px; }
+}
+
+/* ---- Phone ---- */
+@media (max-width: 600px) {
+    .video-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; padding: 0 8px 26px; }
+    .sc-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; padding: 0 8px 26px; }
+}
