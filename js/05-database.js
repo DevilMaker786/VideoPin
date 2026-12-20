@@ -1,6 +1,6 @@
 /* =====================================================
    JSON DATABASES (load, save, export)
-   Everything that talks to the databases (JSON files in the allData/ folder, see js/03-local-api.js):
+   Everything that talks to the databases (Firebase Firestore, see js/03-local-api.js):
    loading videos, stars/companies and tags on startup, saving edits,
    resolving tag display names, and JSON import / export.
 ===================================================== */
@@ -58,7 +58,7 @@ function convertStoredVideo(row) {
 }
 
 /* ==================== MASTER TAGS ====================
-   Tags have their own database (allData/tags.json, via /api/tags) —
+   Tags have their own database (Firestore collection tags, via /api/tags) —
    masterTags maps a lowercase
    tag key to its display name so the UI never shows a differently-capitalized
    duplicate; the description / sub-tag maps are filled the same way. */
@@ -190,7 +190,7 @@ async function updateScDetails(type, name, values) {
 }
 
 /* ==================== SAVING ====================
-   Small operations are sent to the local API, which saves them in the allData folder
+   Small operations are sent to the local API, which saves them to Firebase
    (nothing is rebuilt).
 ===================================================== */
 
@@ -250,7 +250,7 @@ async function deleteVideoRecord(video) {
            (`only` = "videos" | "stars" | "companies" | "tags", or omit for all).
    Import: reads a chosen file. mode "merge" adds what is new and keeps
            everything that exists; "replace" makes the file the whole database (a backup copy
-           is saved to allData/backups first). */
+           is saved to Firebase backups first). */
 const DB_LABELS = {
     videos: "Videos", stars: "Stars (female & male)",
     companies: "Companies (studios & distributors)", tags: "Tags"

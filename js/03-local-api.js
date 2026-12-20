@@ -1,23 +1,8 @@
 /* =====================================================
-   LOCAL API (replaces server.js, so index.html runs straight from disk)
-   Every database is a JSON file in the allData/ folder. A page opened from disk can't
-   write files by itself, so the first time the app asks you to pick that folder
-   (Chrome or Edge); the choice is remembered and the browser may ask you to allow
-   access again in a later session. The rest of the app still calls fetch("/api/...")
-   exactly as before; this file answers those calls and passes every other request
-   to the real fetch().
-
-   Files in allData/:
-     videos.json   { nextId, videos: [...] }
-     stars.json    { items: [...] }   female and male stars together; each entry has "gender"
-     companies.json   { items: [...] }   studios and distributors together; each entry has "roles"
-     tags.json     { tags: [...] }
-     backups/<time>/   copies made automatically before a "Replace" import
-
-   Routes: GET /api/videos, POST /api/videos, PUT|DELETE /api/videos/:id
-           GET|PUT|DELETE /api/sc          GET|POST /api/tags, PUT /api/tags/order,
-           PUT|DELETE /api/tags/:id        GET /api/export[?only=], POST /api/import
-           GET /api/video-files   (folder scan)
+   DATA LAYER (Firebase Firestore)
+   Every database is a set of documents (one per record) in Firestore. This file answers the app's
+   /api/... calls (same routes as before) from an in-memory copy, saves changes to Firestore, and
+   keeps a copy in the browser so pages open at once. Writes need the owner's Google sign-in.
 ===================================================== */
 (function () {
     const KEYS = ["videos", "stars", "companies", "tags"];
@@ -96,117 +81,7 @@
         }));
 
     const realFetch = window.fetch.bind(window);
-    const fetchReal = (...a) => realFetch(...a);
-
-    /* ---------- server mode: server.js writes the files, no browser permission needed ---------- */
-    // Mimics the small part of the folder-handle API used below, but talks to server.js.
     const notFound = () => Object.assign(new Error("not found"), { name: "NotFoundError" });
-    function serverDir(prefix) {
-        const url = name => `/__vp/data/${prefix}${encodeURIComponent(name)}`;
-        return {
-            name: "data",
-            async getFileHandle(name, opts = {}) {
-                if (!opts.create) {
-                    const r = await fetchReal(url(name));
-                    if (r.status === 404) throw notFound();
-                    if (!r.ok) throw fail(`Could not read ${name}.`, 500);
-                    const text = await r.text();
-                    return { async getFile() { return { async text() { return text; } }; } };
-                }
-                return {
-                    async createWritable() {
-                        let text = "";
-                        return {
-                            async write(chunk) { text += chunk; },
-                            async close() {
-                                const r = await fetchReal(url(name), { method: "PUT", body: text });
-                                if (!r.ok) throw fail(`Could not save ${name}.`, 500);
-                            }
-                        };
-                    }
-                };
-            },
-            async getDirectoryHandle(sub) { return serverDir(`${prefix}${encodeURIComponent(sub)}/`); }
-        };
-    }
-    let serverMode = null;
-    async function detectServer() {
-        if (serverMode !== null) return serverMode;
-        if (!/^https?:$/.test(location.protocol)) return (serverMode = false);
-        for (let i = 0; i < 8; i++) {                       // the server may still be starting: retry briefly
-            try { if ((await fetchReal("/__vp/ping")).ok) return (serverMode = true); } catch { /* retry */ }
-            await new Promise(r => setTimeout(r, 400));
-        }
-        return (serverMode = false);
-    }
-
-    /* ---------- remembered folder handles (IndexedDB) ---------- */
-    let idbPromise = null;
-    const openIdb = () => idbPromise || (idbPromise = new Promise((resolve, reject) => {
-        const request = indexedDB.open("videopin", 1);
-        request.onupgradeneeded = () => request.result.createObjectStore("kv");
-        request.onsuccess = () => resolve(request.result);
-        request.onerror = () => reject(request.error);
-    }));
-    async function kv(mode, run) {
-        const db = await openIdb();
-        return new Promise((resolve, reject) => {
-            const tx = db.transaction("kv", mode);
-            const request = run(tx.objectStore("kv"));
-            tx.oncomplete = () => resolve(request && request.result);
-            tx.onerror = tx.onabort = () => reject(tx.error);
-        });
-    }
-    const kvGet = k => kv("readonly", s => s.get(k));
-    const kvSet = (k, v) => kv("readwrite", s => s.put(v, k));
-
-    /* ---------- the data folder ---------- */
-    let dataDir = null;
-    let connecting = null;
-
-    // Full-page prompt: picking a folder / granting access needs a click.
-    function askForFolder(remembered) {
-        return new Promise((resolve, reject) => {
-            const box = document.createElement("div");
-            box.style.cssText = "position:fixed;inset:0;z-index:5000;display:flex;align-items:center;justify-content:center;" +
-                "padding:20px;background:var(--bg,#0f1216);color:var(--text,#dfe3ea);font-family:var(--font,system-ui,sans-serif)";
-            box.innerHTML = '<div style="max-width:440px;text-align:center;line-height:1.5">' +
-                '<h2 style="margin:0 0 10px;color:var(--text-strong,#fff)">Connect your allData folder</h2>' +
-                '<p style="margin:0 0 18px;color:var(--text-2,#b3bac6)" data-msg></p>' +
-                '<button type="button" style="padding:10px 22px;border:0;border-radius:6px;cursor:pointer;font-size:15px;' +
-                'background:var(--accent-strong,#e60023);color:#fff" data-btn></button>' +
-                '<p style="margin:14px 0 0;color:var(--danger-text,#ff9aa2)" data-err></p></div>';
-            const msg = box.querySelector("[data-msg]"), btn = box.querySelector("[data-btn]"), err = box.querySelector("[data-err]");
-            if (!window.showDirectoryPicker) {
-                msg.textContent = "VideoPin saves its data as files in a folder, which needs Chrome or Edge. Please open this page in one of them.";
-                btn.remove();
-                document.body.appendChild(box);
-                return reject(fail("Saving to a folder needs Chrome or Edge.", 501));
-            }
-            msg.textContent = remembered
-                ? `Allow VideoPin to use the "${remembered.name}" folder to read and save your data.`
-                : 'Choose the "allData" folder next to index.html. Your databases are saved there as JSON files.';
-            btn.textContent = remembered ? "Allow access" : "Choose allData folder";
-            btn.onclick = async () => {
-                err.textContent = "";
-                try {
-                    let handle = remembered;
-                    if (handle && (await handle.requestPermission({ mode: "readwrite" })) !== "granted") handle = null;
-                    if (!handle) {
-                        handle = await window.showDirectoryPicker({ id: "videopin-data", mode: "readwrite" });
-                        await kvSet("folder-data", handle);
-                    }
-                    box.remove();
-                    resolve(handle);
-                } catch (error) {
-                    if (error.name !== "AbortError") err.textContent = error.message;
-                    remembered = null;
-                    btn.textContent = "Choose allData folder";
-                }
-            };
-            document.body.appendChild(box);
-        });
-    }
 
     /* ---------- Firebase storage ----------
        Each database is a Firestore collection (videos, stars, companies, tags, plus backup copies), and each
@@ -323,8 +198,7 @@
         };
     }
     function getDataFolder() {
-        if (dataDir) return Promise.resolve(dataDir);
-        return Promise.resolve(dataDir = firestoreDir(""));
+        return firestoreDir("");
     }
 
     async function readJsonFile(dir, fileName, fallback) {
@@ -364,7 +238,7 @@
             const next = fixPath(i.Thumbnails);
             if (next !== i.Thumbnails) { i.Thumbnails = next; changed.add(name); }
         }));
-        if (!changed.size || dir.readOnly) return;   // the read-only online copy is never rewritten
+        if (!changed.size) return;
         // keep a copy of the files as they were before the rename
         const stamp = "before-rename-" + new Date().toISOString().replace(/[:.]/g, "-");
         const backup = await (await dir.getDirectoryHandle("backups", { create: true })).getDirectoryHandle(stamp, { create: true });
@@ -1029,39 +903,6 @@
         return summary;
     }
 
-    /* ---------- folder scan (replaces the server's "videos" listing) ---------- */
-    // Asks once for the folder (Chrome/Edge); the choice is remembered, the browser may re-ask permission.
-    async function listFolder(kind, extension) {
-        if (serverMode) {
-            const r = await fetchReal(`/api/${kind}-files`);
-            return (await r.json()).paths || [];
-        }
-        if (!window.showDirectoryPicker) throw fail("Scanning a folder needs Chrome or Edge.", 501);
-        let handle = await kvGet(`folder-${kind}`);
-        if (handle) {
-            try {
-                let permission = await handle.queryPermission({ mode: "read" });
-                if (permission !== "granted") permission = await handle.requestPermission({ mode: "read" });
-                if (permission !== "granted") handle = null;
-            } catch { handle = null; }
-        }
-        if (!handle) {
-            try { handle = await window.showDirectoryPicker({ id: `videopin-${kind}`, mode: "read" }); }
-            catch { throw fail(`No "allVideos" folder was chosen.`); }
-            await kvSet(`folder-${kind}`, handle);
-        }
-        const paths = [];
-        async function walk(dir, prefix) {
-            for await (const [name, entry] of dir.entries()) {
-                const path = prefix ? `${prefix}/${name}` : name;
-                if (entry.kind === "directory") await walk(entry, path);
-                else if (extension.test(name)) paths.push(path);
-            }
-        }
-        await walk(handle, "");
-        return paths;
-    }
-
     /* ---------- routing ---------- */
     async function route(method, url, body) {
         const path = url.pathname;
@@ -1116,7 +957,6 @@
         throw fail("Not found", 404);
     }
 
-    // Used by Settings > Data & backup: show which folder is in use, or choose a different one.
     // Sign-in for the owner's edits (used by the sign-in button, js/18b-sign-in-button.js).
     window.VideoPinAuth = {
         user() { return fbAuth ? fbAuth.currentUser : null; },
@@ -1125,31 +965,12 @@
         onChange(fn) { firebaseLoaded.then(() => { firebaseReady(); fbAuth.onAuthStateChanged(fn); }); }
     };
 
-    window.VideoPinFolder = {
-        async name() {
-            if (serverMode) return "allData (saved directly by the VideoPin server)";
-            try { const h = dataDir || await kvGet("folder-data"); return h ? h.name : ""; } catch { return ""; }
-        },
-        async choose() {
-            throw fail("Data is stored in Firebase now; there is no folder to choose.", 400);
-            if (serverMode) throw fail("The VideoPin server saves directly into the allData folder next to server.js.", 400);
-            if (!window.showDirectoryPicker) throw fail("Choosing a folder needs Chrome or Edge.", 501);
-            const handle = await window.showDirectoryPicker({ id: "videopin-data", mode: "readwrite" });   // AbortError if cancelled
-            await kvSet("folder-data", handle);
-            dataDir = handle;
-            data = null;          // forget everything read from the old folder; the next call reloads from the new one
-            loading = null;
-            return handle.name;
-        }
-    };
-
     window.fetch = async function (input, init = {}) {
         const raw = typeof input === "string" ? input : (input && input.url) || "";
         if (!raw.startsWith("/api/")) return realFetch(input, init);
 
         const json = (status, payload) => new Response(JSON.stringify(payload), { status, headers: { "Content-Type": "application/json" } });
         try {
-            await detectServer();
             await load();
             const url = new URL(raw, "http://local");
             const body = init.body ? JSON.parse(init.body) : {};

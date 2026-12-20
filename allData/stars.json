@@ -1,7 +1,0 @@
-{
-  "items": [
-    {"name": "Dummy Star A", "gender": "female", "favorite": true, "Thumbnails": "", "Website": "", "IAFD": "", "DATA 18": "", "URL 1": "", "URL 2": "", "URL 3": "", "URL 4": "", "URL 5": "", "URL 6": "", "URL 7": "", "URL 8": "", "URL 9": "", "URL 10": ""},
-    {"name": "Dummy Star B", "gender": "female", "favorite": false, "Thumbnails": "", "Website": "", "IAFD": "", "DATA 18": "", "URL 1": "", "URL 2": "", "URL 3": "", "URL 4": "", "URL 5": "", "URL 6": "", "URL 7": "", "URL 8": "", "URL 9": "", "URL 10": ""},
-    {"name": "Dummy Star C", "gender": "male", "favorite": false, "Thumbnails": "", "Website": "", "IAFD": "", "DATA 18": "", "URL 1": "", "URL 2": "", "URL 3": "", "URL 4": "", "URL 5": "", "URL 6": "", "URL 7": "", "URL 8": "", "URL 9": "", "URL 10": ""}
-  ]
-}

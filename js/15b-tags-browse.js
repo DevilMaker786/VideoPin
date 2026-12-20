@@ -2,7 +2,7 @@
    TAGS PAGE (tags.html)
    Lists every tag used by the videos. The list is built automatically
    from the video database (videos.json), so new tags appear as soon as
-   a video uses them. The tag database (allData/tags.json) only
+   a video uses them. The tag database (Firestore tags collection) only
    decides which tags are main tags and which are sub-tags, and whether
    a tag is "in the database".
    Bars: type (All / Main / Sub-tags) | tag buttons (same as the home tag bar) | count, "Not in database", sort.

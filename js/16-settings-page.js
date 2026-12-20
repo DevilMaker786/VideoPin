@@ -196,7 +196,7 @@ function initializeSettingsDataButtons() {
 
 /* ==================== DATABASE JSON EXPORT / IMPORT ====================
    One row per database. "All databases" exports/imports every database in one file;
-   the others only touch their own database (and also accept a raw allData/<name>.json file).
+   the others only touch their own database (and also accept a plain database JSON file).
    Merge vs Replace comes from the mode drop-down above the rows. */
 function settingsDbCount(key) {
     if (key === "videos") return videos.length;
@@ -233,33 +233,6 @@ function showSettingsDbStatus(message, isError = false) {
     box.textContent = message;
     box.style.color = isError ? "var(--danger-text)" : "";
     row.hidden = false;
-}
-
-async function refreshSettingsDataFolder() {
-    const desc = $("settingsDataFolderDesc");
-    if (!desc || !window.VideoPinFolder) return;
-    const name = await window.VideoPinFolder.name();
-    desc.textContent = name
-        ? `Current folder: "${name}". Choose it again if you moved the project.`
-        : "Where your JSON databases are saved. Choose it again if you moved the project.";
-}
-
-function initializeSettingsDataFolder() {
-    refreshSettingsDataFolder();
-    $("settingsDataFolderBtn")?.addEventListener("click", async () => {
-        try {
-            const name = await window.VideoPinFolder.choose();
-            await loadDatabase();
-            renderSettingsDatabaseRows();
-            renderSettingsLibraryInfo();
-            refreshSettingsDataFolder();
-            showSettingsDbStatus(`Now using the "${name}" folder.`);
-            flashSettingsSaved("Folder changed ✓");
-        } catch (error) {
-            if (error && error.name === "AbortError") return;   // cancelled
-            showSettingsDbStatus(`Couldn't use that folder: ${error.message || error}`, true);
-        }
-    });
 }
 
 function initializeSettingsDatabaseRows() {

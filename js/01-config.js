@@ -8,7 +8,7 @@
 // ---- databases the whole app reads from & writes to ----
 const EXPORT_API = "/api/export";                     // GET  ?only=videos|stars|companies|tags (omit for everything)
 const IMPORT_API = "/api/import";                     // POST {data, mode: "merge"|"replace", only?}
-// Every database is saved as JSON files in the allData/ folder; js/03-local-api.js answers these routes.
+// Every database is saved in Firebase Firestore; js/03-local-api.js answers these routes.
 const VIDEOS_API = "/api/videos";                     // videos
 const SC_API = "/api/sc";                             // female / male stars (stars.json), studios / distributors (companies.json)
 const TAGS_API = "/api/tags";                         // tags

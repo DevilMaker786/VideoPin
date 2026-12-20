@@ -58,7 +58,7 @@ header: `<header class="header">
         <div class="app-notice-content">
             <div>
                 <strong>Database</strong>
-                <span id="noticeMessage">Changes are saved to the allData folder.</span>
+                <span id="noticeMessage">Changes are saved to Firebase.</span>
             </div>
             <div class="app-notice-actions">
                 <button id="closeNotice" class="close-notice-btn">×</button>
