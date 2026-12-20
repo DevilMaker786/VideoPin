@@ -16,5 +16,5 @@
         document.head.appendChild(script);
     });
     const version = "20261220j";
-    document.write('<script src="js/app.bundle.js?v=' + version + '"><\\/script>');
+    document.write('<script src="js/app.bundle.js?v=' + version + '"><\/script>');
 })();
