@@ -394,18 +394,46 @@ async function pasteIntoField(targetId) {
     function startTask(label) { Object.assign(task, { label, done: 0, total: 0, active: true }); }
     function endTask() { task.active = false; }
 
-    async function writeCollection(spec, coll, value) {
+    // The documents a database file should contain: id -> data (with its position).
+    function rowsOf(spec, value) {
         const list = Array.isArray(value[spec.list]) ? value[spec.list] : [];
-        const keep = new Map();
+        const rows = new Map();
         list.forEach((item, position) => {
             let id = spec.key(item);
             if (!id) throw fail(`A ${spec.coll} record has no name or ID, so it cannot be saved.`, 500);
             // Two records with the same name (or a name that clashes with _meta) get an extra suffix.
-            if (keep.has(id) || id === META_DOC) id = `${id}_${item.id ?? position}`;
-            keep.set(id, { ...withoutEmpty(item), position });
+            if (rows.has(id) || id === META_DOC) id = `${id}_${item.id ?? position}`;
+            rows.set(id, { ...withoutEmpty(item), position });
         });
-        if (spec.list === "videos") keep.set(META_DOC, { nextId: value.nextId || 1 });
+        if (spec.list === "videos") rows.set(META_DOC, { nextId: value.nextId || 1 });
+        return rows;
+    }
 
+    // Saves only what changed between two versions of a database, so a stale copy cannot overwrite
+    // other records (for example, a Fit / Fill choice saved from another page).
+    async function writeChanges(spec, coll, before, after) {
+        const oldRows = rowsOf(spec, before), newRows = rowsOf(spec, after);
+        const withoutPosition = row => { const { position, ...rest } = row; return JSON.stringify(rest); };
+        const ops = [];
+        oldRows.forEach((_, id) => { if (!newRows.has(id)) ops.push({ del: true, ref: coll.doc(id) }); });
+        newRows.forEach((row, id) => {
+            const old = oldRows.get(id);
+            if (!old || withoutPosition(old) !== withoutPosition(row)) ops.push({ set: true, ref: coll.doc(id), data: row });
+            else if (old.position !== row.position) ops.push({ merge: true, ref: coll.doc(id), data: { position: row.position } });
+        });
+        for (let i = 0; i < ops.length; i += 400) {          // Firestore allows up to 500 writes per batch
+            const batch = fbDb.batch();
+            ops.slice(i, i + 400).forEach(op => {
+                if (op.del) batch.delete(op.ref);
+                else if (op.merge) batch.set(op.ref, op.data, { merge: true });
+                else batch.set(op.ref, op.data);
+            });
+            await batch.commit();
+        }
+    }
+
+    async function writeCollection(spec, coll, value) {
+        const keep = rowsOf(spec, value);
         const existing = await coll.get();
         const ops = [];
         existing.docs.forEach(d => { if (!keep.has(d.id)) ops.push({ del: true, ref: d.ref }); });
@@ -586,7 +614,8 @@ async function pasteIntoField(targetId) {
     let pendingSaves = 0;
     let saveQueue = Promise.resolve();
     async function update(name, change) {
-        const copy = structuredClone(data[name]);
+        const before = data[name];
+        const copy = structuredClone(before);
         const result = change(copy);
         const next = result === undefined ? copy : result;
         if (!isOwnerSignedIn()) throw fail("Sign in with the owner Google account to save changes.", 403);
@@ -595,7 +624,7 @@ async function pasteIntoField(targetId) {
         writeCache(data);
         pendingSaves++;
         saveQueue = saveQueue
-            .then(() => writeJsonFile(getDataFolder(), FILES[name], next))
+            .then(() => writeChanges(COLLECTION_SPEC[FILES[name]], firebaseReady().collection(COLLECTION_SPEC[FILES[name]].coll), before, next))
             .catch(async error => {
                 console.error("Save failed:", error);
                 if (typeof showNotice === "function") showNotice("Could not save to Firebase: " + (error.message || error));
