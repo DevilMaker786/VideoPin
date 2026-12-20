@@ -823,8 +823,10 @@ async function pasteIntoField(targetId) {
             if (index < 0) { saved = cleanStar(name, values, type); d.items.push(saved); }
             else {
                 const favorite = d.items[index].favorite === true;   // editing must not clear the favorite
+                const fit = d.items[index].thumbFit;                   // ...or the manual Fit / Fill choice
                 saved = cleanStar(d.items[index].name, values, type);
                 if (favorite) saved.favorite = true;
+                if (fit) saved.thumbFit = fit;
                 d.items[index] = saved;
             }
         });
@@ -1238,6 +1240,10 @@ async function pasteIntoField(targetId) {
         async signOut() { await firebaseLoaded; firebaseReady(); return fbAuth.signOut(); },
         onChange(fn) { firebaseLoaded.then(() => { firebaseReady(); fbAuth.onAuthStateChanged(fn); }); }
     };
+
+    // Used by the page for the Fit / Fill field on each record.
+    window.VideoPinData = () => data;
+    window.VideoPinUpdate = (name, change) => update(name, change);
 
     window.fetch = async function (input, init = {}) {
         const raw = typeof input === "string" ? input : (input && input.url) || "";
@@ -4187,24 +4193,28 @@ function renderStarsCompanies() {
     if (scEditInline && !placeScInlinePanel()) closeScDetailsModal();
 }
 
-/* Per-entry Fit / Fill for studio and distributor thumbnails, stored in this browser by type + name.
-   "crop" (the default) is not stored. */
-const SC_FIT_STORAGE_KEY = "videopin.thumbFit";
-
-function readThumbFitMap() {
-    try { return JSON.parse(localStorage.getItem(SC_FIT_STORAGE_KEY) || "{}") || {}; }
-    catch { return {}; }
+/* Fit / Fill is stored as a "thumbFit" field on each record ("fit" or "fill"). No field means the default, crop.
+   Videos use the videos database, stars the stars database, studios and distributors the companies database. */
+function fitTarget(type, name) {
+    if (type === "video") return { collection: "videos", list: "videos", match: v => String(v.id) === String(name) };
+    if (type === "female" || type === "male") return { collection: "stars", list: "items", match: i => i.name === name && i.gender === type };
+    return { collection: "companies", list: "items", match: i => i.name === name };
 }
 
 function getThumbFit(type, name) {
-    return readThumbFitMap()[`${type}:${name}`] || "crop";
+    const data = VideoPinData();
+    const target = fitTarget(type, name);
+    const row = data && (data[target.collection][target.list] || []).find(target.match);
+    return (row && row.thumbFit) || "crop";
 }
 
 function setThumbFit(type, name, mode) {
-    const map = readThumbFitMap();
-    if (mode === "crop") delete map[`${type}:${name}`];
-    else map[`${type}:${name}`] = mode;
-    try { localStorage.setItem(SC_FIT_STORAGE_KEY, JSON.stringify(map)); } catch { /* storage blocked: not saved */ }
+    const target = fitTarget(type, name);
+    VideoPinUpdate(target.collection, data => {
+        const row = (data[target.list] || []).find(target.match);
+        if (row) { if (mode === "crop") delete row.thumbFit; else row.thumbFit = mode; }
+        return data;
+    }).catch(error => showNotice(`Could not save the image setting: ${error.message}`));
 }
 
 // True when a company name is in both the studios and the distributors databases.
