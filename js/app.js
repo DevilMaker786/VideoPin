@@ -4720,6 +4720,8 @@ let scInlineAnchor = null;  // { type, name, path? } of the card the panel sits 
 function openScEditInline(anchor, type, name, details, options = {}) {
     ensureScDetailsModal();
     exitScInlineEdit();
+    // Remember which entry is being edited, so its Fit / Fill buttons know what to change (new entries keep their own record).
+    if (!options.isNew) currentScDetails = { type, name, details: { ...details } };
     renderScEditView(type, name, details, options);
 
     scInlineAnchor = anchor;
