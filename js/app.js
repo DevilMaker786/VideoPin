@@ -5552,7 +5552,7 @@ function renderSubSuggestions() {
     box.style.left = `${r.left}px`;
     box.style.width = `${r.width}px`;
     box.style.top = `${r.bottom + 6}px`;
-    box.style.maxHeight = `${Math.max(120, Math.min(260, innerHeight - r.bottom - 16))}px`;
+    box.style.maxHeight = `${Math.max(90, Math.min(150, innerHeight - r.bottom - 16))}px`;
     box.hidden = false;
 }
 
