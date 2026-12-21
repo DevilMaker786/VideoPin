@@ -6766,8 +6766,26 @@ function initializeSettingsMenu() {
     });
 }
 
+// The tags you marked as main tags. Set once for the owner: tags in the tag database with these names get Main on.
+const LISTED_MAIN_TAGS = ["MS", "DD", "BS", "FSO", "WH", "Rel", "CP", "GB", "DP", "SL", "BF", "Black", "Force", "Toys", "D&N", "SD", "Cosplay", "IN", "MSD", "MSF", "MS-in-law", "MSW"];
+
+async function markListedMainTags() {
+    await loadDatabase();
+    const wanted = new Set(LISTED_MAIN_TAGS.map(getTagKey));
+    const needed = tagDatabase.filter(tag => wanted.has(getTagKey(tag.name)) && tag.isMain !== true);
+    if (!needed.length) return;
+    await VideoPinUpdate("tags", data => {
+        (data.tags || []).forEach(tag => { if (wanted.has(getTagKey(tag.name))) tag.isMain = true; });
+        return data;
+    });
+    await loadDatabase();
+}
+
 function initializeSharedEvents() {
     initializeSettingsMenu();
+    if (window.VideoPinAuth) VideoPinAuth.onChange(user => {
+        if (user && user.email === "bigdaddy697199@gmail.com") markListedMainTags().catch(error => console.error("Main tags:", error));
+    });
     document.addEventListener("click", e => {
         if (!e.target.closest("#homeTagMenu") && !e.target.closest("#homeTagMoreBtn")) setHomeTagMenuOpen(false);
     });
