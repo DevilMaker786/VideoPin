@@ -4660,4 +4660,4 @@ body[data-page="settings"] .search-container { visibility: hidden; }   /* header
 
 /* Popup header: the Main setting and the close button */
 .modal-head-actions { display: flex; align-items: center; gap: 8px; }
-#tagIsMainBtn.active { color: var(--accent-strong); border-color: var(--accent-strong); }
+#tagIsMainBtn.active { background: var(--accent-strong); border-color: var(--accent-strong); color: #fff; }
