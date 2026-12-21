@@ -4661,3 +4661,21 @@ body[data-page="settings"] .search-container { visibility: hidden; }   /* header
 /* Popup header: the Main setting and the close button */
 .modal-head-actions { display: flex; align-items: center; gap: 8px; }
 #tagIsMainBtn.active { background: var(--accent-strong); border-color: var(--accent-strong); color: #fff; }
+
+/* Icon-only Edit button on every tag card */
+.tg-edit-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: transparent;
+    color: var(--text-2);
+    cursor: pointer;
+}
+.tg-edit-btn svg { width: 14px; height: 14px; }
+.tg-edit-btn:hover { background: var(--surface-2); color: var(--text-strong); }
+.tg-edit-btn:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 2px; }

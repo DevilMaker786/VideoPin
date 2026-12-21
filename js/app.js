@@ -5764,12 +5764,12 @@ function tagBrowseCardHTML(entry, splitView = false) {
         ? `<div class="tg-chips">${entry.subTags.map(sub => `<span class="tg-chip">${escapeHTML(getTagDisplayName(sub))}</span>`).join("")}</div>`
         : "";
     const description = entry.description ? `<div class="tg-card-desc">${escapeHTML(entry.description)}</div>` : "";
-    // "+" adds a tag that videos use but the tag database does not have yet.
-    const flag = entry.inDb ? "" : `<div class="tg-card-flag"><span>Not in tag database</span><button type="button" class="tg-add-btn" data-tag-adopt="${escapeHTML(entry.key)}" title="Add to tag database" aria-label="Add to tag database"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div>`;
+    const flag = entry.inDb ? "" : `<div class="tg-card-flag"><span>Not in tag database</span></div>`;
     // Edit / Delete work on tags in the tag database.
     // "Main tag" picks the main tag this tag belongs to (on every card). Edit / Delete work on tags in the tag database.
     // Edit opens the Edit tag popup, where the main tag and delete are set (tags in the tag database).
-    const editButton = !splitView && entry.id ? `<button type="button" class="tm-btn" data-tag-edit="${escapeHTML(entry.id)}">Edit</button>` : "";
+    // Edit (icon) is on every card: tags in the tag database edit in place; the others open the popup with their name.
+    const editButton = splitView ? "" : `<button type="button" class="tg-edit-btn" data-tag-id="${escapeHTML(entry.id || "")}" data-tag-name="${escapeHTML(entry.name)}" title="Edit tag" aria-label="Edit tag"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></button>`;
     const actions = editButton;
 
     return `<article class="tg-card${entry.inDb ? "" : " tg-card-missing"}" data-tag-key="${escapeHTML(entry.key)}">
@@ -5978,12 +5978,10 @@ function initializeTagsBrowsePage() {
 
     // Card buttons (Edit / Delete / +) first; otherwise a click on a card picks that tag for the Details view.
     $("tbGridContainer").addEventListener("click", e => {
-        const edit = e.target.closest("[data-tag-edit]");
+        const edit = e.target.closest(".tg-edit-btn");
         const del = e.target.closest("[data-tag-delete]");
-        const adopt = e.target.closest("[data-tag-adopt]");
-        if (edit) return openTagModal(edit.dataset.tagEdit);
+        if (edit) return openTagModal(edit.dataset.tagId || null, edit.dataset.tagName);
         if (del) return deleteTag(del.dataset.tagDelete);
-        if (adopt) return openTagModal(null, getTagDisplayName(adopt.dataset.tagAdopt));
 
         const card = e.target.closest("[data-tag-key]");
         if (!card) return;
