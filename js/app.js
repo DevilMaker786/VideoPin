@@ -5372,9 +5372,15 @@ function addModalSubTags(text) {
     renderModalSubTags();
 }
 
+let modalMainKey = "", modalMainName = "";   // the tag open in the popup (for "Main tag")
+
 function openTagModal(id = null, prefillName = "") {
     const tag = id ? tagDatabase.find(item => item.id === id) : null;
     editingTagId = tag ? tag.id : null;
+    modalMainName = tag ? tag.name : prefillName;
+    modalMainKey = getTagKey(modalMainName);
+    $("tagMainBtn").hidden = !modalMainKey;
+    $("tagDeleteBtn").hidden = !tag;
     modalSubTags = tag ? [...(tag.subTags || [])] : [];
     $("tagModalTitle").textContent = tag ? "Edit tag" : "New tag";
     $("tagNameInput").value = tag ? tag.name : prefillName;
@@ -5509,6 +5515,8 @@ function initializeTagModal() {
     $("closeTagModal").addEventListener("click", closeTagModal);
     $("tagCancelBtn").addEventListener("click", closeTagModal);
     $("tagSaveBtn").addEventListener("click", saveTagModal);
+    $("tagMainBtn").addEventListener("click", e => { e.stopPropagation(); openMainTagPicker($("tagMainBtn"), modalMainKey, modalMainName); });
+    $("tagDeleteBtn").addEventListener("click", () => { const id = editingTagId; closeTagModal(); if (id) deleteTag(id); });
     $("tagModal").addEventListener("mousedown", e => { if (e.target === $("tagModal")) closeTagModal(); });
     document.addEventListener("keydown", e => { if (e.key === "Escape" && $("tagModal").classList.contains("show")) closeTagModal(); });
     $("tagNameInput").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); saveTagModal(); } });
@@ -5747,11 +5755,9 @@ function tagBrowseCardHTML(entry, splitView = false) {
     // "+" adds a tag that videos use but the tag database does not have yet.
     const flag = entry.inDb ? "" : `<div class="tg-card-flag"><span>Not in tag database</span><button type="button" class="tg-add-btn" data-tag-adopt="${escapeHTML(entry.key)}" title="Add to tag database" aria-label="Add to tag database"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div>`;
     // Edit / Delete work on tags in the tag database.
-    // "Main tag" picks the main tag this tag belongs to (on every card). Edit / Delete work on tags in the tag database.
-    const mainButton = splitView ? "" : `<button type="button" class="tm-btn" data-tag-main="${escapeHTML(entry.key)}" data-tag-name="${escapeHTML(entry.name)}">Main tag ▾</button>`;
-    const editButton = entry.id ? `<button type="button" class="tm-btn" data-tag-edit="${escapeHTML(entry.id)}">Edit</button>` : "";
-    const deleteButton = entry.id ? `<button type="button" class="tm-btn tm-btn-danger" data-tag-delete="${escapeHTML(entry.id)}">Delete</button>` : "";
-    const actions = splitView ? "" : `${mainButton}${editButton}${deleteButton}`;
+    // Edit opens the Edit tag popup, where the main tag and delete are set (tags in the tag database).
+    const editButton = !splitView && entry.id ? `<button type="button" class="tm-btn" data-tag-edit="${escapeHTML(entry.id)}">Edit</button>` : "";
+    const actions = editButton;
 
     return `<article class="tg-card${entry.inDb ? "" : " tg-card-missing"}" data-tag-key="${escapeHTML(entry.key)}">
         <div class="tg-card-kicker">${kicker}</div>
@@ -5966,8 +5972,7 @@ function initializeTagsBrowsePage() {
         if (edit) return openTagModal(edit.dataset.tagEdit);
         if (del) return deleteTag(del.dataset.tagDelete);
         if (adopt) return openTagModal(null, getTagDisplayName(adopt.dataset.tagAdopt));
-        const main = e.target.closest("[data-tag-main]");
-        if (main) return openMainTagPicker(main, main.dataset.tagMain, main.dataset.tagName);
+
 
         const card = e.target.closest("[data-tag-key]");
         if (!card) return;
