@@ -4654,3 +4654,222 @@ body[data-page="settings"] .search-container { visibility: hidden; }   /* header
 
 /* The tag's name, shown as text in the Edit tag popup */
 .tag-name-display { font-size: 15px; font-weight: 600; color: var(--text-strong); padding: 4px 0; word-break: break-word; }
+
+/* ==================== TAG POPUP: redesigned (Edit tag / New tag) ==================== */
+#tagModal {
+    background: rgb(4 6 10 / .62);
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+}
+#tagModal .tm-modal {
+    position: relative;
+    width: min(480px, 94vw);
+    overflow: hidden;
+    border: 1px solid color-mix(in srgb, var(--accent-strong) 22%, var(--border));
+    border-radius: 20px;
+    background:
+        radial-gradient(120% 60% at 100% 0%, color-mix(in srgb, var(--accent-strong) 14%, transparent), transparent 60%),
+        var(--surface-2);
+    box-shadow: 0 30px 80px rgb(0 0 0 / .55), 0 0 0 1px rgb(255 255 255 / .03) inset;
+    animation: tagPopIn .22s cubic-bezier(.2,.8,.2,1);
+}
+#tagModal .tm-modal::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--accent-strong), color-mix(in srgb, var(--accent-strong) 30%, transparent));
+}
+@keyframes tagPopIn {
+    from { opacity: 0; transform: translateY(10px) scale(.98); }
+    to   { opacity: 1; transform: none; }
+}
+
+#tagModal .add-modal-header {
+    padding: 22px 22px 16px;
+    border-bottom: 1px solid var(--border);
+}
+#tagModal .add-modal-kicker {
+    font-size: 10.5px;
+    letter-spacing: .14em;
+    font-weight: 700;
+    color: var(--accent-text);
+}
+#tagModal #tagModalTitle {
+    margin: 4px 0 0;
+    font-size: 21px;
+    font-weight: 700;
+    letter-spacing: -.01em;
+    color: var(--text-strong);
+}
+#tagModal .modal-head-actions { gap: 10px; }
+#tagModal #tagIsMainBtn {
+    height: 32px;
+    padding: 0 14px;
+    border-radius: 999px;
+    border: 1px solid var(--border-strong);
+    background: transparent;
+    color: var(--text-2);
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: .02em;
+    transition: background .18s, color .18s, border-color .18s, box-shadow .18s;
+}
+#tagModal #tagIsMainBtn:hover { border-color: var(--accent-strong); color: var(--text-strong); }
+#tagModal #tagIsMainBtn.active {
+    background: var(--accent-strong);
+    border-color: var(--accent-strong);
+    color: #fff;
+    box-shadow: 0 6px 18px color-mix(in srgb, var(--accent-strong) 45%, transparent);
+}
+#tagModal .modal-close {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text-2);
+    transition: background .18s, color .18s;
+}
+#tagModal .modal-close:hover { background: var(--surface-3); color: var(--text-strong); }
+
+#tagModal .tm-modal-body { padding: 20px 22px 6px; display: flex; flex-direction: column; gap: 16px; }
+#tagModal .form-group { display: flex; flex-direction: column; gap: 7px; }
+#tagModal .form-group label {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: var(--text-2);
+}
+#tagModal .form-group label small {
+    text-transform: none;
+    letter-spacing: 0;
+    font-weight: 400;
+    color: var(--text-3, var(--text-2));
+}
+#tagModal .form-group label span { color: var(--accent-text); }
+#tagModal .tag-name-display {
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--text-strong);
+    padding: 2px 0 4px;
+}
+#tagModal input[type="text"] {
+    width: 100%;
+    height: 42px;
+    padding: 0 14px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text-strong);
+    font: inherit;
+    font-size: 14px;
+    transition: border-color .18s, box-shadow .18s, background .18s;
+}
+#tagModal input[type="text"]:focus {
+    outline: none;
+    border-color: var(--accent-strong);
+    background: var(--surface-2);
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent-strong) 18%, transparent);
+}
+#tagModal .tm-subtag-box {
+    min-height: 56px;
+    padding: 10px 12px;
+    border-radius: 14px;
+    border: 1px dashed var(--border-strong);
+    background: var(--surface);
+    gap: 8px;
+}
+#tagModal .tm-subtag-box:focus-within {
+    border-style: solid;
+    border-color: var(--accent-strong);
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent-strong) 18%, transparent);
+}
+#tagModal .tm-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 26px;
+    padding: 0 6px 0 11px;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--accent-strong) 16%, var(--surface-3));
+    color: var(--text-strong);
+    font-size: 12.5px;
+    font-weight: 600;
+    border: 1px solid color-mix(in srgb, var(--accent-strong) 28%, transparent);
+    animation: tagChipIn .18s ease-out;
+}
+#tagModal .tm-chip button {
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    border: 0;
+    background: rgb(255 255 255 / .08);
+    color: var(--text-2);
+    font-size: 13px;
+    line-height: 1;
+    cursor: pointer;
+}
+#tagModal .tm-chip button:hover { background: var(--accent-strong); color: #fff; }
+@keyframes tagChipIn {
+    from { opacity: 0; transform: scale(.9); }
+    to   { opacity: 1; transform: none; }
+}
+#tagModal .tm-subtag-box input { background: transparent; border: 0; height: 30px; padding: 0 4px; box-shadow: none; }
+#tagModal .tm-modal-error { font-size: 12.5px; color: var(--danger, #ff6b6b); }
+
+#tagModal .modal-actions {
+    margin-top: 14px;
+    padding: 16px 22px 20px;
+    border-top: 1px solid var(--border);
+    background: rgb(0 0 0 / .18);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+}
+#tagModal .modal-actions-right,
+#tagModal .modal-actions-left { gap: 10px; }
+#tagModal .cancel-btn,
+#tagModal .save-btn,
+#tagModal #tagDeleteBtn {
+    height: 40px;
+    padding: 0 18px;
+    border-radius: 12px;
+    font: inherit;
+    font-size: 13.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform .15s, background .18s, box-shadow .18s, color .18s;
+}
+#tagModal .cancel-btn {
+    border: 1px solid var(--border-strong);
+    background: transparent;
+    color: var(--text-2);
+}
+#tagModal .cancel-btn:hover { background: var(--surface-3); color: var(--text-strong); }
+#tagModal .save-btn {
+    border: 0;
+    background: linear-gradient(180deg, var(--accent-strong), color-mix(in srgb, var(--accent-strong) 80%, #000));
+    color: #fff;
+    box-shadow: 0 8px 22px color-mix(in srgb, var(--accent-strong) 40%, transparent);
+}
+#tagModal .save-btn:hover { transform: translateY(-1px); box-shadow: 0 12px 28px color-mix(in srgb, var(--accent-strong) 50%, transparent); }
+#tagModal .save-btn:disabled { opacity: .6; transform: none; box-shadow: none; }
+#tagModal #tagDeleteBtn {
+    border: 1px solid color-mix(in srgb, #ff5a6e 40%, transparent);
+    background: color-mix(in srgb, #ff5a6e 10%, transparent);
+    color: #ff8a98;
+}
+#tagModal #tagDeleteBtn:hover { background: color-mix(in srgb, #ff5a6e 20%, transparent); color: #fff; }
+#tagModal .cancel-btn:active,
+#tagModal .save-btn:active,
+#tagModal #tagDeleteBtn:active { transform: scale(.97); }
+
+@media (max-width: 600px) {
+    #tagModal .tm-modal { border-radius: 18px; }
+    #tagModal .add-modal-header { padding: 18px 16px 14px; }
+    #tagModal .tm-modal-body { padding: 16px 16px 4px; }
+    #tagModal .modal-actions { padding: 14px 16px 18px; flex-wrap: wrap; }
+}
