@@ -4977,3 +4977,22 @@ body[data-page="settings"] .search-container { visibility: hidden; }   /* header
     color: var(--text-strong);
 }
 .tag-sub-suggest-empty { font-size: 11.5px; color: var(--text-2); padding: 4px 6px; }
+
+/* Icon-only toolbar buttons on the Tags page */
+.tb-icon-btn {
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+.tb-icon-btn svg {
+    width: 16px;
+    height: 16px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
