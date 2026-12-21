@@ -4627,7 +4627,7 @@ body[data-page="settings"] .search-container { visibility: hidden; }   /* header
 /* "Main tag" picker on the Tags page */
 .main-tag-picker {
     position: fixed;
-    z-index: 3000;
+    z-index: 1200;
     display: flex;
     flex-direction: column;
     gap: 2px;
@@ -4655,5 +4655,3 @@ body[data-page="settings"] .search-container { visibility: hidden; }   /* header
 }
 .main-tag-picker-item:hover { background: var(--surface-3); color: var(--text-strong); }
 .main-tag-picker-item.active { color: var(--accent-strong); font-weight: 600; }
-
-.modal-actions-left { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
