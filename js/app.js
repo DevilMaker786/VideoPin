@@ -5653,7 +5653,7 @@ function renderHealthPage() {
    a sub-tag opens its main tag with the sub-tag selected (&sub=key).
 ===================================================== */
 
-let tbType = "main";      // "main" (main tags with their sub-tags) | "sub" (tags used by videos)
+let tbType = "all";       // "all" | "main" | "sub"
 let tbTag = "all";        // "all", or a tag key picked on the tag bar (shows it and its sub-tags)
 let tbSort = "count";     // "count" | "name-asc" | "name-desc"
 let tbNotInDb = false;    // true = only tags that are not in the tag database
@@ -5933,7 +5933,6 @@ function initializeTagsBrowsePage() {
     const openedTag = new URLSearchParams(location.search).get("tag");
     if (openedTag) { tbSelected = getTagKey(openedTag); tbDetails = true; }
 
-    $("tbNewMainBtn")?.addEventListener("click", () => openTagModal(null));
     document.querySelectorAll("#tbTypeSwitch [data-type]").forEach(button => {
         button.addEventListener("click", () => { tbType = button.dataset.type; tbDetails = false; renderTagsBrowsePage(); });
     });

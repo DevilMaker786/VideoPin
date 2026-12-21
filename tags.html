@@ -22,7 +22,8 @@
          Bar 1: All / Main / Sub-tags, then the tag buttons, all on one row. Bar 2: count, "Not in database", sort. -->
     <section class="sc-bar" id="tbBar">
         <div class="sc-type-switch sc-type-icons" id="tbTypeSwitch" role="group" aria-label="Tag type">
-            <button type="button" class="sc-type-btn active" data-type="main" title="Main tags" aria-label="Main tags"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 12l10 5 10-5"/><path d="M2 17l10 5 10-5"/></svg></button>
+            <button type="button" class="sc-type-btn active" data-type="all" title="All tags" aria-label="All tags"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L2 12V2h10l8.6 8.6a2 2 0 0 1 0 2.8z"/><circle cx="7" cy="7" r="1.5"/></svg></button>
+            <button type="button" class="sc-type-btn" data-type="main" title="Main tags" aria-label="Main tags"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 12l10 5 10-5"/><path d="M2 17l10 5 10-5"/></svg></button>
             <button type="button" class="sc-type-btn" data-type="sub" title="Sub-tags" aria-label="Sub-tags"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="5" r="2"/><circle cx="6" cy="19" r="2"/><circle cx="18" cy="12" r="2"/><path d="M6 7v10M8 12h8"/></svg></button>
             <button type="button" class="sc-type-btn sc-details-mode-btn" id="tbDetailsModeBtn" title="Details: selected tag on the left, its videos on the right" aria-label="Details" aria-pressed="false" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M10 4v16"/></svg></button>
         </div>
@@ -39,7 +40,6 @@
 
         <div class="toolbar-actions">
             <button id="orderTagsBtn" class="tm-toolbtn" type="button" title="Choose the order of the tags in the tags bar on the home page">Tags bar order</button>
-            <button id="tbNewMainBtn" class="tm-toolbtn" type="button" title="Create a new main tag">+ New main tag</button>
             <button id="tbNotInDbBtn" class="sc-check-btn" type="button" aria-pressed="false" title="Show only tags used by videos that are not in the tag database">Not in database</button>
             <select id="tbSortSelect" class="sort-select">
                 <option value="count">Most used</option>
@@ -125,6 +125,6 @@
         </div>
     </div>
 
-    <script src="js/load.js?v=20261221b"></script>
+    <script src="js/load.js?v=20261221a"></script>
 </body>
 </html>
