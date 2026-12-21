@@ -4679,3 +4679,7 @@ body[data-page="settings"] .search-container { visibility: hidden; }   /* header
 .tg-edit-btn svg { width: 14px; height: 14px; }
 .tg-edit-btn:hover { background: var(--surface-2); color: var(--text-strong); }
 .tg-edit-btn:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 2px; }
+
+/* The Edit button sits in the top-right corner of every tag card (always visible) */
+.tg-card { position: relative; }
+.tg-card > .tg-edit-btn { position: absolute; top: 8px; right: 8px; z-index: 2; }
