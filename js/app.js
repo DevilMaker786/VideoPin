@@ -5852,7 +5852,7 @@ function renderTagsBrowsePage() {
     const list = getTagBrowseList();
     $("tbResultCount").textContent = `${list.length} ${list.length === 1 ? "tag" : "tags"} (${all.length} in total)`;
     $("tbEmpty").style.display = list.length ? "none" : "";
-    grid.innerHTML = list.map(tagBrowseCardHTML).join("");
+    grid.innerHTML = list.map(entry => tagBrowseCardHTML(entry)).join("");   // only the entry: map would pass the index as the split flag
     // Forget the pick only once the videos have loaded and the tag is really gone
     // (the page renders once before the database arrives, and the link's tag must survive that).
     if (videos.length && tbSelected && !all.some(entry => entry.key === tbSelected)) { tbSelected = null; tbDetails = false; }
