@@ -973,7 +973,7 @@ async function pasteIntoField(targetId) {
         let created;
         await update("tags", d => {
             assertUniqueTag(d.tags, name);
-            created = { id: uuid(), name, description: cleanText(input.description), subTags: cleanSubTags(input.subTags) };
+            created = { id: uuid(), name, description: cleanText(input.description), subTags: cleanSubTags(input.subTags), isMain: input.isMain === true };
             d.tags.push(created);
         });
         return created;
@@ -989,6 +989,7 @@ async function pasteIntoField(targetId) {
             tag.name = name;
             tag.description = cleanText(input.description);
             tag.subTags = cleanSubTags(input.subTags);
+            if (typeof input.isMain === "boolean") tag.isMain = input.isMain;
             updated = tag;
         });
         return updated;
@@ -5373,10 +5374,18 @@ function addModalSubTags(text) {
 }
 
 let modalMainKey = "", modalMainName = "";   // the tag open in the popup (for "Main tag")
+let modalIsMain = false;                     // the Main setting shown in the popup header
 
-function openTagModal(id = null, prefillName = "") {
+function setModalIsMain(value) {
+    modalIsMain = value;
+    $("tagIsMainBtn").textContent = value ? "Main: Yes" : "Main: No";
+    $("tagIsMainBtn").classList.toggle("active", value);
+}
+
+function openTagModal(id = null, prefillName = "", isMainDefault = false) {
     const tag = id ? tagDatabase.find(item => item.id === id) : null;
     editingTagId = tag ? tag.id : null;
+    setModalIsMain(tag ? tag.isMain === true : isMainDefault);
     modalMainName = tag ? tag.name : prefillName;
     modalMainKey = getTagKey(modalMainName);
     $("tagMainBtn").hidden = !modalMainKey;
@@ -5400,7 +5409,7 @@ function closeTagModal() {
 async function saveTagModal() {
     addModalSubTags($("tagSubInput").value);   // include text typed but not yet confirmed with Enter
     $("tagSubInput").value = "";
-    const body = { name: $("tagNameInput").value, description: $("tagDescInput").value, subTags: modalSubTags };
+    const body = { name: $("tagNameInput").value, description: $("tagDescInput").value, subTags: modalSubTags, isMain: modalIsMain };
     const saveButton = $("tagSaveBtn");
     saveButton.disabled = true;
     try {
@@ -5515,6 +5524,7 @@ function initializeTagModal() {
     $("closeTagModal").addEventListener("click", closeTagModal);
     $("tagCancelBtn").addEventListener("click", closeTagModal);
     $("tagSaveBtn").addEventListener("click", saveTagModal);
+    $("tagIsMainBtn").addEventListener("click", () => setModalIsMain(!modalIsMain));
     $("tagMainBtn").addEventListener("click", e => { e.stopPropagation(); openMainTagPicker($("tagMainBtn"), modalMainKey, modalMainName); });
     $("tagDeleteBtn").addEventListener("click", () => { const id = editingTagId; closeTagModal(); if (id) deleteTag(id); });
     $("tagModal").addEventListener("mousedown", e => { if (e.target === $("tagModal")) closeTagModal(); });
@@ -5670,6 +5680,7 @@ let tbDetails = false;    // Details view: selected tag on the left, its videos 
 
 // One entry per distinct tag used on at least one video.
 function getTagBrowseEntries() {
+    const mainKeys = new Set(tagDatabase.filter(tag => tag.isMain === true).map(tag => getTagKey(tag.name)));
     // Sub-tag key -> the main tag it belongs to (first one found).
     const parentOf = new Map();
     masterTagSubTags.forEach((subs, parentKey) => {
@@ -5694,6 +5705,7 @@ function getTagBrowseEntries() {
                     name: getTagDisplayName(tag),
                     count: 0,
                     inDb: masterTags.has(key),
+                    isMain: mainKeys.has(key),
                     description: masterTagDescriptions.get(key) || "",
                     isSub: parentOf.has(key),
                     parentKey: parentOf.get(key) || "",
@@ -5712,7 +5724,7 @@ function getTagBrowseList() {
     const byName = (a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: "base" });
 
     const list = getTagBrowseEntries().filter(entry => {
-        if (tbType === "main" && !entry.inDb) return false;
+        if (tbType === "main" && !entry.isMain) return false;
         if (tbType === "sub" && !entry.isSub) return false;
         if (tbTag !== "all" && entry.key !== tbTag && !(entry.isSub && entry.parentKey === tbTag)) return false;
         if (tbNotInDb && entry.inDb) return false;
@@ -5745,7 +5757,7 @@ function tagBrowseCardHTML(entry, splitView = false) {
     const href = tagBrowseHref(entry);
     // A tag can be a main tag and a sub-tag at once, so both labels can show.
     const labels = [];
-    if (entry.inDb) labels.push("MAIN TAG");
+    if (entry.isMain) labels.push("MAIN TAG");
     if (entry.isSub) labels.push(`SUB-TAG${parentName ? " · " + escapeHTML(parentName) : ""}`);
     const kicker = labels.length ? labels.join(" · ") : "TAG";
     const chips = entry.subTags.length
@@ -5800,7 +5812,7 @@ function openMainTagPicker(anchor, key, name) {
     };
     addItem("No main tag (remove)", "");
     tagDatabase
-        .filter(tag => getTagKey(tag.name) !== key)
+        .filter(tag => tag.isMain === true && getTagKey(tag.name) !== key)
         .sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: "base" }))
         .forEach(tag => addItem(tag.name, tag.id));
 

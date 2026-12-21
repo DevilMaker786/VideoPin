@@ -4657,3 +4657,7 @@ body[data-page="settings"] .search-container { visibility: hidden; }   /* header
 .main-tag-picker-item.active { color: var(--accent-strong); font-weight: 600; }
 
 .modal-actions-left { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+/* Popup header: the Main setting and the close button */
+.modal-head-actions { display: flex; align-items: center; gap: 8px; }
+#tagIsMainBtn.active { color: var(--accent-strong); border-color: var(--accent-strong); }
