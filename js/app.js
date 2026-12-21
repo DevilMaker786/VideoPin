@@ -5373,7 +5373,6 @@ function addModalSubTags(text) {
     renderModalSubTags();
 }
 
-let modalMainKey = "", modalMainName = "";   // the tag open in the popup (for "Main tag")
 let modalIsMain = false;                     // the Main setting shown in the popup header
 
 function setModalIsMain(value) {
@@ -5386,9 +5385,6 @@ function openTagModal(id = null, prefillName = "", isMainDefault = false) {
     const tag = id ? tagDatabase.find(item => item.id === id) : null;
     editingTagId = tag ? tag.id : null;
     setModalIsMain(tag ? tag.isMain === true : isMainDefault);
-    modalMainName = tag ? tag.name : prefillName;
-    modalMainKey = getTagKey(modalMainName);
-    $("tagMainBtn").hidden = !modalMainKey;
     $("tagDeleteBtn").hidden = !tag;
     modalSubTags = tag ? [...(tag.subTags || [])] : [];
     $("tagModalTitle").textContent = tag ? "Edit tag" : "New tag";
@@ -5531,7 +5527,6 @@ function initializeTagModal() {
     $("tagCancelBtn").addEventListener("click", closeTagModal);
     $("tagSaveBtn").addEventListener("click", saveTagModal);
     $("tagIsMainBtn").addEventListener("click", () => setModalIsMain(!modalIsMain));
-    $("tagMainBtn").addEventListener("click", e => { e.stopPropagation(); openMainTagPicker($("tagMainBtn"), modalMainKey, modalMainName); });
     $("tagDeleteBtn").addEventListener("click", () => { const id = editingTagId; closeTagModal(); if (id) deleteTag(id); });
     $("tagModal").addEventListener("mousedown", e => { if (e.target === $("tagModal")) closeTagModal(); });
     document.addEventListener("keydown", e => { if (e.key === "Escape" && $("tagModal").classList.contains("show")) closeTagModal(); });
@@ -5788,65 +5783,6 @@ function tagBrowseCardHTML(entry, splitView = false) {
         ${flag}
         ${actions ? `<div class="tg-card-foot">${actions}</div>` : ""}
     </article>`;
-}
-
-/* ---- "Main tag": choose the main tag a tag belongs to ---- */
-function closeMainTagPicker() {
-    document.getElementById("mainTagPicker")?.remove();
-    document.removeEventListener("pointerdown", mainTagPickerOutside, true);
-}
-
-function mainTagPickerOutside(e) {
-    if (!e.target.closest("#mainTagPicker") && !e.target.closest("[data-tag-main]")) closeMainTagPicker();
-}
-
-function openMainTagPicker(anchor, key, name) {
-    closeMainTagPicker();
-    const current = tagDatabase.find(tag => (tag.subTags || []).some(sub => getTagKey(sub) === key));
-    const picker = document.createElement("div");
-    picker.id = "mainTagPicker";
-    picker.className = "main-tag-picker";
-    picker.setAttribute("role", "menu");
-
-    const addItem = (label, mainId) => {
-        const item = document.createElement("button");
-        item.type = "button";
-        item.className = "main-tag-picker-item" + ((current ? current.id : "") === mainId ? " active" : "");
-        item.setAttribute("role", "menuitem");
-        item.textContent = label;
-        item.addEventListener("click", () => { closeMainTagPicker(); setMainTagFor(key, name, mainId); });
-        picker.appendChild(item);
-    };
-    addItem("No main tag (remove)", "");
-    tagDatabase
-        .filter(tag => tag.isMain === true && getTagKey(tag.name) !== key)
-        .sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: "base" }))
-        .forEach(tag => addItem(tag.name, tag.id));
-
-    document.body.appendChild(picker);
-    const r = anchor.getBoundingClientRect();
-    const w = picker.offsetWidth, h = picker.offsetHeight;
-    const left = Math.min(Math.max(8, r.left), innerWidth - w - 8);
-    const below = r.bottom + 6;
-    picker.style.left = `${left}px`;
-    picker.style.top = `${below + h > innerHeight - 8 ? Math.max(8, r.top - h - 6) : below}px`;
-    document.addEventListener("pointerdown", mainTagPickerOutside, true);
-}
-
-// Puts the tag under the chosen main tag, and takes it out of any other main tag (a tag has one main tag).
-function setMainTagFor(key, name, mainId) {
-    VideoPinUpdate("tags", data => {
-        const list = data.tags || [];
-        list.forEach(tag => { if (Array.isArray(tag.subTags)) tag.subTags = tag.subTags.filter(sub => getTagKey(sub) !== key); });
-        if (mainId) {
-            const main = list.find(tag => tag.id === mainId);
-            if (main) main.subTags = [...(main.subTags || []), name];
-        }
-        return data;
-    })
-        .then(() => loadDatabase())
-        .then(() => renderTagsBrowsePage())
-        .catch(error => showNotice(`Could not set the main tag: ${error.message}`));
 }
 
 function renderTagsBrowsePage() {
