@@ -5653,7 +5653,7 @@ function renderHealthPage() {
    a sub-tag opens its main tag with the sub-tag selected (&sub=key).
 ===================================================== */
 
-let tbType = "main";      // "main" (main tags with their sub-tags) | "sub" (every tag used by videos)
+let tbType = "main";      // "main" (main tags with their sub-tags) | "sub" (tags used by videos)
 let tbTag = "all";        // "all", or a tag key picked on the tag bar (shows it and its sub-tags)
 let tbSort = "count";     // "count" | "name-asc" | "name-desc"
 let tbNotInDb = false;    // true = only tags that are not in the tag database
@@ -5705,7 +5705,7 @@ function getTagBrowseList() {
 
     const list = getTagBrowseEntries().filter(entry => {
         if (tbType === "main" && !entry.inDb) return false;
-        // Sub-tags view: every tag taken from the videos (all of them count as sub-tags).
+        if (tbType === "sub" && !entry.isSub) return false;
         if (tbTag !== "all" && entry.key !== tbTag && !(entry.isSub && entry.parentKey === tbTag)) return false;
         if (tbNotInDb && entry.inDb) return false;
         if (search && !entry.name.toLowerCase().includes(search)) return false;
