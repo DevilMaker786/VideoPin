@@ -6372,6 +6372,12 @@ function initializeSettingsDatabaseRows() {
         if (!card || !window.VideoPinAuth) return;
         const name = card.querySelector("#spAccountName");
         const button = card.querySelector("#spAccountBtn");
+        if (localStorage.getItem("vp-owner") === "1") {
+            name.textContent = "Signed in: bigdaddy697199@gmail.com";
+            button.textContent = "Sign out";
+            $("accEmail").textContent = "bigdaddy697199@gmail.com";
+            $("accRole").textContent = "Owner (can add and edit)";
+        }
         VideoPinAuth.onChange(user => {
             name.textContent = user ? "Signed in: " + (user.email || "") : "Not signed in";
             $("accEmail").textContent = user ? (user.email || "") : "Not signed in";
@@ -6697,13 +6703,18 @@ function initializeSettingsMenu() {
     $("menuShortcutsBtn").addEventListener("click", () => { setOpen(false); setExtraModalOpen("shortcutsModal", true); });
 
     const authBtn = $("menuAuthBtn"), status = $("menuAccountStatus");
+    // Show the last known sign-in straight away (saved when the owner signed in); Firebase confirms it a moment later.
+    if (localStorage.getItem("vp-owner") === "1") {
+        status.textContent = "Signed in: bigdaddy697199@gmail.com";
+        authBtn.textContent = "Sign out";
+    }
     if (window.VideoPinAuth) VideoPinAuth.onChange(user => {
         status.textContent = user ? "Signed in: " + (user.email || "") : "Not signed in";
         authBtn.textContent = user ? "Sign out" : "Sign in";
     });
     authBtn.addEventListener("click", () => {
         setOpen(false);
-        if (VideoPinAuth.user()) VideoPinAuth.signOut();
+        if (VideoPinAuth.user() || localStorage.getItem("vp-owner") === "1") VideoPinAuth.signOut();
         else location.href = "login.html?next=" + encodeURIComponent(location.pathname.split("/").pop() || "index.html");
     });
 }
