@@ -4873,3 +4873,14 @@ body[data-page="settings"] .search-container { visibility: hidden; }   /* header
     #tagModal .tm-modal-body { padding: 16px 16px 4px; }
     #tagModal .modal-actions { padding: 14px 16px 18px; flex-wrap: wrap; }
 }
+
+/* Tag name and its small label on one row */
+#tagModal #tagNameGroup.tag-name-group {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 10px;
+}
+#tagModal #tagNameGroup .tag-name-display { font-size: 22px; padding: 0; }
+#tagModal #tagNameGroup #tagNameLabel { font-size: 9.5px; letter-spacing: .1em; }
+#tagModal #tagNameGroup #tagNameInput { flex: 1 1 100%; }

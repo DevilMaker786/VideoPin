@@ -5393,7 +5393,7 @@ function openTagModal(id = null, prefillName = "", isMainDefault = false) {
     const named = !!(tag || prefillName);
     $("tagNameDisplay").textContent = tag ? tag.name : prefillName;
     $("tagNameDisplay").hidden = !named;
-    $("tagNameLabel").hidden = named;
+    $("tagNameLabel").hidden = false;   // the small label always shows, on the same row as the name
     $("tagNameInput").hidden = named;
     $("tagDescInput").value = tag ? (tag.description || "") : "";
     $("tagSubInput").value = "";
