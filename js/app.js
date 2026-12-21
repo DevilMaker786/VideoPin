@@ -5393,6 +5393,12 @@ function openTagModal(id = null, prefillName = "", isMainDefault = false) {
     modalSubTags = tag ? [...(tag.subTags || [])] : [];
     $("tagModalTitle").textContent = tag ? "Edit tag" : "New tag";
     $("tagNameInput").value = tag ? tag.name : prefillName;
+    // The name comes from the tag (home page): it is shown as text. The name input is only used for a tag with no name yet.
+    const named = !!(tag || prefillName);
+    $("tagNameDisplay").textContent = tag ? tag.name : prefillName;
+    $("tagNameDisplay").hidden = !named;
+    $("tagNameLabel").hidden = named;
+    $("tagNameInput").hidden = named;
     $("tagDescInput").value = tag ? (tag.description || "") : "";
     $("tagSubInput").value = "";
     $("tagModalError").hidden = true;

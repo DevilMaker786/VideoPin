@@ -4683,3 +4683,6 @@ body[data-page="settings"] .search-container { visibility: hidden; }   /* header
 /* The Edit button sits in the top-right corner of every tag card (always visible) */
 .tg-card { position: relative; }
 .tg-card > .tg-edit-btn { position: absolute; top: 8px; right: 8px; z-index: 2; }
+
+/* The tag's name, shown as text in the Edit tag popup */
+.tag-name-display { font-size: 15px; font-weight: 600; color: var(--text-strong); padding: 4px 0; word-break: break-word; }
