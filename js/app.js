@@ -5546,6 +5546,13 @@ function renderSubSuggestions() {
     box.innerHTML = matches.length
         ? matches.map(name => `<button type="button" class="tag-sub-suggest-item" data-sub-name="${escapeHTML(name)}">${escapeHTML(name)}</button>`).join("")
         : `<div class="tag-sub-suggest-empty">No matching tags</div>`;
+    // Drawn outside the popup, directly under the sub-tag box (so the popup keeps its size).
+    const anchor = $("tagSubInput").closest(".tm-subtag-box") || $("tagSubInput");
+    const r = anchor.getBoundingClientRect();
+    box.style.left = `${r.left}px`;
+    box.style.width = `${r.width}px`;
+    box.style.top = `${r.bottom + 6}px`;
+    box.style.maxHeight = `${Math.max(120, Math.min(260, innerHeight - r.bottom - 16))}px`;
     box.hidden = false;
 }
 
@@ -5570,7 +5577,7 @@ function initializeTagModal() {
     suggest.id = "tagSubSuggest";
     suggest.className = "tag-sub-suggest";
     suggest.hidden = true;
-    subGroup.appendChild(suggest);
+    document.body.appendChild(suggest);
     suggest.addEventListener("mousedown", e => {   // mousedown keeps the input focused
         const item = e.target.closest("[data-sub-name]");
         if (!item) return;
