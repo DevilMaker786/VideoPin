@@ -4623,3 +4623,35 @@ body[data-page="settings"] .search-container { visibility: hidden; }   /* header
     .home-tag-menu-item:hover { background: var(--surface-3); color: var(--text-strong); }
     .home-tag-menu-item.active { color: var(--accent-strong); font-weight: 600; }
 }
+
+/* "Main tag" picker on the Tags page */
+.main-tag-picker {
+    position: fixed;
+    z-index: 1200;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 200px;
+    max-height: 60vh;
+    overflow-y: auto;
+    padding: 6px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    background: var(--surface-2);
+    box-shadow: 0 12px 32px rgb(0 0 0 / .35);
+}
+.main-tag-picker-item {
+    display: block;
+    width: 100%;
+    padding: 8px 10px;
+    border: 0;
+    border-radius: 8px;
+    background: none;
+    color: var(--text);
+    font: inherit;
+    font-size: 13px;
+    text-align: left;
+    cursor: pointer;
+}
+.main-tag-picker-item:hover { background: var(--surface-3); color: var(--text-strong); }
+.main-tag-picker-item.active { color: var(--accent-strong); font-weight: 600; }

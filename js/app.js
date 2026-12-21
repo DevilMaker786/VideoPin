@@ -5747,11 +5747,11 @@ function tagBrowseCardHTML(entry, splitView = false) {
     // "+" adds a tag that videos use but the tag database does not have yet.
     const flag = entry.inDb ? "" : `<div class="tg-card-flag"><span>Not in tag database</span><button type="button" class="tg-add-btn" data-tag-adopt="${escapeHTML(entry.key)}" title="Add to tag database" aria-label="Add to tag database"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div>`;
     // Edit / Delete work on tags in the tag database.
-    const editButton = splitView ? "" : `<button type="button" class="tm-btn" data-tag-edit="${escapeHTML(entry.id)}">Edit</button>`;
-    const actions = entry.id
-        ? `${editButton}
-           <button type="button" class="tm-btn tm-btn-danger" data-tag-delete="${escapeHTML(entry.id)}">Delete</button>`
-        : "";
+    // "Main tag" picks the main tag this tag belongs to (on every card). Edit / Delete work on tags in the tag database.
+    const mainButton = splitView ? "" : `<button type="button" class="tm-btn" data-tag-main="${escapeHTML(entry.key)}" data-tag-name="${escapeHTML(entry.name)}">Main tag ▾</button>`;
+    const editButton = entry.id ? `<button type="button" class="tm-btn" data-tag-edit="${escapeHTML(entry.id)}">Edit</button>` : "";
+    const deleteButton = entry.id ? `<button type="button" class="tm-btn tm-btn-danger" data-tag-delete="${escapeHTML(entry.id)}">Delete</button>` : "";
+    const actions = splitView ? "" : `${mainButton}${editButton}${deleteButton}`;
 
     return `<article class="tg-card${entry.inDb ? "" : " tg-card-missing"}" data-tag-key="${escapeHTML(entry.key)}">
         <div class="tg-card-kicker">${kicker}</div>
@@ -5762,6 +5762,65 @@ function tagBrowseCardHTML(entry, splitView = false) {
         ${flag}
         ${actions ? `<div class="tg-card-foot">${actions}</div>` : ""}
     </article>`;
+}
+
+/* ---- "Main tag": choose the main tag a tag belongs to ---- */
+function closeMainTagPicker() {
+    document.getElementById("mainTagPicker")?.remove();
+    document.removeEventListener("pointerdown", mainTagPickerOutside, true);
+}
+
+function mainTagPickerOutside(e) {
+    if (!e.target.closest("#mainTagPicker") && !e.target.closest("[data-tag-main]")) closeMainTagPicker();
+}
+
+function openMainTagPicker(anchor, key, name) {
+    closeMainTagPicker();
+    const current = tagDatabase.find(tag => (tag.subTags || []).some(sub => getTagKey(sub) === key));
+    const picker = document.createElement("div");
+    picker.id = "mainTagPicker";
+    picker.className = "main-tag-picker";
+    picker.setAttribute("role", "menu");
+
+    const addItem = (label, mainId) => {
+        const item = document.createElement("button");
+        item.type = "button";
+        item.className = "main-tag-picker-item" + ((current ? current.id : "") === mainId ? " active" : "");
+        item.setAttribute("role", "menuitem");
+        item.textContent = label;
+        item.addEventListener("click", () => { closeMainTagPicker(); setMainTagFor(key, name, mainId); });
+        picker.appendChild(item);
+    };
+    addItem("No main tag (remove)", "");
+    tagDatabase
+        .filter(tag => getTagKey(tag.name) !== key)
+        .sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: "base" }))
+        .forEach(tag => addItem(tag.name, tag.id));
+
+    document.body.appendChild(picker);
+    const r = anchor.getBoundingClientRect();
+    const w = picker.offsetWidth, h = picker.offsetHeight;
+    const left = Math.min(Math.max(8, r.left), innerWidth - w - 8);
+    const below = r.bottom + 6;
+    picker.style.left = `${left}px`;
+    picker.style.top = `${below + h > innerHeight - 8 ? Math.max(8, r.top - h - 6) : below}px`;
+    document.addEventListener("pointerdown", mainTagPickerOutside, true);
+}
+
+// Puts the tag under the chosen main tag, and takes it out of any other main tag (a tag has one main tag).
+function setMainTagFor(key, name, mainId) {
+    VideoPinUpdate("tags", data => {
+        const list = data.tags || [];
+        list.forEach(tag => { if (Array.isArray(tag.subTags)) tag.subTags = tag.subTags.filter(sub => getTagKey(sub) !== key); });
+        if (mainId) {
+            const main = list.find(tag => tag.id === mainId);
+            if (main) main.subTags = [...(main.subTags || []), name];
+        }
+        return data;
+    })
+        .then(() => loadDatabase())
+        .then(() => renderTagsBrowsePage())
+        .catch(error => showNotice(`Could not set the main tag: ${error.message}`));
 }
 
 function renderTagsBrowsePage() {
@@ -5906,6 +5965,8 @@ function initializeTagsBrowsePage() {
         if (edit) return openTagModal(edit.dataset.tagEdit);
         if (del) return deleteTag(del.dataset.tagDelete);
         if (adopt) return openTagModal(null, getTagDisplayName(adopt.dataset.tagAdopt));
+        const main = e.target.closest("[data-tag-main]");
+        if (main) return openMainTagPicker(main, main.dataset.tagMain, main.dataset.tagName);
 
         const card = e.target.closest("[data-tag-key]");
         if (!card) return;
