@@ -4680,7 +4680,6 @@ body[data-page="settings"] .search-container { visibility: hidden; }   /* header
 .tg-edit-btn:hover { background: var(--surface-2); color: var(--text-strong); }
 .tg-edit-btn:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 2px; }
 
-/* The Edit button sits in the bottom-right corner of every tag card */
+/* The Edit button sits in the top-right corner of every tag card (always visible) */
 .tg-card { position: relative; }
-.tg-card > .tg-edit-btn { position: absolute; bottom: 8px; right: 8px; z-index: 2; }
-.tg-card-missing .tg-card-flag { margin-right: 36px; }   /* keep the note clear of the Edit button */
+.tg-card > .tg-edit-btn { position: absolute; top: 8px; right: 8px; z-index: 2; }
