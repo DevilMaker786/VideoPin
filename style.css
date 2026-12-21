@@ -4884,3 +4884,44 @@ body[data-page="settings"] .search-container { visibility: hidden; }   /* header
 #tagModal #tagNameGroup .tag-name-display { font-size: 22px; padding: 0; }
 #tagModal #tagNameGroup #tagNameLabel { font-size: 9.5px; letter-spacing: .1em; }
 #tagModal #tagNameGroup #tagNameInput { flex: 1 1 100%; }
+
+/* Sub-tag suggestions: all tags, shown under the sub-tag box */
+#tagModal .form-group { position: relative; }
+#tagModal .tag-sub-suggest {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: calc(100% - 6px);
+    z-index: 10;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    max-height: 200px;
+    overflow-y: auto;
+    padding: 10px;
+    border: 1px solid var(--border-strong);
+    border-radius: 14px;
+    background: var(--surface-2);
+    box-shadow: 0 18px 40px rgb(0 0 0 / .5);
+    animation: tagChipIn .14s ease-out;
+}
+#tagModal .tag-sub-suggest[hidden] { display: none; }
+#tagModal .tag-sub-suggest-item {
+    height: 28px;
+    padding: 0 12px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    font: inherit;
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background .15s, border-color .15s, color .15s;
+}
+#tagModal .tag-sub-suggest-item:hover {
+    background: color-mix(in srgb, var(--accent-strong) 18%, var(--surface));
+    border-color: var(--accent-strong);
+    color: var(--text-strong);
+}
+#tagModal .tag-sub-suggest-empty { font-size: 12.5px; color: var(--text-2); padding: 4px 2px; }

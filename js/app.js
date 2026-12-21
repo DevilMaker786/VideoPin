@@ -5522,6 +5522,38 @@ function initializeOrderModal() {
 }
 
 // Add / edit tag modal: wired on the Tags page (tags.html).
+// Every tag the app knows: the tag database plus the tags used by videos.
+function allTagNames() {
+    const names = new Map();
+    masterTags.forEach((display, key) => names.set(key, display));
+    videos.forEach(video => (video.tags || []).forEach(tag => {
+        const name = getTagDisplayName(tag);
+        const key = getTagKey(name);
+        if (key && !names.has(key)) names.set(key, name);
+    }));
+    return [...names.values()].sort((x, y) => x.localeCompare(y, undefined, { sensitivity: "base" }));
+}
+
+// The suggestion list under the sub-tag input: all tags, narrowed by what is typed. Picking one adds it as a sub-tag.
+function renderSubSuggestions() {
+    const box = $("tagSubSuggest");
+    if (!box) return;
+    const query = $("tagSubInput").value.trim().toLowerCase();
+    const chosen = new Set(modalSubTags.map(getTagKey));
+    const matches = allTagNames()
+        .filter(name => !chosen.has(getTagKey(name)) && (!query || name.toLowerCase().includes(query)))
+        .slice(0, 120);
+    box.innerHTML = matches.length
+        ? matches.map(name => `<button type="button" class="tag-sub-suggest-item" data-sub-name="${escapeHTML(name)}">${escapeHTML(name)}</button>`).join("")
+        : `<div class="tag-sub-suggest-empty">No matching tags</div>`;
+    box.hidden = false;
+}
+
+function hideSubSuggestions() {
+    const box = $("tagSubSuggest");
+    if (box) box.hidden = true;
+}
+
 function initializeTagModal() {
     $("closeTagModal").addEventListener("click", closeTagModal);
     $("tagCancelBtn").addEventListener("click", closeTagModal);
@@ -5531,6 +5563,27 @@ function initializeTagModal() {
     $("tagModal").addEventListener("mousedown", e => { if (e.target === $("tagModal")) closeTagModal(); });
     document.addEventListener("keydown", e => { if (e.key === "Escape" && $("tagModal").classList.contains("show")) closeTagModal(); });
     $("tagNameInput").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); saveTagModal(); } });
+
+    // Suggestion list under the sub-tag input
+    const subGroup = $("tagSubInput").closest(".form-group");
+    const suggest = document.createElement("div");
+    suggest.id = "tagSubSuggest";
+    suggest.className = "tag-sub-suggest";
+    suggest.hidden = true;
+    subGroup.appendChild(suggest);
+    suggest.addEventListener("mousedown", e => {   // mousedown keeps the input focused
+        const item = e.target.closest("[data-sub-name]");
+        if (!item) return;
+        e.preventDefault();
+        addModalSubTags(item.dataset.subName);
+        renderModalSubTags();
+        $("tagSubInput").value = "";
+        renderSubSuggestions();
+    });
+    $("tagSubInput").addEventListener("focus", renderSubSuggestions);
+    $("tagSubInput").addEventListener("input", renderSubSuggestions);
+    $("tagSubInput").addEventListener("blur", () => setTimeout(hideSubSuggestions, 120));
+    document.addEventListener("click", e => { if (!e.target.closest(".form-group") || !e.target.closest("#tagSubInput") && !e.target.closest("#tagSubSuggest")) hideSubSuggestions(); });
 
     const subInput = $("tagSubInput");
     subInput.addEventListener("keydown", e => {
