@@ -362,7 +362,7 @@ async function pasteIntoField(targetId) {
         "videos.json":    { coll: "videos",    list: "videos", key: v => encodeURIComponent(String(v.title ?? "").trim()) || String(v.id ?? "") },
         "stars.json":     { coll: "stars",     list: "items",  key: s => encodeURIComponent(String(s.name ?? "").trim()) },
         "companies.json": { coll: "companies", list: "items",  key: c => encodeURIComponent(String(c.name ?? "").trim()) },
-        "tags.json":      { coll: "tags",      list: "tags",   key: t => encodeURIComponent(String(t.id ?? t.name ?? "").trim()) }
+        "tags.json":      { coll: "tags",      list: "tags",   key: t => encodeURIComponent(String(t.name ?? t.id ?? "").trim()) }
     };
 
     // Builds the same JSON shape the app already uses, from the documents of one collection.
@@ -1279,6 +1279,7 @@ async function pasteIntoField(targetId) {
     // Used by the page for the Fit / Fill field on each record.
     window.VideoPinData = () => data;
     window.VideoPinUpdate = (name, change) => update(name, change);
+    window.VideoPinRewriteTags = () => writeCollection(COLLECTION_SPEC["tags.json"], firebaseReady().collection("tags"), { tags: (data.tags && data.tags.tags) || data.tags || [] });
 
     window.fetch = async function (input, init = {}) {
         const raw = typeof input === "string" ? input : (input && input.url) || "";
@@ -6786,6 +6787,14 @@ function initializeSettingsMenu() {
 // The tags you marked as main tags. Set once for the owner: tags in the tag database with these names get Main on.
 const LISTED_MAIN_TAGS = ["MS", "DD", "BS", "FSO", "WH", "Rel", "CP", "GB", "DP", "SL", "BF", "Black", "Force", "Toys", "D&N", "SD", "Cosplay", "IN", "MSD", "MSF", "MS-in-law", "MSW"];
 
+// One time: move tags that are stored under their ID to their name (the old ID documents are removed).
+async function moveTagsToNameKeys() {
+    if (localStorage.getItem("vp-tags-by-name") === "1") return;
+    await loadDatabase();
+    await VideoPinRewriteTags();
+    localStorage.setItem("vp-tags-by-name", "1");
+}
+
 async function markListedMainTags() {
     await loadDatabase();
     const wanted = new Set(LISTED_MAIN_TAGS.map(getTagKey));
@@ -6801,7 +6810,9 @@ async function markListedMainTags() {
 function initializeSharedEvents() {
     initializeSettingsMenu();
     if (window.VideoPinAuth) VideoPinAuth.onChange(user => {
-        if (user && user.email === "bigdaddy697199@gmail.com") markListedMainTags().catch(error => console.error("Main tags:", error));
+        if (user && user.email === "bigdaddy697199@gmail.com") {
+            moveTagsToNameKeys().then(markListedMainTags).catch(error => console.error("Tags:", error));
+        }
     });
     document.addEventListener("click", e => {
         if (!e.target.closest("#homeTagMenu") && !e.target.closest("#homeTagMoreBtn")) setHomeTagMenuOpen(false);
