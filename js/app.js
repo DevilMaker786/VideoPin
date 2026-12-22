@@ -557,12 +557,17 @@ async function pasteIntoField(targetId) {
     }
 
     /* ---------- fast start: show the saved copy in this browser, refresh it from Firebase in the background ---------- */
+    // The saved copy keeps the library and when it was saved. While it is fresh, pages do not re-read Firebase.
     const CACHE_KEY = "videopin-cache-v1";
+    const CACHE_MAX_AGE = 10 * 60 * 1000;   // 10 minutes: changes made on another device show after this
     function readCache() {
-        try { return JSON.parse(localStorage.getItem(CACHE_KEY) || "null"); } catch { return null; }
+        try {
+            const saved = JSON.parse(localStorage.getItem(CACHE_KEY) || "null");
+            return saved && saved.data && saved.at ? saved : null;
+        } catch { return null; }
     }
     function writeCache(value) {
-        try { localStorage.setItem(CACHE_KEY, JSON.stringify(value)); } catch { /* full or blocked: just skip the copy */ }
+        try { localStorage.setItem(CACHE_KEY, JSON.stringify({ at: Date.now(), data: value })); } catch { /* full or blocked: just skip the copy */ }
     }
     let refreshing = null;
     // Fetches the latest data; if it differs from what the page shows, the page is told to redraw.
@@ -585,9 +590,9 @@ async function pasteIntoField(targetId) {
         if (data) return Promise.resolve(data);
         if (loading) return loading;
         const cached = readCache();
-        if (cached && KEYS.every(k => cached[k])) {
-            data = cached;                    // instant: the page opens from the saved copy
-            refreshInBackground();
+        if (cached && KEYS.every(k => cached.data[k])) {
+            data = cached.data;               // instant: the page opens from the saved copy
+            if (Date.now() - cached.at > CACHE_MAX_AGE) refreshInBackground();   // re-read Firebase only when the copy is old
             return Promise.resolve(data);
         }
         return loading = fetchFromServer()
