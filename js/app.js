@@ -4779,6 +4779,30 @@ function renderScEditView(type, name, details, options = {}) {
     });
 }
 
+// Shows the thumbnail link on the open entry's cards too (the grid card and the one on the left), as you type.
+function paintLiveScThumbs(url) {
+    const name = currentScDetails && currentScDetails.name;
+    if (!name) return;
+    document.querySelectorAll(".sc-card").forEach(card => {
+        if (card.dataset.scName !== name) return;
+        const box = card.querySelector(".sc-thumb");
+        if (!box) return;
+        if (!url) {
+            box.innerHTML = `<div class="thumbnail-error sc-thumbnail-error">No thumbnail</div>`;
+            return;
+        }
+        let img = box.querySelector("img.sc-thumbnail-image");
+        if (!img) {
+            box.innerHTML = `<img class="sc-thumbnail-image" alt=""><div class="thumbnail-error sc-thumbnail-error" style="display:none;">Thumbnail unavailable</div>`;
+            img = box.querySelector("img.sc-thumbnail-image");
+        }
+        const error = box.querySelector(".sc-thumbnail-error");
+        img.onload = () => { img.style.display = ""; error.style.display = "none"; };
+        img.onerror = () => { img.style.display = "none"; error.style.display = ""; };
+        img.src = url;
+    });
+}
+
 // Loads the thumbnail link into the preview box above the Thumbnail field.
 function updateScThumbPreview(value) {
     const img = $("scEditThumbImg");
@@ -4786,6 +4810,7 @@ function updateScThumbPreview(value) {
     if (!img || !text) return;
 
     const url = normalizeVideoUrl(String(value || "").trim());
+    paintLiveScThumbs(url);
     img.style.display = "none";
     text.style.display = "";
 
