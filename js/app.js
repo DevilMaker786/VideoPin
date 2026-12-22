@@ -276,7 +276,7 @@ async function pasteIntoField(targetId) {
     const VIDEO_TEXT_FIELDS = ["femaleStars", "maleStars", "title", "studio", "distributor", "date", "duration",
         "thumbnail", "local", "iafd", "data18", "website", "url1", "url2", "url3", "url4", "url5", "url6", "url7"];
     // Video link fields in display and storage order.
-    const VIDEO_LINK_ORDER = ["thumbnail", "local", "iafd", "data18", "website", "url1", "url2", "url3", "url4", "url5", "url6", "url7"];
+    const VIDEO_LINK_ORDER = ["thumbnail", "website", "iafd", "data18", "url1", "url2", "url3", "url4", "url5", "url6", "url7", "local"];   // "local" is URL 8
 
     const fail = (message, status = 400) => Object.assign(new Error(message), { status });
     const key = v => String(v ?? "").trim().toLowerCase();
@@ -1497,10 +1497,10 @@ addEditVideoModal: `
                         </div>
                     </div>
                     <div class="form-group">
-                        <label for="newVideoUrl">Local</label>
+                        <label for="newWebsite">Website</label>
                         <div class="form-input-row">
-                            <input type="text" id="newVideoUrl" placeholder="Primary video path or URL" autocomplete="off">
-                            <button type="button" class="paste-btn" data-paste-target="newVideoUrl" title="Paste from clipboard">📋</button>
+                            <input type="text" id="newWebsite" autocomplete="off">
+                            <button type="button" class="paste-btn" data-paste-target="newWebsite" title="Paste from clipboard">📋</button>
                         </div>
                     </div>
                     <div class="form-group">
@@ -1520,13 +1520,6 @@ addEditVideoModal: `
                 </div>
 
                 <div class="form-grid four-column-grid">
-                    <div class="form-group">
-                        <label for="newWebsite">Website</label>
-                        <div class="form-input-row">
-                            <input type="text" id="newWebsite" autocomplete="off">
-                            <button type="button" class="paste-btn" data-paste-target="newWebsite" title="Paste from clipboard">📋</button>
-                        </div>
-                    </div>
                     <div class="form-group">
                         <label for="newUrl1">URL 1</label>
                         <div class="form-input-row">
@@ -1548,9 +1541,6 @@ addEditVideoModal: `
                             <button type="button" class="paste-btn" data-paste-target="newVideoUrl3" title="Paste from clipboard">📋</button>
                         </div>
                     </div>
-                </div>
-
-                <div class="form-grid four-column-grid">
                     <div class="form-group">
                         <label for="newVideoUrl4">URL 4</label>
                         <div class="form-input-row">
@@ -1558,6 +1548,9 @@ addEditVideoModal: `
                             <button type="button" class="paste-btn" data-paste-target="newVideoUrl4" title="Paste from clipboard">📋</button>
                         </div>
                     </div>
+                </div>
+
+                <div class="form-grid four-column-grid">
                     <div class="form-group">
                         <label for="newVideoUrl5">URL 5</label>
                         <div class="form-input-row">
@@ -1579,6 +1572,12 @@ addEditVideoModal: `
                             <button type="button" class="paste-btn" data-paste-target="newUrl7" title="Paste from clipboard">📋</button>
                         </div>
                     </div>
+                    <div class="form-group">
+                        <label for="newVideoUrl">URL 8</label>
+                        <div class="form-input-row">
+                            <input type="text" id="newVideoUrl" placeholder="Primary video path or URL" autocomplete="off">
+                            <button type="button" class="paste-btn" data-paste-target="newVideoUrl" title="Paste from clipboard">📋</button>
+                        </div>
                     </div>
                 </div>
             </section>
