@@ -4996,3 +4996,15 @@ body[data-page="settings"] .search-container { visibility: hidden; }   /* header
     stroke-linecap: round;
     stroke-linejoin: round;
 }
+
+/* Small thumbnail before the title in the list view (sized to the text line, so the row height does not change) */
+.list-title { display: flex; align-items: center; gap: 8px; }
+.list-title > strong { flex: 1 1 auto; min-width: 0; }
+.list-title-thumb {
+    flex: 0 0 auto;
+    width: 26px;
+    height: 18px;
+    object-fit: cover;
+    border-radius: 3px;
+    background: var(--surface-3);
+}

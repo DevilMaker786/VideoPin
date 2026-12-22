@@ -2865,7 +2865,7 @@ function createListRow(video) {
     const type = getUrlType(video.local);
 
     const cells = {
-        title: `<div class="list-title open-list-title">${video.isNewFile ? '<span class="new-badge-inline">NEW</span>' : ""}<strong>${escapeHTML(video.title)}</strong></div>`,
+        title: `<div class="list-title open-list-title">${video.thumbnail ? `<img class="list-title-thumb" src="${escapeHTML(normalizeVideoUrl(String(video.thumbnail).trim()))}" alt="" loading="lazy" onerror="this.style.display='none'">` : ""}${video.isNewFile ? '<span class="new-badge-inline">NEW</span>' : ""}<strong>${escapeHTML(video.title)}</strong></div>`,
         femaleStars: `<div class="list-female-stars">${video.femaleStars ? `<span class="list-icon">♀️</span><span class="list-column-text">${listNameLinksHTML(parseTags(video.femaleStars), "star", "female")}</span>` : ""}</div>`,
         maleStars: `<div class="list-male-stars">${video.maleStars ? `<span class="list-icon">♂️</span><span class="list-column-text">${listNameLinksHTML(parseTags(video.maleStars), "star", "male")}</span>` : ""}</div>`,
         studio: `<div class="list-studio">${video.studio ? `<span class="list-icon">🎙️</span><span class="list-column-text">${listNameLinksHTML(parseTags(video.studio), "company", "studio")}</span>` : ""}</div>`,
