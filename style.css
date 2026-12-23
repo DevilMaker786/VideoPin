@@ -5063,3 +5063,7 @@ button.vl-link:hover { border-color: var(--accent-strong); background: var(--sur
     border-color: var(--border);
     color: var(--text-2);
 }
+
+/* Video details centre: link buttons take the width of their text */
+.vl-center .sc-details-links { display: flex; flex-wrap: wrap; gap: 6px; }
+.vl-center .sc-details-links .sc-detail-link { width: auto; flex: 0 0 auto; max-width: 100%; padding: 7px 12px; }
