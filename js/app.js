@@ -2965,59 +2965,66 @@ function openVideoLinksModal(video, allowPopup = true) {
         return url ? `<button class="video-link-btn link-button" data-field="${field}" type="button">${escapeHTML(label)}</button>` : "";
     };
 
+    // Redesigned popup: image preview, details, watch buttons and a link list (each link shows the site name from its address).
+    const hostOf = url => {
+        try { return new URL(normalizeVideoUrl(String(url).trim())).hostname.replace(/^www\./, ""); }
+        catch { return String(url).slice(0, 40); }
+    };
+    const thumb = video.thumbnail ? normalizeVideoUrl(String(video.thumbnail).trim()) : "";
+    const linkRow = (field, label) => {
+        const url = video[field] || "";
+        if (!url) return "";
+        return `<button class="vd-link link-button" data-field="${field}" type="button" title="${escapeHTML(url)}">
+                    <span class="vd-link-host">${escapeHTML(hostOf(url))}</span>
+                    <span class="vd-link-tag">${escapeHTML(label)}</span>
+                    <span class="vd-link-go" aria-hidden="true">↗</span>
+                </button>`;
+    };
+    const stat = (icon, value) => (value ? `<div class="vd-stat"><span class="vd-stat-icon">${icon}</span><span>${escapeHTML(value)}</span></div>` : "");
+    const tags = getDisplayTags(video);
+
     links.innerHTML = `
-        <div class="video-links-grid">
-            <div class="video-links-actions-column">
-                <div class="video-link-group video-link-url1-group">
-                    <div class="video-link-group-label">URL 1</div>
-                    <div class="video-link-group-buttons">
-                        ${video.local ? `<button class="video-link-btn preview-link" type="button">▶ Watch video on Web</button>` : ""}
-                        ${video.local ? `<button class="video-link-btn open-link" type="button">↗ Open Single video in Player</button>` : ""}
-                    </div>
-                </div>
-                <div class="video-link-group">
-                    <div class="video-link-group-label">Links</div>
-                    <div class="video-link-group-buttons link-button-grid">
-                        ${createLinkButton("url2", "URL 2")}
-                        ${createLinkButton("url3", "URL 3")}
-                        ${createLinkButton("url4", "URL 4")}
-                        ${createLinkButton("url5", "URL 5")}
-                    </div>
-                </div>
-                <div class="video-link-group">
-                    <div class="video-link-group-label">More Links</div>
-                    <div class="video-link-group-buttons link-button-grid">
-                        ${createLinkButton("iafd", "IAFD")}
-                        ${createLinkButton("data18", "DATA 18")}
-                        ${createLinkButton("url6", "INTRO")}
-                        ${createLinkButton("url7", "Others")}
-                    </div>
-                </div>
-                ${inHeader ? "" : `
-                <div class="video-link-edit-row">
-                    <button class="video-link-edit-btn" type="button">✎ Edit Video</button>
-                </div>`}
+        <div class="vd-layout">
+            <div class="vd-hero">
+                ${thumb ? `<img class="vd-hero-img" src="${escapeHTML(thumb)}" alt="" onerror="this.style.display='none'">` : `<div class="vd-hero-empty">No preview</div>`}
             </div>
-            <aside class="video-links-details">
-                <div class="video-links-details-heading">Video Details</div>
-                ${video.duration || video.views ? `
-                    <div class="video-links-meta">
-                        ${video.duration ? `<span>⏱️ ${escapeHTML(video.duration)}</span>` : ""}
-                        ${video.views ? `<span>👁️ ${video.views.toLocaleString()} K Views</span>` : ""}
+            <div class="vd-body">
+                <div class="vd-section">
+                    <div class="vd-section-title">Details</div>
+                    <div class="vd-stats">
+                        ${stat("♀️", video.femaleStars)}
+                        ${stat("♂️", video.maleStars)}
+                        ${stat("🎙️", video.studio)}
+                        ${stat("🤝", video.distributor)}
+                        ${stat("⏱️", video.duration)}
+                        ${video.views ? stat("👁️", `${Number(video.views).toLocaleString()} K views`) : ""}
                     </div>
-                ` : ""}
-                <div class="video-links-info">
-                    ${video.femaleStars ? `<div class="video-links-info-row"><span>♀️</span><span>${escapeHTML(video.femaleStars)}</span></div>` : ""}
-                    ${video.maleStars ? `<div class="video-links-info-row"><span>♂️</span><span>${escapeHTML(video.maleStars)}</span></div>` : ""}
-                    ${video.studio ? `<div class="video-links-info-row"><span>🎙️</span><span>${escapeHTML(video.studio)}</span></div>` : ""}
-                    ${video.distributor ? `<div class="video-links-info-row"><span>🤝</span><span>${escapeHTML(video.distributor)}</span></div>` : ""}
+                    ${tags.length ? `<div class="vd-tags">${tags.map(tag => `<span class="modal-tag">${escapeHTML(tag)}</span>`).join("")}</div>` : ""}
                 </div>
-                ${getDisplayTags(video).length ? `
-                    <div class="video-links-tags">
-                        ${getDisplayTags(video).map(tag => `<span class="modal-tag">${escapeHTML(tag)}</span>`).join("")}
+                ${video.local ? `
+                <div class="vd-section">
+                    <div class="vd-section-title">Watch</div>
+                    <div class="vd-actions">
+                        <button class="vd-action preview-link" type="button">▶ Watch on Web</button>
+                        <button class="vd-action open-link" type="button">↗ Open in Player</button>
                     </div>
-                ` : ""}
-            </aside>
+                </div>` : ""}
+                <div class="vd-section">
+                    <div class="vd-section-title">Links</div>
+                    <div class="vd-links">
+                        ${linkRow("website", "Website")}
+                        ${linkRow("url2", "URL 2")}
+                        ${linkRow("url3", "URL 3")}
+                        ${linkRow("url4", "URL 4")}
+                        ${linkRow("url5", "URL 5")}
+                        ${linkRow("iafd", "IAFD")}
+                        ${linkRow("data18", "DATA 18")}
+                        ${linkRow("url6", "INTRO")}
+                        ${linkRow("url7", "Others")}
+                    </div>
+                </div>
+                ${inHeader ? "" : `<div class="vd-edit-row"><button class="video-link-edit-btn" type="button">✎ Edit Video</button></div>`}
+            </div>
         </div>
     `;
 
