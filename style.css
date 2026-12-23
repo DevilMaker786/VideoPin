@@ -5067,3 +5067,9 @@ button.vl-link:hover { border-color: var(--accent-strong); background: var(--sur
 /* Video details centre: link buttons take the width of their text */
 .vl-center .sc-details-links { display: flex; flex-wrap: wrap; gap: 6px; }
 .vl-center .sc-details-links .sc-detail-link { width: auto; flex: 0 0 auto; max-width: 100%; padding: 7px 12px; }
+
+/* Video details: three equal sections in every view (the list view has its own four-column rule, so this one is stated again) */
+.list-table > .video-links-modal.vl-inline .video-links-grid.vl-3col { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+@media (max-width: 900px) {
+    .list-table > .video-links-modal.vl-inline .video-links-grid.vl-3col { grid-template-columns: minmax(0, 1fr); }
+}

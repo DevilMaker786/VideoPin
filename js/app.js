@@ -2974,7 +2974,7 @@ function openVideoLinksModal(video, allowPopup = true) {
     // Same button as the Stars panel: the site name (or the field name when the link is not set).
     const linkItem = (field, label) => {
         const url = video[field] || "";
-        if (!url) return `<button type="button" class="sc-detail-link is-missing" disabled title="${escapeHTML(label)}: not set"><span class="sc-detail-link-text">${escapeHTML(label)}</span></button>`;
+        if (!url) return "";                       // no button for a link that is not set
         return `<button type="button" class="sc-detail-link link-button" data-field="${field}" title="${escapeHTML(url)}"><span class="sc-detail-link-text">${escapeHTML(linkSiteName(url))}</span></button>`;
     };
 
@@ -3028,6 +3028,9 @@ function openVideoLinksModal(video, allowPopup = true) {
             </aside>
         </div>
     `;
+
+    const linkList = links.querySelector(".sc-details-links");
+    if (linkList && !linkList.children.length) linkList.innerHTML = `<div class="sc-details-empty">No links added.</div>`;
 
     links.querySelector(".preview-link")?.addEventListener("click", e => {
         e.stopPropagation();
