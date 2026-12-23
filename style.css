@@ -5011,7 +5011,7 @@ body[data-page="settings"] .search-container { visibility: hidden; }   /* header
 
 /* ==================== VIDEO DETAILS: preview (left) | links (centre) | details (right) ==================== */
 .video-links-grid.vl-3col {
-    grid-template-columns: minmax(200px, 260px) minmax(0, 1fr) minmax(220px, 280px);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     align-items: start;
 }
 .vl-preview { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
