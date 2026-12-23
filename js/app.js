@@ -2965,33 +2965,40 @@ function openVideoLinksModal(video, allowPopup = true) {
         return url ? `<button class="video-link-btn link-button" data-field="${field}" type="button">${escapeHTML(label)}</button>` : "";
     };
 
+    // Layout: preview (left), all links (centre, including the ones not set), details (right, unchanged).
+    const hostOf = url => {
+        try { return new URL(normalizeVideoUrl(String(url).trim())).hostname.replace(/^www\./, ""); }
+        catch { return String(url).slice(0, 40); }
+    };
+    const thumb = video.thumbnail ? normalizeVideoUrl(String(video.thumbnail).trim()) : "";
+    const linkItem = (field, label) => {
+        const url = video[field] || "";
+        if (!url) return `<div class="vl-link is-missing"><span class="vl-link-label">${escapeHTML(label)}</span><span class="vl-link-state">Not set</span></div>`;
+        return `<button class="vl-link link-button" data-field="${field}" type="button" title="${escapeHTML(url)}"><span class="vl-link-label">${escapeHTML(label)}</span><span class="vl-link-host">${escapeHTML(hostOf(url))}</span></button>`;
+    };
+
     links.innerHTML = `
-        <div class="video-links-grid">
-            <div class="video-links-actions-column">
-                <div class="video-link-group video-link-url1-group">
-                    <div class="video-link-group-label">URL 1</div>
-                    <div class="video-link-group-buttons">
-                        ${video.local ? `<button class="video-link-btn preview-link" type="button">▶ Watch video on Web</button>` : ""}
-                        ${video.local ? `<button class="video-link-btn open-link" type="button">↗ Open Single video in Player</button>` : ""}
-                    </div>
-                </div>
-                <div class="video-link-group">
-                    <div class="video-link-group-label">Links</div>
-                    <div class="video-link-group-buttons link-button-grid">
-                        ${createLinkButton("url2", "URL 2")}
-                        ${createLinkButton("url3", "URL 3")}
-                        ${createLinkButton("url4", "URL 4")}
-                        ${createLinkButton("url5", "URL 5")}
-                    </div>
-                </div>
-                <div class="video-link-group">
-                    <div class="video-link-group-label">More Links</div>
-                    <div class="video-link-group-buttons link-button-grid">
-                        ${createLinkButton("iafd", "IAFD")}
-                        ${createLinkButton("data18", "DATA 18")}
-                        ${createLinkButton("url6", "INTRO")}
-                        ${createLinkButton("url7", "Others")}
-                    </div>
+        <div class="video-links-grid vl-3col">
+            <div class="vl-preview">
+                ${thumb ? `<img class="vl-preview-img" src="${escapeHTML(thumb)}" alt="" onerror="this.style.display='none'">` : `<div class="vl-preview-empty">No preview</div>`}
+                ${video.local ? `
+                <div class="vl-preview-actions">
+                    <button class="video-link-btn preview-link" type="button">▶ Watch on Web</button>
+                    <button class="video-link-btn open-link" type="button">↗ Open in Player</button>
+                </div>` : ""}
+            </div>
+            <div class="vl-center">
+                <div class="video-link-group-label">Links</div>
+                <div class="vl-link-list">
+                    ${linkItem("website", "Website")}
+                    ${linkItem("url2", "URL 2")}
+                    ${linkItem("url3", "URL 3")}
+                    ${linkItem("url4", "URL 4")}
+                    ${linkItem("url5", "URL 5")}
+                    ${linkItem("iafd", "IAFD")}
+                    ${linkItem("data18", "DATA 18")}
+                    ${linkItem("url6", "INTRO")}
+                    ${linkItem("url7", "Others")}
                 </div>
                 ${inHeader ? "" : `
                 <div class="video-link-edit-row">
