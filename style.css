@@ -5053,3 +5053,13 @@ button.vl-link:hover { border-color: var(--accent-strong); background: var(--sur
 @media (max-width: 900px) {
     .video-links-grid.vl-3col { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* Video links use the same buttons as the Stars panel; links not set are dimmed */
+.sc-detail-link.is-missing,
+.sc-detail-link.is-missing:hover {
+    opacity: .45;
+    cursor: default;
+    background: var(--surface);
+    border-color: var(--border);
+    color: var(--text-2);
+}

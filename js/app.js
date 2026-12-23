@@ -2971,10 +2971,11 @@ function openVideoLinksModal(video, allowPopup = true) {
         catch { return String(url).slice(0, 40); }
     };
     const thumb = video.thumbnail ? normalizeVideoUrl(String(video.thumbnail).trim()) : "";
+    // Same button as the Stars panel: the site name (or the field name when the link is not set).
     const linkItem = (field, label) => {
         const url = video[field] || "";
-        if (!url) return `<div class="vl-link is-missing"><span class="vl-link-label">${escapeHTML(label)}</span><span class="vl-link-state">Not set</span></div>`;
-        return `<button class="vl-link link-button" data-field="${field}" type="button" title="${escapeHTML(url)}"><span class="vl-link-label">${escapeHTML(label)}</span><span class="vl-link-host">${escapeHTML(hostOf(url))}</span></button>`;
+        if (!url) return `<button type="button" class="sc-detail-link is-missing" disabled title="${escapeHTML(label)}: not set"><span class="sc-detail-link-text">${escapeHTML(label)}</span></button>`;
+        return `<button type="button" class="sc-detail-link link-button" data-field="${field}" title="${escapeHTML(url)}"><span class="sc-detail-link-text">${escapeHTML(linkSiteName(url))}</span></button>`;
     };
 
     links.innerHTML = `
@@ -2989,7 +2990,7 @@ function openVideoLinksModal(video, allowPopup = true) {
             </div>
             <div class="vl-center">
                 <div class="video-link-group-label">Links</div>
-                <div class="vl-link-list">
+                <div class="sc-details-links">
                     ${linkItem("website", "Website")}
                     ${linkItem("url2", "URL 2")}
                     ${linkItem("url3", "URL 3")}
