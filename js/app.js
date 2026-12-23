@@ -2989,7 +2989,6 @@ function openVideoLinksModal(video, allowPopup = true) {
                 </div>` : ""}
             </div>
             <div class="vl-center">
-                <div class="video-link-group-label">Links</div>
                 <div class="sc-details-links">
                     ${linkItem("website", "Website")}
                     ${linkItem("url2", "URL 2")}
