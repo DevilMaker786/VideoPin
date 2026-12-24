@@ -6857,26 +6857,27 @@ async function markListedMainTags() {
     await loadDatabase();
 }
 
-// Add / Edit video: tag suggestions while typing in the Tags field (comma-separated; the list follows the text after the last comma).
-function initializeVideoTagSuggest() {
-    const input = $("newTags");
+// Add / Edit video: suggestions while typing in a field (Tags, Studio, Distributor).
+// Tags are comma-separated (the list follows the text after the last comma); Studio and Distributor are single values.
+function attachFieldSuggest(inputId, candidates, commaSeparated) {
+    const input = $(inputId);
     if (!input) return;
     const box = document.createElement("div");
-    box.id = "newTagsSuggest";
+    box.id = `${inputId}Suggest`;
     box.className = "tag-sub-suggest";
     box.hidden = true;
     document.body.appendChild(box);
 
     const render = () => {
-        const parts = input.value.split(",");
+        const parts = commaSeparated ? input.value.split(",") : [input.value];
         const query = parts[parts.length - 1].trim().toLowerCase();
         const used = new Set(parts.slice(0, -1).map(getTagKey).filter(Boolean));
-        const matches = allTagNames()
+        const matches = candidates()
             .filter(name => !used.has(getTagKey(name)) && (!query || name.toLowerCase().includes(query)))
             .slice(0, 120);
         box.innerHTML = matches.length
-            ? matches.map(name => `<button type="button" class="tag-sub-suggest-item" data-tag-name="${escapeHTML(name)}">${escapeHTML(name)}</button>`).join("")
-            : `<div class="tag-sub-suggest-empty">No matching tags</div>`;
+            ? matches.map(name => `<button type="button" class="tag-sub-suggest-item" data-pick-name="${escapeHTML(name)}">${escapeHTML(name)}</button>`).join("")
+            : `<div class="tag-sub-suggest-empty">No matching names</div>`;
         const r = input.getBoundingClientRect();
         box.style.left = `${r.left}px`;
         box.style.width = `${r.width}px`;
@@ -6886,26 +6887,40 @@ function initializeVideoTagSuggest() {
     };
 
     box.addEventListener("mousedown", e => {   // mousedown keeps the input focused
-        const item = e.target.closest("[data-tag-name]");
+        const item = e.target.closest("[data-pick-name]");
         if (!item) return;
         e.preventDefault();
-        const parts = input.value.split(",");
-        parts[parts.length - 1] = item.dataset.tagName;
-        input.value = parts.map(part => part.trim()).filter(Boolean).join(", ") + ", ";
+        if (commaSeparated) {
+            const parts = input.value.split(",");
+            parts[parts.length - 1] = item.dataset.pickName;
+            input.value = parts.map(part => part.trim()).filter(Boolean).join(", ") + ", ";
+        } else {
+            input.value = item.dataset.pickName;
+            box.hidden = true;
+        }
         input.focus();
-        render();
+        if (commaSeparated) render();
     });
     input.addEventListener("focus", render);
     input.addEventListener("input", render);
     input.addEventListener("blur", () => setTimeout(() => { box.hidden = true; }, 120));
     input.addEventListener("keydown", e => { if (e.key === "Escape") box.hidden = true; });
     document.addEventListener("click", e => {
-        if (!e.target.closest("#newTags") && !e.target.closest("#newTagsSuggest")) box.hidden = true;
+        if (!e.target.closest(`#${inputId}`) && !e.target.closest(`#${box.id}`)) box.hidden = true;
     });
 }
 
+// Company names from the Stars & Companies databases (studios or distributors).
+const companyNames = type => [...(scDetails[type] ? scDetails[type].values() : [])].map(entry => entry.name || "").filter(Boolean);
+
+function initializeVideoFieldSuggest() {
+    attachFieldSuggest("newTags", allTagNames, true);
+    attachFieldSuggest("newStudio", () => companyNames("studio"), false);
+    attachFieldSuggest("newDistributor", () => companyNames("distributor"), false);
+}
+
 function initializeSharedEvents() {
-    initializeVideoTagSuggest();
+    initializeVideoFieldSuggest();
     initializeSettingsMenu();
     if (window.VideoPinAuth) VideoPinAuth.onChange(user => {
         if (user && user.email === "bigdaddy697199@gmail.com") {
