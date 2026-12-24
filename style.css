@@ -5112,20 +5112,27 @@ button.vl-link:hover { border-color: var(--accent-strong); background: var(--sur
 }
 #newTagsSuggest.tag-sub-suggest[hidden] { display: none; }
 
-/* Companies page, Common view: distributor on the left, its studios on the right */
-.sc-grid.dsr-host { display: flex; flex-direction: column; gap: 8px; padding: 0 14px 34px; }
-.dsr-row {
+/* Companies page, Common view: one card per distributor, with its studios inside the card */
+.sc-grid.dsr-host {
     display: grid;
-    grid-template-columns: minmax(180px, 260px) minmax(0, 1fr);
-    gap: 14px;
-    align-items: center;
-    padding: 12px 14px;
-    border-radius: 14px;
+    grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+    gap: 11px;
+    padding: 0 14px 34px;
+}
+.dsr-row {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-width: 0;
+    padding: 14px;
+    border-radius: 16px;
     border: 1px solid var(--border);
     background: var(--surface);
+    transition: border-color .15s, transform .15s, background .15s;
 }
-.dsr-distributor { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
-.dsr-name { font-size: 14px; font-weight: 700; color: var(--text-strong); overflow-wrap: anywhere; }
+.dsr-row:hover { border-color: color-mix(in srgb, var(--accent-strong) 45%, var(--border)); background: var(--surface-2); }
+.dsr-distributor { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.dsr-name { font-size: 14.5px; font-weight: 700; color: var(--text-strong); overflow-wrap: anywhere; }
 .dsr-count { font-size: 11.5px; color: var(--text-2); }
 .dsr-studios { display: flex; flex-wrap: wrap; gap: 6px; min-width: 0; }
 .dsr-studio {
@@ -5138,6 +5145,3 @@ button.vl-link:hover { border-color: var(--accent-strong); background: var(--sur
     font-weight: 600;
 }
 .dsr-none { font-size: 12px; color: var(--text-2); }
-@media (max-width: 600px) {
-    .dsr-row { grid-template-columns: minmax(0, 1fr); gap: 8px; }
-}
