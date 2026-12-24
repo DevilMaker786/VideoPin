@@ -3013,19 +3013,24 @@ function openVideoLinksModal(video, allowPopup = true) {
                 <div class="video-links-details-heading">Video Details</div>
                 <div class="video-links-details-cols">
                     <div class="video-links-details-col">
-                        ${video.date ? `<div class="video-links-info-row"><span>📅</span><span>${escapeHTML(video.date)}</span></div>` : ""}
-                        ${video.duration ? `<div class="video-links-info-row"><span>⏱️</span><span>${escapeHTML(video.duration)}</span></div>` : ""}
-                        ${video.views ? `<div class="video-links-info-row"><span>👁️</span><span>${video.views.toLocaleString()} K Views</span></div>` : ""}
+                        ${video.date || video.duration || video.views ? `
+                            <div class="video-links-meta">
+                                ${video.date ? `<span>📅 ${escapeHTML(video.date)}</span>` : ""}
+                                ${video.duration ? `<span>⏱️ ${escapeHTML(video.duration)}</span>` : ""}
+                                ${video.views ? `<span>👁️ ${video.views.toLocaleString()} K Views</span>` : ""}
+                            </div>` : ""}
                         ${getDisplayTags(video).length ? `
                             <div class="video-links-tags">
                                 ${getDisplayTags(video).map(tag => `<span class="modal-tag">${escapeHTML(tag)}</span>`).join("")}
                             </div>` : ""}
                     </div>
                     <div class="video-links-details-col">
-                        ${video.femaleStars ? `<div class="video-links-info-row"><span>♀️</span><span>${escapeHTML(video.femaleStars)}</span></div>` : ""}
-                        ${video.maleStars ? `<div class="video-links-info-row"><span>♂️</span><span>${escapeHTML(video.maleStars)}</span></div>` : ""}
-                        ${video.studio ? `<div class="video-links-info-row"><span>🎙️</span><span>${escapeHTML(video.studio)}</span></div>` : ""}
-                        ${video.distributor ? `<div class="video-links-info-row"><span>🤝</span><span>${escapeHTML(video.distributor)}</span></div>` : ""}
+                        <div class="video-links-info">
+                            ${video.femaleStars ? `<div class="video-links-info-row"><span>♀️</span><span>${escapeHTML(video.femaleStars)}</span></div>` : ""}
+                            ${video.maleStars ? `<div class="video-links-info-row"><span>♂️</span><span>${escapeHTML(video.maleStars)}</span></div>` : ""}
+                            ${video.studio ? `<div class="video-links-info-row"><span>🎙️</span><span>${escapeHTML(video.studio)}</span></div>` : ""}
+                            ${video.distributor ? `<div class="video-links-info-row"><span>🤝</span><span>${escapeHTML(video.distributor)}</span></div>` : ""}
+                        </div>
                     </div>
                 </div>
             </aside>
