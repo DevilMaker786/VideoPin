@@ -5084,9 +5084,12 @@ button.vl-link:hover { border-color: var(--accent-strong); background: var(--sur
 .list-table > .video-links-modal.vl-inline .vl-preview-img,
 .list-table > .video-links-modal.vl-inline .vl-preview-empty { width: 150px; }
 
-/* Details panel: two columns (date, duration, views, tags | stars and companies, one per row) */
-.video-links-details-cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; align-items: start; }
+/* Details panel: one column in the popup */
+.video-links-details-cols { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; align-items: start; }
 .video-links-details-col { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+
+/* Details panel in the list view's inline panel: two columns (date, duration, views, tags | stars and companies, one per row) */
+.list-table > .video-links-modal.vl-inline .video-links-details-cols { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 @media (max-width: 480px) {
-    .video-links-details-cols { grid-template-columns: minmax(0, 1fr); }
+    .list-table > .video-links-modal.vl-inline .video-links-details-cols { grid-template-columns: minmax(0, 1fr); }
 }
