@@ -4285,7 +4285,32 @@ function renderStarsCompanies() {
     const [singular, plural] = isCeleb ? ["celebrity", "celebrities"] : ["company", "companies"];
     countText = `${list.length} ${list.length === 1 ? singular : plural}`;
     emptyText = `No ${plural} found.`;
-    grid.innerHTML = list.map(item => createScCard(item, isCeleb)).join("");
+    if (scCommonOnly && !scFavoritesOnly && !scDetailsMode && !isCeleb) {
+        // Common view: one row per distributor, with the studios it works with on the right
+        const rows = distributorStudioRows().filter(row =>
+            (scLetter === "all" || row.name[0].toUpperCase() === scLetter) &&
+            (!query || row.name.toLowerCase().includes(query) || [...row.studios.values()].some(studio => studio.toLowerCase().includes(query)))
+        );
+        countText = `${rows.length} ${rows.length === 1 ? "distributor" : "distributors"}`;
+        emptyText = "No distributors found.";
+        grid.classList.add("dsr-host");
+        grid.innerHTML = rows.map(row => `
+            <div class="dsr-row">
+                <div class="dsr-distributor">
+                    <span class="dsr-name">${escapeHTML(row.name)}</span>
+                    <span class="dsr-count">${row.count} ${row.count === 1 ? "video" : "videos"}</span>
+                </div>
+                <div class="dsr-studios">
+                    ${row.studios.size
+                        ? [...row.studios.values()].map(studio => `<span class="dsr-studio">${escapeHTML(studio)}</span>`).join("")
+                        : `<span class="dsr-none">No studio</span>`}
+                </div>
+            </div>`).join("");
+        list = rows;
+    } else {
+        grid.classList.remove("dsr-host");
+        grid.innerHTML = list.map(item => createScCard(item, isCeleb)).join("");
+    }
 
     if ($("scResultCount")) {
         $("scResultCount").textContent = countText;
@@ -4530,6 +4555,22 @@ function getFavoriteScList() {
 
 /* Common (companies page): names that are both a studio and a distributor. Each name is listed once,
    and its video counts include a video that lists it as either studio or distributor. */
+// Distributors with the studios they appear with in the videos (for the Common view).
+function distributorStudioRows() {
+    const rows = new Map();
+    videos.forEach(video => {
+        const distributor = cleanString(video.distributor);
+        if (!distributor) return;
+        const key = getTagKey(distributor);
+        if (!rows.has(key)) rows.set(key, { name: distributor, count: 0, studios: new Map() });
+        const row = rows.get(key);
+        row.count++;
+        const studio = cleanString(video.studio);
+        if (studio) row.studios.set(getTagKey(studio), studio);
+    });
+    return [...rows.values()].sort((x, y) => x.name.localeCompare(y.name, undefined, { sensitivity: "base" }));
+}
+
 function getCommonScList() {
     const entries = new Map();
 
