@@ -4960,14 +4960,19 @@ function placeScInlinePanel() {
     );
     if (!card) return false;
 
-    let rowEnd = card;
-    while (rowEnd.nextElementSibling?.classList.contains("sc-card") &&
-           rowEnd.nextElementSibling.offsetTop === card.offsetTop) {
-        rowEnd = rowEnd.nextElementSibling;
-    }
-
     modal.classList.add("sc-inline");
-    grid.insertBefore(modal, rowEnd.nextElementSibling);
+    const distributorRow = card.closest(".dsr-row");
+    if (distributorRow && distributorRow.parentElement === grid) {
+        // Distributor view: the panel opens right after the selected distributor's row
+        distributorRow.insertAdjacentElement("afterend", modal);
+    } else {
+        let rowEnd = card;
+        while (rowEnd.nextElementSibling?.classList.contains("sc-card") &&
+               rowEnd.nextElementSibling.offsetTop === card.offsetTop) {
+            rowEnd = rowEnd.nextElementSibling;
+        }
+        grid.insertBefore(modal, rowEnd.nextElementSibling);
+    }
     // While a panel is open, the other cards are blurred; the selected card and the panel stay sharp.
     grid.classList.add("sc-has-panel");
     grid.querySelectorAll(".sc-card-active").forEach(c => c.classList.remove("sc-card-active"));
