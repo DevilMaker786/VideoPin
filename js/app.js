@@ -2995,6 +2995,7 @@ function openVideoLinksModal(video, allowPopup = true) {
             <div class="vl-center">
                 <div class="sc-details-links">
                     ${linkItem("website", "Website")}
+                    ${linkItem("url1", "URL 1")}
                     ${linkItem("url2", "URL 2")}
                     ${linkItem("url3", "URL 3")}
                     ${linkItem("url4", "URL 4")}
@@ -3003,6 +3004,7 @@ function openVideoLinksModal(video, allowPopup = true) {
                     ${linkItem("data18", "DATA 18")}
                     ${linkItem("url6", "INTRO")}
                     ${linkItem("url7", "Others")}
+                    ${/^https?:\/\//i.test(video.local || "") ? linkItem("local", "URL 8") : ""}
                 </div>
                 ${inHeader ? "" : `
                 <div class="video-link-edit-row">
