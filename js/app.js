@@ -1585,7 +1585,7 @@ addEditVideoModal: `
                     <div class="form-group">
                         <label for="newVideoUrl">URL 8</label>
                         <div class="form-input-row">
-                            <input type="text" id="newVideoUrl" placeholder="Primary video path or URL" autocomplete="off">
+                            <input type="text" id="newVideoUrl" placeholder="Web address" autocomplete="off">
                             <button type="button" class="paste-btn" data-paste-target="newVideoUrl" title="Paste from clipboard">📋</button>
                         </div>
                     </div>
@@ -3004,7 +3004,7 @@ function openVideoLinksModal(video, allowPopup = true) {
                     ${linkItem("data18", "DATA 18")}
                     ${linkItem("url6", "INTRO")}
                     ${linkItem("url7", "Others")}
-                    ${/^https?:\/\//i.test(video.local || "") ? linkItem("local", "URL 8") : ""}
+                    ${linkItem("local", "URL 8")}
                 </div>
                 ${inHeader ? "" : `
                 <div class="video-link-edit-row">
