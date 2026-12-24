@@ -4288,22 +4288,22 @@ function renderStarsCompanies() {
     if (scType === "distributor" && !scFavoritesOnly && !scDetailsMode && !isCeleb) {
         // Distributor view: each distributor on the left (its card), its studios on the right (their cards)
         const relations = new Map(distributorStudioRows().map(row => [row.key, row]));
+        const studioItems = new Map(getScList("studio").map(item => [item.name.toLowerCase(), item]));
         const rows = list.map(entry => {
-            const key = getTagKey(entry.name);
-            const relation = relations.get(key);
-            return { key, name: entry.name, count: relation ? relation.count : 0, studios: relation ? relation.studios : new Map() };
+            const relation = relations.get(getTagKey(entry.name));
+            return { entry, studios: relation ? relation.studios : new Map() };
         });
-        list = rows;
+        list = rows.map(row => row.entry);
         countText = `${rows.length} ${rows.length === 1 ? "distributor" : "distributors"}`;
         emptyText = "No distributors found.";
         grid.classList.add("dsr-host");
-        const cardOf = (type, key, name) => createScCard(scDetails[type].get(key) || { name, type }, false);
+        const studioCard = (key, name) => createScCard(studioItems.get(key) || { name, gender: "studio", count: 0, localCount: 0, thumbnail: "" }, false);
         grid.innerHTML = rows.map(row => `
             <div class="dsr-row">
-                <div class="dsr-left">${cardOf("distributor", row.key, row.name)}</div>
+                <div class="dsr-left">${createScCard(row.entry, false)}</div>
                 <div class="dsr-right">
                     ${row.studios.size
-                        ? [...row.studios.entries()].map(([key, name]) => cardOf("studio", key, name)).join("")
+                        ? [...row.studios.entries()].map(([key, name]) => studioCard(key, name)).join("")
                         : `<div class="dsr-none">No studio</div>`}
                 </div>
             </div>`).join("");
