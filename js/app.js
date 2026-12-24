@@ -2986,11 +2986,6 @@ function openVideoLinksModal(video, allowPopup = true) {
         <div class="video-links-grid vl-3col">
             <div class="vl-preview">
                 ${thumb ? `<img class="vl-preview-img" src="${escapeHTML(thumb)}" alt="" onerror="this.style.display='none'">` : `<div class="vl-preview-empty">No preview</div>`}
-                ${video.local ? `
-                <div class="vl-preview-actions">
-                    <button class="video-link-btn preview-link" type="button">▶ Watch on Web</button>
-                    <button class="video-link-btn open-link" type="button">↗ Open in Player</button>
-                </div>` : ""}
             </div>
             <div class="vl-center">
                 <div class="sc-details-links">
@@ -3042,14 +3037,6 @@ function openVideoLinksModal(video, allowPopup = true) {
     const linkList = links.querySelector(".sc-details-links");
     if (linkList && !linkList.children.length) linkList.innerHTML = `<div class="sc-details-empty">No links added.</div>`;
 
-    links.querySelector(".preview-link")?.addEventListener("click", e => {
-        e.stopPropagation();
-        previewVideoLink(video, video.local);
-    });
-    links.querySelector(".open-link")?.addEventListener("click", e => {
-        e.stopPropagation();
-        openVideoLink(video.local);
-    });
     links.querySelectorAll(".link-button").forEach(button => {
         button.addEventListener("click", e => {
             e.stopPropagation();
@@ -6841,6 +6828,23 @@ async function moveTagsToNameKeys() {
     localStorage.setItem("vp-tags-by-name", "1");
 }
 
+// One time: remove local paths from the database (URL 8 keeps only web addresses).
+async function clearLocalPaths() {
+    if (localStorage.getItem("vp-local-cleared") === "1") return;
+    await loadDatabase();
+    const isWeb = value => /^https?:\/\//i.test(String(value || ""));
+    const hasLocal = ((VideoPinData() || {}).videos || {}).videos || [];
+    const needsClear = hasLocal.some(video => video.local && !isWeb(video.local));
+    if (needsClear) {
+        await VideoPinUpdate("videos", data => {
+            (data.videos || []).forEach(video => { if (video.local && !isWeb(video.local)) video.local = ""; });
+            return data;
+        });
+        await loadDatabase();
+    }
+    localStorage.setItem("vp-local-cleared", "1");
+}
+
 async function markListedMainTags() {
     await loadDatabase();
     const wanted = new Set(LISTED_MAIN_TAGS.map(getTagKey));
@@ -6857,7 +6861,7 @@ function initializeSharedEvents() {
     initializeSettingsMenu();
     if (window.VideoPinAuth) VideoPinAuth.onChange(user => {
         if (user && user.email === "bigdaddy697199@gmail.com") {
-            moveTagsToNameKeys().then(markListedMainTags).catch(error => console.error("Tags:", error));
+            moveTagsToNameKeys().then(markListedMainTags).then(clearLocalPaths).catch(error => console.error("Tags:", error));
         }
     });
     document.addEventListener("click", e => {
