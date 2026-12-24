@@ -4277,7 +4277,7 @@ function renderStarsCompanies() {
     const isCeleb = isCelebType(scType);
     let list, countText, emptyText;
 
-    const sourceList = scFavoritesOnly ? getFavoriteScList() : scCommonOnly ? getCommonScList() : getCurrentScList();
+    const sourceList = scFavoritesOnly ? getFavoriteScList() : getCurrentScList();
     list = sortScList(sourceList.filter(item =>
         (scLetter === "all" || item.name[0].toUpperCase() === scLetter) &&
         (!query || item.name.toLowerCase().includes(query))
@@ -4285,12 +4285,15 @@ function renderStarsCompanies() {
     const [singular, plural] = isCeleb ? ["celebrity", "celebrities"] : ["company", "companies"];
     countText = `${list.length} ${list.length === 1 ? singular : plural}`;
     emptyText = `No ${plural} found.`;
-    if (scCommonOnly && !scFavoritesOnly && !scDetailsMode && !isCeleb) {
-        // Common view: one row per distributor, with the studios it works with on the right
-        const rows = distributorStudioRows().filter(row =>
-            (scLetter === "all" || row.name[0].toUpperCase() === scLetter) &&
-            (!query || row.name.toLowerCase().includes(query) || [...row.studios.values()].some(studio => studio.toLowerCase().includes(query)))
-        );
+    if (scType === "distributor" && !scFavoritesOnly && !scDetailsMode && !isCeleb) {
+        // Distributor view: each distributor on the left (its card), its studios on the right (their cards)
+        const relations = new Map(distributorStudioRows().map(row => [row.key, row]));
+        const rows = list.map(entry => {
+            const key = getTagKey(entry.name);
+            const relation = relations.get(key);
+            return { key, name: entry.name, count: relation ? relation.count : 0, studios: relation ? relation.studios : new Map() };
+        });
+        list = rows;
         countText = `${rows.length} ${rows.length === 1 ? "distributor" : "distributors"}`;
         emptyText = "No distributors found.";
         grid.classList.add("dsr-host");
