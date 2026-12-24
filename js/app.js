@@ -4294,16 +4294,14 @@ function renderStarsCompanies() {
         countText = `${rows.length} ${rows.length === 1 ? "distributor" : "distributors"}`;
         emptyText = "No distributors found.";
         grid.classList.add("dsr-host");
+        const cardOf = (type, key, name) => createScCard(scDetails[type].get(key) || { name, type }, false);
         grid.innerHTML = rows.map(row => `
             <div class="dsr-row">
-                <div class="dsr-distributor">
-                    <span class="dsr-name">${escapeHTML(row.name)}</span>
-                    <span class="dsr-count">${row.count} ${row.count === 1 ? "video" : "videos"}</span>
-                </div>
-                <div class="dsr-studios">
+                <div class="dsr-left">${cardOf("distributor", row.key, row.name)}</div>
+                <div class="dsr-right">
                     ${row.studios.size
-                        ? [...row.studios.values()].map(studio => `<span class="dsr-studio">${escapeHTML(studio)}</span>`).join("")
-                        : `<span class="dsr-none">No studio</span>`}
+                        ? [...row.studios.entries()].map(([key, name]) => cardOf("studio", key, name)).join("")
+                        : `<div class="dsr-none">No studio</div>`}
                 </div>
             </div>`).join("");
         list = rows;
@@ -4562,7 +4560,7 @@ function distributorStudioRows() {
         const distributor = cleanString(video.distributor);
         if (!distributor) return;
         const key = getTagKey(distributor);
-        if (!rows.has(key)) rows.set(key, { name: distributor, count: 0, studios: new Map() });
+        if (!rows.has(key)) rows.set(key, { key, name: distributor, count: 0, studios: new Map() });
         const row = rows.get(key);
         row.count++;
         const studio = cleanString(video.studio);
