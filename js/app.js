@@ -6857,7 +6857,55 @@ async function markListedMainTags() {
     await loadDatabase();
 }
 
+// Add / Edit video: tag suggestions while typing in the Tags field (comma-separated; the list follows the text after the last comma).
+function initializeVideoTagSuggest() {
+    const input = $("newTags");
+    if (!input) return;
+    const box = document.createElement("div");
+    box.id = "newTagsSuggest";
+    box.className = "tag-sub-suggest";
+    box.hidden = true;
+    document.body.appendChild(box);
+
+    const render = () => {
+        const parts = input.value.split(",");
+        const query = parts[parts.length - 1].trim().toLowerCase();
+        const used = new Set(parts.slice(0, -1).map(getTagKey).filter(Boolean));
+        const matches = allTagNames()
+            .filter(name => !used.has(getTagKey(name)) && (!query || name.toLowerCase().includes(query)))
+            .slice(0, 120);
+        box.innerHTML = matches.length
+            ? matches.map(name => `<button type="button" class="tag-sub-suggest-item" data-tag-name="${escapeHTML(name)}">${escapeHTML(name)}</button>`).join("")
+            : `<div class="tag-sub-suggest-empty">No matching tags</div>`;
+        const r = input.getBoundingClientRect();
+        box.style.left = `${r.left}px`;
+        box.style.width = `${r.width}px`;
+        box.style.top = `${r.bottom + 6}px`;
+        box.style.maxHeight = `${Math.max(90, Math.min(150, innerHeight - r.bottom - 16))}px`;
+        box.hidden = false;
+    };
+
+    box.addEventListener("mousedown", e => {   // mousedown keeps the input focused
+        const item = e.target.closest("[data-tag-name]");
+        if (!item) return;
+        e.preventDefault();
+        const parts = input.value.split(",");
+        parts[parts.length - 1] = item.dataset.tagName;
+        input.value = parts.map(part => part.trim()).filter(Boolean).join(", ") + ", ";
+        input.focus();
+        render();
+    });
+    input.addEventListener("focus", render);
+    input.addEventListener("input", render);
+    input.addEventListener("blur", () => setTimeout(() => { box.hidden = true; }, 120));
+    input.addEventListener("keydown", e => { if (e.key === "Escape") box.hidden = true; });
+    document.addEventListener("click", e => {
+        if (!e.target.closest("#newTags") && !e.target.closest("#newTagsSuggest")) box.hidden = true;
+    });
+}
+
 function initializeSharedEvents() {
+    initializeVideoTagSuggest();
     initializeSettingsMenu();
     if (window.VideoPinAuth) VideoPinAuth.onChange(user => {
         if (user && user.email === "bigdaddy697199@gmail.com") {
