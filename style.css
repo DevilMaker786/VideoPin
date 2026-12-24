@@ -5073,3 +5073,7 @@ button.vl-link:hover { border-color: var(--accent-strong); background: var(--sur
 @media (max-width: 900px) {
     .list-table > .video-links-modal.vl-inline .video-links-grid.vl-3col { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* Inline details panel in the list view: the preview image is half size (the popup is not changed) */
+.list-table > .video-links-modal.vl-inline .vl-preview-img,
+.list-table > .video-links-modal.vl-inline .vl-preview-empty { width: 50%; }
