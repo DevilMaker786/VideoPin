@@ -5472,6 +5472,9 @@ function openTagModal(id = null, prefillName = "", isMainDefault = false) {
     setModalIsMain(tag ? tag.isMain === true : isMainDefault);
     $("tagDeleteBtn").hidden = !tag;
     modalSubTags = tag ? [...(tag.subTags || [])] : [];
+    const currentName = tag ? tag.name : prefillName;
+    const parentTag = tagDatabase.find(item => item.isMain === true && (item.subTags || []).some(sub => getTagKey(sub) === getTagKey(currentName)));
+    $("tagMainInput").value = parentTag ? parentTag.name : "";
     $("tagModalTitle").textContent = tag ? "Edit tag" : "New tag";
     $("tagNameInput").value = tag ? tag.name : prefillName;
     // The name comes from the tag (home page): it is shown as text. The name input is only used for a tag with no name yet.
@@ -5494,6 +5497,13 @@ function closeTagModal() {
 }
 
 async function saveTagModal() {
+    const mainKey = getTagKey($("tagMainInput").value);
+    const mainTag = mainKey ? tagDatabase.find(item => item.isMain === true && getTagKey(item.name) === mainKey) : null;
+    if (mainKey && !mainTag) {
+        $("tagModalError").textContent = "Choose a main tag from the list (it must be set as a main tag).";
+        $("tagModalError").hidden = false;
+        return;
+    }
     addModalSubTags($("tagSubInput").value);   // include text typed but not yet confirmed with Enter
     $("tagSubInput").value = "";
     const body = { name: $("tagNameInput").value, description: $("tagDescInput").value, subTags: modalSubTags, isMain: modalIsMain };
@@ -5502,6 +5512,18 @@ async function saveTagModal() {
     try {
         const wasEditing = editingTagId;
         await tagsRequest(wasEditing ? `${TAGS_API}/${encodeURIComponent(wasEditing)}` : TAGS_API, wasEditing ? "PUT" : "POST", body);
+        // The tag goes under the chosen main tag (and is taken out of any other main tag).
+        const savedName = cleanString(body.name);
+        const key = getTagKey(savedName);
+        await VideoPinUpdate("tags", data => {
+            const list = data.tags || [];
+            list.forEach(item => { if (Array.isArray(item.subTags)) item.subTags = item.subTags.filter(sub => getTagKey(sub) !== key); });
+            const main = mainKey ? list.find(item => item.isMain === true && getTagKey(item.name) === mainKey) : null;
+            if (main) main.subTags = [...(main.subTags || []), savedName];
+            return data;
+        });
+        await loadDatabase();
+        renderTagsBrowsePage();
         closeTagModal();
         showTagsStatus(wasEditing ? `Saved "${cleanString(body.name)}".` : `Added "${cleanString(body.name)}".`);
     } catch (error) {
@@ -6961,6 +6983,7 @@ function attachFieldSuggest(inputId, candidates, commaSeparated) {
 const companyNames = type => [...(scDetails[type] ? scDetails[type].values() : [])].map(entry => entry.name || "").filter(Boolean);
 
 function initializeVideoFieldSuggest() {
+    attachFieldSuggest("tagMainInput", () => tagDatabase.filter(tag => tag.isMain === true).map(tag => tag.name), false);
     attachFieldSuggest("newTags", allTagNames, true);
     attachFieldSuggest("newStudio", () => companyNames("studio"), false);
     attachFieldSuggest("newDistributor", () => companyNames("distributor"), false);
