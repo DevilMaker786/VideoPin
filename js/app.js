@@ -982,7 +982,7 @@ async function pasteIntoField(targetId) {
         let created;
         await update("tags", d => {
             assertUniqueTag(d.tags, name);
-            created = { id: uuid(), name, description: cleanText(input.description), subTags: cleanSubTags(input.subTags), isMain: input.isMain === true, hidden: input.hidden === true };
+            created = { id: uuid(), name, description: cleanText(input.description), subTags: cleanSubTags(input.subTags), isMain: input.isMain === true };
             d.tags.push(created);
         });
         return created;
@@ -999,7 +999,6 @@ async function pasteIntoField(targetId) {
             tag.description = cleanText(input.description);
             tag.subTags = cleanSubTags(input.subTags);
             if (typeof input.isMain === "boolean") tag.isMain = input.isMain;
-            if (typeof input.hidden === "boolean") tag.hidden = input.hidden;
             updated = tag;
         });
         return updated;
@@ -5465,13 +5464,6 @@ function addModalSubTags(text) {
 }
 
 let modalIsMain = false;                     // the Main setting shown in the popup header
-let modalOnBar = true;                       // whether the tag is on the home tag bar (shown in the popup header)
-
-function setModalOnBar(value) {
-    modalOnBar = value;
-    $("tagBarBtn").textContent = value ? "− Remove from bar" : "+ Add to bar";
-    $("tagBarBtn").classList.toggle("active", !value);
-}
 
 function setModalIsMain(value) {
     modalIsMain = value;
@@ -5483,7 +5475,6 @@ function openTagModal(id = null, prefillName = "", isMainDefault = false) {
     const tag = id ? tagDatabase.find(item => item.id === id) : null;
     editingTagId = tag ? tag.id : null;
     setModalIsMain(tag ? tag.isMain === true : isMainDefault);
-    setModalOnBar(tag ? !tag.hidden : true);
     $("tagDeleteBtn").hidden = !tag;
     modalSubTags = tag ? [...(tag.subTags || [])] : [];
     const currentName = tag ? tag.name : prefillName;
@@ -5520,7 +5511,7 @@ async function saveTagModal() {
     }
     addModalSubTags($("tagSubInput").value);   // include text typed but not yet confirmed with Enter
     $("tagSubInput").value = "";
-    const body = { name: $("tagNameInput").value, description: $("tagDescInput").value, subTags: modalSubTags, isMain: modalIsMain, hidden: !modalOnBar };
+    const body = { name: $("tagNameInput").value, description: $("tagDescInput").value, subTags: modalSubTags, isMain: modalIsMain };
     const saveButton = $("tagSaveBtn");
     saveButton.disabled = true;
     try {
@@ -5725,7 +5716,6 @@ function initializeTagModal() {
     $("tagCancelBtn").addEventListener("click", closeTagModal);
     $("tagSaveBtn").addEventListener("click", saveTagModal);
     $("tagIsMainBtn").addEventListener("click", () => setModalIsMain(!modalIsMain));
-    $("tagBarBtn").addEventListener("click", () => setModalOnBar(!modalOnBar));
     $("tagDeleteBtn").addEventListener("click", () => { const id = editingTagId; closeTagModal(); if (id) deleteTag(id); });
     $("tagModal").addEventListener("mousedown", e => { if (e.target === $("tagModal")) closeTagModal(); });
     document.addEventListener("keydown", e => { if (e.key === "Escape" && $("tagModal").classList.contains("show")) closeTagModal(); });
