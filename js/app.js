@@ -6034,6 +6034,7 @@ function buildTbTagButtons() {
 
 // Details view: the selected tag's card and links on the left, every video that uses it on the right.
 function renderTagsSplit(all) {
+    const timer = performance.now();   // temporary: timing shown in the console (F12)
     const left = $("tbSplitLeft");
     const right = $("tbSplitVideos");
     if (!left || !right) return;
@@ -6060,7 +6061,8 @@ function renderTagsSplit(all) {
     const columnCount = Math.max(1, Math.min(5, Math.floor(right.parentElement.clientWidth / 210)));
     fillVideoGrid(right, videoList, columnCount);
     // The panel may only become visible after this render; place the cards once it is shown.
-    requestAnimationFrame(() => layoutGridCards(right));
+    requestAnimationFrame(() => { layoutGridCards(right); console.log(`[Tags details] ${videoList.length} videos placed after ${(performance.now() - timer).toFixed(0)} ms`); });
+    console.log(`[Tags details] ${videoList.length} video cards built in ${(performance.now() - timer).toFixed(0)} ms`);
 }
 
 function initializeTagsBrowsePage() {
