@@ -2398,9 +2398,15 @@ function scheduleGridLayout(grid) {
 // column qualifies, the card goes under the first column.
 // Heights are measured in one batch (one browser layout pass), then placement is computed in JS.
 function layoutGridCards(grid = $("videoGrid")) {
-    if (!grid || !grid._columns || !grid._cards || grid.offsetParent === null) return;
+    if (!grid || !grid._columns || !grid._cards) return;
     const columns = grid._columns;
     const cards = grid._cards;
+    if (grid.offsetParent === null) {
+        // Not visible yet (cannot measure): show the cards now in turn, and place them properly once it is shown.
+        columns.forEach(column => column.replaceChildren());
+        cards.forEach((card, index) => columns[index % columns.length].appendChild(card));
+        return;
+    }
     detachVideoLinksInline();
     try {
         const gap = parseFloat(getComputedStyle(columns[0]).rowGap) || 0;
