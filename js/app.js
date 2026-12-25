@@ -6053,6 +6053,8 @@ function renderTagsSplit(all) {
     }
     const columnCount = Math.max(1, Math.min(5, Math.floor(right.parentElement.clientWidth / 210)));
     fillVideoGrid(right, videoList, columnCount);
+    // The panel may only become visible after this render; place the cards once it is shown.
+    requestAnimationFrame(() => layoutGridCards(right));
 }
 
 function initializeTagsBrowsePage() {
