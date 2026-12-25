@@ -2475,12 +2475,7 @@ const PREVIEW_BY_TYPE = {
             <div class="thumbnail-error" style="display:none;">Thumbnail unavailable</div>
             <span class="external-badge" title="Opens in a new tab">🔗</span>
         `
-        : `
-            <div class="external-preview">
-                <span class="external-icon">🔗</span>
-                <span class="external-label">Open link</span>
-            </div>
-        `,
+        : `<div class="video-no-thumb">No thumbnail</div>`,
     broken: (url, title, duration, thumbnail) => thumbnail
         ? `<img class="missing-file-thumbnail" src="${thumbnail}" alt="${title}" loading="lazy"><div class="thumbnail-error" style="display:none;">Thumbnail unavailable</div>`
         : `

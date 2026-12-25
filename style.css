@@ -5153,3 +5153,14 @@ button.vl-link:hover { border-color: var(--accent-strong); background: var(--sur
     scrollbar-width: thin;
 }
 .tag-sub-suggest[hidden] { display: none; }
+
+/* Video card with no thumbnail link: the same "No thumbnail" box as the star and company cards */
+.video-no-thumb {
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    display: grid;
+    place-items: center;
+    background: var(--surface-3);
+    color: var(--text-2);
+    font-size: 12.5px;
+}
