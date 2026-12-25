@@ -5540,36 +5540,64 @@ async function saveTagModal() {
 }
 
 /* ---------- tags bar order modal ---------- */
-let orderDraft = [];   // [{id, name, count}] in the order being edited
+let orderDraft = [];          // [{id, name, count, hidden}]: database tags, in bar order (only the home tag bar is changed)
+let orderFilter = "all";      // "all" | "on" | "off"
+let orderQuery = "";
 let dragFrom = -1;
 
 function openOrderModal() {
     const counts = new Map(getTagStats().map(tag => [tag.key, tag.count]));
-    const inDatabase = new Set(tagDatabase.map(tag => getTagKey(tag.name)));
-    const fromDatabase = tagDatabase.map(tag => ({ id: tag.id, name: tag.name, count: counts.get(getTagKey(tag.name)) || 0, hidden: !!tag.hidden }));
-    // Tags used by videos but not in the database: off the bar until ticked (ticking them adds them to the database)
-    const fromVideos = allTagNames().filter(name => !inDatabase.has(getTagKey(name)))
-        .map(name => ({ id: null, name, count: counts.get(getTagKey(name)) || 0, hidden: true }));
-    orderDraft = [...fromDatabase, ...fromVideos];
+    orderDraft = tagDatabase.map(tag => ({ id: tag.id, name: tag.name, count: counts.get(getTagKey(tag.name)) || 0, hidden: !!tag.hidden }));
+    orderFilter = "all";
+    orderQuery = "";
+    $("orderSearch").value = "";
+    $("orderSort").value = "custom";
+    syncOrderFilterButtons();
     renderOrderList();
     $("orderModal").classList.add("show");
+    setTimeout(() => $("orderSearch").focus(), 50);
 }
 
 function closeOrderModal() {
     $("orderModal").classList.remove("show");
 }
 
+function syncOrderFilterButtons() {
+    document.querySelectorAll("#orderModal [data-filter]").forEach(button => button.classList.toggle("active", button.dataset.filter === orderFilter));
+}
+
+// Indexes (in bar order) of the rows that match the filter and the search.
+function visibleOrderIndexes() {
+    return orderDraft.map((tag, index) => index).filter(index => {
+        const tag = orderDraft[index];
+        if (orderFilter === "on" && tag.hidden) return false;
+        if (orderFilter === "off" && !tag.hidden) return false;
+        return !orderQuery || tag.name.toLowerCase().includes(orderQuery);
+    });
+}
+
 function renderOrderList() {
-    $("orderList").innerHTML = orderDraft.map((tag, index) => `
-        <li class="tm-order-item${tag.hidden ? " is-hidden" : ""}" draggable="true" data-index="${index}">
-            <span class="tm-order-grip" aria-hidden="true">⋮⋮</span>
-            <span class="tm-order-pos">${index + 1}</span>
-            <span class="tm-order-name">${escapeHTML(tag.name)}</span>
-            <span class="tm-count" title="Videos using this tag">${tag.count}</span>
-            <label class="tm-order-hide" title="Tick to show this tag on the home tag bar"><input type="checkbox" data-hide="${index}"${tag.hidden ? "" : " checked"}> On bar</label>
-            <button type="button" class="tm-btn tm-order-move" data-move="-1" data-index="${index}" aria-label="Move up"${index === 0 ? " disabled" : ""}>↑</button>
-            <button type="button" class="tm-btn tm-order-move" data-move="1" data-index="${index}" aria-label="Move down"${index === orderDraft.length - 1 ? " disabled" : ""}>↓</button>
-        </li>`).join("") || '<li class="panel-empty">No tags yet.</li>';
+    const onBar = orderDraft.filter(tag => !tag.hidden).length;
+    $("orderSummary").textContent = `${onBar} on the bar · ${orderDraft.length - onBar} off the bar`;
+    const rows = visibleOrderIndexes().map(index => {
+        const tag = orderDraft[index];
+        return `
+            <li class="tb-row${tag.hidden ? " is-off" : ""}" draggable="true" data-index="${index}">
+                <span class="tb-grip" aria-hidden="true">⋮⋮</span>
+                <span class="tb-pos">${index + 1}</span>
+                <span class="tb-name">${escapeHTML(tag.name)}</span>
+                <span class="tb-count" title="Videos using this tag">${tag.count}</span>
+                <label class="tb-switch" title="${tag.hidden ? "Show on the home tag bar" : "Hide from the home tag bar"}">
+                    <input type="checkbox" data-hide="${index}"${tag.hidden ? "" : " checked"}>
+                    <span class="tb-switch-track"><span class="tb-switch-knob"></span></span>
+                </label>
+                <span class="tb-moves">
+                    <button type="button" class="tb-move" data-move="-1" data-index="${index}" aria-label="Move up"${index === 0 ? " disabled" : ""}>↑</button>
+                    <button type="button" class="tb-move" data-move="1" data-index="${index}" aria-label="Move down"${index === orderDraft.length - 1 ? " disabled" : ""}>↓</button>
+                </span>
+            </li>`;
+    }).join("");
+    $("orderList").innerHTML = rows || `<li class="tb-empty">${orderDraft.length ? "No tags match." : "No tags in the database yet."}</li>`;
 }
 
 function moveOrderItem(from, to) {
@@ -5578,22 +5606,16 @@ function moveOrderItem(from, to) {
     renderOrderList();
 }
 
+// Saves the home tag bar: the order and which tags are on it. Nothing else in the database is changed.
 async function saveTagOrder() {
     const button = $("orderSaveBtn");
     button.disabled = true;
     try {
-        const created = orderDraft.filter(tag => !tag.id && !tag.hidden);
-        for (const tag of created) await tagsRequest(TAGS_API, "POST", { name: tag.name, description: "", subTags: [], isMain: false });
-        if (created.length) await loadDatabase();
-        const idOf = tag => tag.id || (tagDatabase.find(item => getTagKey(item.name) === getTagKey(tag.name)) || {}).id;
-        const kept = orderDraft.filter(tag => tag.id || !tag.hidden);
-        const ids = kept.map(idOf).filter(Boolean);
-        const hidden = kept.filter(tag => tag.hidden).map(idOf).filter(Boolean);
-        await tagsRequest(`${TAGS_API}/order`, "PUT", { ids, hidden });
+        await tagsRequest(`${TAGS_API}/order`, "PUT", { ids: orderDraft.map(tag => tag.id), hidden: orderDraft.filter(tag => tag.hidden).map(tag => tag.id) });
         closeOrderModal();
-        showTagsStatus("Tags bar order saved.");
+        showTagsStatus("Tags bar saved.");
     } catch (error) {
-        showTagsStatus(`Could not save the order: ${error.message}`, true);
+        showTagsStatus(`Could not save the tags bar: ${error.message}`, true);
     } finally {
         button.disabled = false;
     }
@@ -5607,8 +5629,17 @@ function initializeOrderModal() {
     $("orderModal").addEventListener("mousedown", e => { if (e.target === $("orderModal")) closeOrderModal(); });
     document.addEventListener("keydown", e => { if (e.key === "Escape" && $("orderModal").classList.contains("show")) closeOrderModal(); });
 
-    $("orderSortName").addEventListener("click", () => { orderDraft.sort((a, b) => a.name.localeCompare(b.name)); renderOrderList(); });
-    $("orderSortUsed").addEventListener("click", () => { orderDraft.sort((a, b) => b.count - a.count || a.name.localeCompare(b.name)); renderOrderList(); });
+    $("orderSearch").addEventListener("input", e => { orderQuery = e.target.value.trim().toLowerCase(); renderOrderList(); });
+    $("orderSort").addEventListener("change", e => {
+        if (e.target.value === "name") orderDraft.sort((x, y) => x.name.localeCompare(y.name));
+        if (e.target.value === "used") orderDraft.sort((x, y) => y.count - x.count || x.name.localeCompare(y.name));
+        renderOrderList();
+    });
+    document.querySelectorAll("#orderModal [data-filter]").forEach(button => button.addEventListener("click", () => {
+        orderFilter = button.dataset.filter;
+        syncOrderFilterButtons();
+        renderOrderList();
+    }));
 
     const list = $("orderList");
     list.addEventListener("change", e => {
@@ -5622,25 +5653,25 @@ function initializeOrderModal() {
         if (move) { const i = Number(move.dataset.index); moveOrderItem(i, i + Number(move.dataset.move)); }
     });
     list.addEventListener("dragstart", e => {
-        const item = e.target.closest(".tm-order-item");
-        if (!item) return;
-        dragFrom = Number(item.dataset.index);
-        item.classList.add("dragging");
+        const row = e.target.closest(".tb-row");
+        if (!row) return;
+        dragFrom = Number(row.dataset.index);
+        row.classList.add("dragging");
         e.dataTransfer.effectAllowed = "move";
         e.dataTransfer.setData("text/plain", String(dragFrom));
     });
     list.addEventListener("dragover", e => {
-        const item = e.target.closest(".tm-order-item");
-        if (!item || dragFrom < 0) return;
+        const row = e.target.closest(".tb-row");
+        if (!row || dragFrom < 0) return;
         e.preventDefault();
         list.querySelectorAll(".drop-target").forEach(el => el.classList.remove("drop-target"));
-        item.classList.add("drop-target");
+        row.classList.add("drop-target");
     });
     list.addEventListener("drop", e => {
-        const item = e.target.closest(".tm-order-item");
-        if (!item || dragFrom < 0) return;
+        const row = e.target.closest(".tb-row");
+        if (!row || dragFrom < 0) return;
         e.preventDefault();
-        moveOrderItem(dragFrom, Number(item.dataset.index));
+        moveOrderItem(dragFrom, Number(row.dataset.index));
     });
     list.addEventListener("dragend", () => { dragFrom = -1; renderOrderList(); });
 }
