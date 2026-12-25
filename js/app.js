@@ -2375,7 +2375,6 @@ function fillVideoGrid(grid, list, columnCount) {
     });
 
     const cards = list.map(video => createVideoCard(video));
-    cards.forEach(card => watchGridThumbnails(card));
     // A card's height depends on its image/video, so re-place cards once each media item has loaded.
     cards.forEach(card => card.querySelectorAll("img, video").forEach(media => {
         const event = media.tagName === "VIDEO" ? "loadedmetadata" : "load";
@@ -2386,21 +2385,6 @@ function fillVideoGrid(grid, list, columnCount) {
     grid._columns = columns;
     layoutGridCards(grid);
     setupVideoHover();
-}
-
-// A thumbnail that is slow to connect (the browser can wait a long time) shows "Thumbnail unavailable" after a few
-// seconds, instead of holding the card back. If the image arrives later, it is shown again.
-function watchGridThumbnails(root) {
-    root.querySelectorAll("img").forEach(img => {
-        const note = img.parentElement && img.parentElement.querySelector(".thumbnail-error");
-        if (!note || img._watched) return;
-        img._watched = true;
-        const showNote = () => { img.style.display = "none"; note.style.display = ""; };
-        const showImage = () => { img.style.display = ""; note.style.display = "none"; };
-        const timer = setTimeout(() => { if (!img.complete || img.naturalWidth === 0) showNote(); }, 4000);
-        img.addEventListener("load", () => { clearTimeout(timer); showImage(); });
-        img.addEventListener("error", () => { clearTimeout(timer); showNote(); });
-    });
 }
 
 // Loads arrive one by one, so wait briefly and re-place once instead of re-placing per image.
@@ -4330,11 +4314,9 @@ function renderStarsCompanies() {
                 </div>
             </div>`).join("");
         list = rows;
-        watchGridThumbnails(grid);
     } else {
         grid.classList.remove("dsr-host");
         grid.innerHTML = list.map(item => createScCard(item, isCeleb)).join("");
-        watchGridThumbnails(grid);
     }
 
     if ($("scResultCount")) {
