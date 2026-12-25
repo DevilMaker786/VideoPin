@@ -1979,10 +1979,12 @@ function createHomeTagButtons() {
     allButton.classList.add("sc-type-btn");
 
     let previousKey = "all";
-    const mainTagKeys = new Set(tagDatabase.filter(tag => tag.isMain === true).map(tag => getTagKey(tag.name)));
+    const mainTags = tagDatabase.filter(tag => tag.isMain === true);
+    const mainTagKeys = new Set(mainTags.map(tag => getTagKey(tag.name)));
+    const subTagKeys = new Set(mainTags.flatMap(tag => (tag.subTags || []).map(getTagKey)));   // sub-tags of a main tag
     masterTags.forEach((displayName, key) => {
         if (hiddenFromBar.has(key)) return;   // removed from the bar in "Tags bar order"
-        if (mainTagKeys.has(key)) return;     // main tags are not on the bar
+        if (mainTagKeys.has(key) || subTagKeys.has(key)) return;   // main tags and their sub-tags are not on the bar
         addTagSeparator(container, previousKey, key);
         addTagButton(container, key, displayName);
         previousKey = key;
