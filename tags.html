@@ -7,7 +7,7 @@
     <title>VideoPin — Tags</title>
     <link id="siteFavicon" rel="icon">
     <!-- ==================== CSS ==================== -->
-    <link rel="stylesheet" href="style.css?v=20261221bp">
+    <link rel="stylesheet" href="style.css?v=20261221bm">
 </head>
 <body data-page="tags">
     <!-- ================== SHARED HEADER ================== -->
@@ -61,38 +61,30 @@
         <div id="tbEmpty" class="empty-message" style="display:none;">No tags found.</div>
     </main>
 
-    <!-- ==================== TAGS BAR MODAL (arranges the home tag bar only) ==================== -->
+    <!-- ==================== TAGS BAR ORDER MODAL ==================== -->
     <div id="orderModal" class="modal">
-        <div class="modal-content tb-modal">
-            <header class="tb-head">
+        <div class="modal-content add-modal-content tm-modal">
+            <div class="add-modal-header">
                 <div>
-                    <div class="tb-kicker">TAGS BAR</div>
-                    <h2>Arrange the tags bar</h2>
-                    <p id="orderSummary" class="tb-summary"></p>
+                    <div class="add-modal-kicker">TAGS BAR</div>
+                    <h2>Tags bar order</h2>
                 </div>
                 <button id="closeOrderModal" class="modal-close" type="button" aria-label="Close">×</button>
-            </header>
-            <div class="tb-toolbar">
-                <input id="orderSearch" type="search" placeholder="Search tags" autocomplete="off" aria-label="Search tags">
-                <div class="tb-seg" role="group" aria-label="Show">
-                    <button type="button" data-filter="all" class="active">All</button>
-                    <button type="button" data-filter="on">On bar</button>
-                    <button type="button" data-filter="off">Off bar</button>
-                </div>
-                <select id="orderSort" aria-label="Sort">
-                    <option value="custom">Bar order</option>
-                    <option value="name">A–Z</option>
-                    <option value="used">Most used</option>
-                </select>
             </div>
-            <ul id="orderList" class="tb-list"></ul>
-            <footer class="tb-foot">
-                <span id="orderHint" class="tb-hint">Drag rows or use the arrows to change the order.</span>
-                <div class="tb-actions">
-                    <button type="button" id="orderCancelBtn" class="cancel-btn">Cancel</button>
-                    <button type="button" id="orderSaveBtn" class="save-btn">Save</button>
+            <div class="add-modal-body tm-modal-body">
+                <p class="tm-section-note" style="margin:0;">Drag tags (or use the arrows) to set the order they appear in on the home page. "All" always stays first. Tick "Remove from bar" to hide a tag from the tag bar; it stays in the database.</p>
+                <div class="tm-order-tools">
+                    <button type="button" class="tm-btn" id="orderSortName">Sort A–Z</button>
+                    <button type="button" class="tm-btn" id="orderSortUsed">Most used first</button>
                 </div>
-            </footer>
+                <ul id="orderList" class="tm-order-list"></ul>
+            </div>
+            <div class="modal-actions">
+                <div class="modal-actions-right">
+                    <button type="button" id="orderCancelBtn" class="cancel-btn">Cancel</button>
+                    <button type="button" id="orderSaveBtn" class="save-btn">Save order</button>
+                </div>
+            </div>
         </div>
     </div>
 
@@ -144,6 +136,6 @@
         </div>
     </div>
 
-    <script src="js/load.js?v=20261221bp"></script>
+    <script src="js/load.js?v=20261221bo"></script>
 </body>
 </html>
