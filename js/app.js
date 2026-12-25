@@ -5587,10 +5587,9 @@ function renderOrderList() {
                 <span class="tb-pos">${index + 1}</span>
                 <span class="tb-name">${escapeHTML(tag.name)}</span>
                 <span class="tb-count" title="Videos using this tag">${tag.count}</span>
-                <label class="tb-switch" title="${tag.hidden ? "Show on the home tag bar" : "Hide from the home tag bar"}">
-                    <input type="checkbox" data-hide="${index}"${tag.hidden ? "" : " checked"}>
-                    <span class="tb-switch-track"><span class="tb-switch-knob"></span></span>
-                </label>
+                ${tag.hidden
+                    ? `<button type="button" class="tb-action is-add" data-toggle="${index}" title="Add this tag to the home tag bar">+ Add</button>`
+                    : `<button type="button" class="tb-action is-delete" data-toggle="${index}" title="Delete this tag from the home tag bar (it stays in the database)">🗑 Delete</button>`}
                 <span class="tb-moves">
                     <button type="button" class="tb-move" data-move="-1" data-index="${index}" aria-label="Move up"${index === 0 ? " disabled" : ""}>↑</button>
                     <button type="button" class="tb-move" data-move="1" data-index="${index}" aria-label="Move down"${index === orderDraft.length - 1 ? " disabled" : ""}>↓</button>
@@ -5642,13 +5641,9 @@ function initializeOrderModal() {
     }));
 
     const list = $("orderList");
-    list.addEventListener("change", e => {
-        const box = e.target.closest("[data-hide]");
-        if (!box) return;
-        orderDraft[Number(box.dataset.hide)].hidden = !box.checked;
-        renderOrderList();
-    });
     list.addEventListener("click", e => {
+        const toggle = e.target.closest("[data-toggle]");
+        if (toggle) { const i = Number(toggle.dataset.toggle); orderDraft[i].hidden = !orderDraft[i].hidden; renderOrderList(); return; }
         const move = e.target.closest("[data-move]");
         if (move) { const i = Number(move.dataset.index); moveOrderItem(i, i + Number(move.dataset.move)); }
     });
