@@ -5153,3 +5153,12 @@ button.vl-link:hover { border-color: var(--accent-strong); background: var(--sur
     scrollbar-width: thin;
 }
 .tag-sub-suggest[hidden] { display: none; }
+
+/* Tag popup: On bar / Off bar switch in the header */
+#tagBarBtn.tag-bar-toggle { border-radius: 999px; min-width: 84px; }
+#tagBarBtn.tag-bar-toggle.is-on {
+    background: var(--accent-strong);
+    border-color: var(--accent-strong);
+    color: #fff;
+    box-shadow: 0 6px 18px color-mix(in srgb, var(--accent-strong) 45%, transparent);
+}
