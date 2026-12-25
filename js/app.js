@@ -5545,7 +5545,12 @@ let dragFrom = -1;
 
 function openOrderModal() {
     const counts = new Map(getTagStats().map(tag => [tag.key, tag.count]));
-    orderDraft = tagDatabase.map(tag => ({ id: tag.id, name: tag.name, count: counts.get(getTagKey(tag.name)) || 0, hidden: !!tag.hidden }));
+    const inDatabase = new Set(tagDatabase.map(tag => getTagKey(tag.name)));
+    const fromDatabase = tagDatabase.map(tag => ({ id: tag.id, name: tag.name, count: counts.get(getTagKey(tag.name)) || 0, hidden: !!tag.hidden }));
+    // Tags used by videos but not in the database: off the bar until ticked (ticking them adds them to the database)
+    const fromVideos = allTagNames().filter(name => !inDatabase.has(getTagKey(name)))
+        .map(name => ({ id: null, name, count: counts.get(getTagKey(name)) || 0, hidden: true }));
+    orderDraft = [...fromDatabase, ...fromVideos];
     renderOrderList();
     $("orderModal").classList.add("show");
 }
@@ -5561,7 +5566,7 @@ function renderOrderList() {
             <span class="tm-order-pos">${index + 1}</span>
             <span class="tm-order-name">${escapeHTML(tag.name)}</span>
             <span class="tm-count" title="Videos using this tag">${tag.count}</span>
-            <label class="tm-order-hide" title="Tick to remove this tag from the home tag bar (it stays in the database)"><input type="checkbox" data-hide="${index}"${tag.hidden ? " checked" : ""}> Remove from bar</label>
+            <label class="tm-order-hide" title="Tick to show this tag on the home tag bar"><input type="checkbox" data-hide="${index}"${tag.hidden ? "" : " checked"}> On bar</label>
             <button type="button" class="tm-btn tm-order-move" data-move="-1" data-index="${index}" aria-label="Move up"${index === 0 ? " disabled" : ""}>↑</button>
             <button type="button" class="tm-btn tm-order-move" data-move="1" data-index="${index}" aria-label="Move down"${index === orderDraft.length - 1 ? " disabled" : ""}>↓</button>
         </li>`).join("") || '<li class="panel-empty">No tags yet.</li>';
@@ -5577,7 +5582,14 @@ async function saveTagOrder() {
     const button = $("orderSaveBtn");
     button.disabled = true;
     try {
-        await tagsRequest(`${TAGS_API}/order`, "PUT", { ids: orderDraft.map(tag => tag.id), hidden: orderDraft.filter(tag => tag.hidden).map(tag => tag.id) });
+        const created = orderDraft.filter(tag => !tag.id && !tag.hidden);
+        for (const tag of created) await tagsRequest(TAGS_API, "POST", { name: tag.name, description: "", subTags: [], isMain: false });
+        if (created.length) await loadDatabase();
+        const idOf = tag => tag.id || (tagDatabase.find(item => getTagKey(item.name) === getTagKey(tag.name)) || {}).id;
+        const kept = orderDraft.filter(tag => tag.id || !tag.hidden);
+        const ids = kept.map(idOf).filter(Boolean);
+        const hidden = kept.filter(tag => tag.hidden).map(idOf).filter(Boolean);
+        await tagsRequest(`${TAGS_API}/order`, "PUT", { ids, hidden });
         closeOrderModal();
         showTagsStatus("Tags bar order saved.");
     } catch (error) {
@@ -5602,7 +5614,7 @@ function initializeOrderModal() {
     list.addEventListener("change", e => {
         const box = e.target.closest("[data-hide]");
         if (!box) return;
-        orderDraft[Number(box.dataset.hide)].hidden = box.checked;
+        orderDraft[Number(box.dataset.hide)].hidden = !box.checked;
         renderOrderList();
     });
     list.addEventListener("click", e => {
