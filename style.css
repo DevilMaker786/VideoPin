@@ -5153,3 +5153,7 @@ button.vl-link:hover { border-color: var(--accent-strong); background: var(--sur
     scrollbar-width: thin;
 }
 .tag-sub-suggest[hidden] { display: none; }
+
+/* While a thumbnail is loading, its area is already visible (no blank gap) */
+.video-card img,
+.sc-card img { background: var(--surface-3); }
