@@ -5216,3 +5216,35 @@ button.vl-link:hover { border-color: var(--accent-strong); background: var(--sur
 #orderModal .tm-order-sep svg { width: 13px; height: 13px; }
 #orderModal .tm-order-sep:hover { border-color: var(--accent-strong); color: var(--text-strong); }
 #orderModal .tm-order-sep.is-on { border-color: var(--accent-strong); background: color-mix(in srgb, var(--accent-strong) 18%, transparent); color: var(--accent-text); }
+
+/* Edit tag / New tag popup: compact */
+#tagModal .tm-modal { width: min(400px, 92vw); border-radius: 16px; }
+#tagModal .add-modal-header { padding: 12px 14px 10px; }
+#tagModal .add-modal-kicker { font-size: 9.5px; letter-spacing: .12em; }
+#tagModal #tagModalTitle { margin: 2px 0 0; font-size: 16px; }
+#tagModal .modal-head-actions { gap: 6px; }
+#tagModal #tagIsMainBtn,
+#tagModal #tagBarBtn { height: 26px; padding: 0 10px; font-size: 11px; }
+#tagModal .modal-close { width: 26px; height: 26px; font-size: 14px; }
+#tagModal .tm-modal-body { padding: 12px 14px 2px; gap: 10px; }
+#tagModal .form-group { gap: 4px; }
+#tagModal .form-group label { font-size: 9.5px; letter-spacing: .07em; }
+#tagModal .form-group label small { font-size: 9px; }
+#tagModal #tagNameGroup.tag-name-group { gap: 6px; }
+#tagModal #tagNameGroup .tag-name-display { font-size: 17px; }
+#tagModal #tagNameGroup #tagNameLabel { font-size: 8.5px; }
+#tagModal input[type="text"] { height: 34px; padding: 0 10px; border-radius: 10px; font-size: 13px; }
+#tagModal .tm-subtag-box { min-height: 40px; padding: 6px 8px; border-radius: 10px; gap: 5px; }
+#tagModal .tm-chip { height: 22px; padding: 0 4px 0 8px; font-size: 11px; }
+#tagModal .tm-chip button { width: 15px; height: 15px; font-size: 11px; }
+#tagModal .tm-subtag-box input { height: 24px; }
+#tagModal .modal-actions { margin-top: 10px; padding: 10px 14px 12px; gap: 8px; }
+#tagModal .cancel-btn,
+#tagModal .save-btn,
+#tagModal #tagDeleteBtn { height: 32px; padding: 0 12px; font-size: 12px; border-radius: 10px; }
+#tagModal .tag-sub-suggest-item { height: 22px; font-size: 11px; padding: 0 8px; }
+@media (max-width: 600px) {
+    #tagModal .tm-modal-body { padding: 10px 12px 2px; }
+    #tagModal .add-modal-header { padding: 10px 12px 8px; }
+    #tagModal .modal-actions { padding: 8px 12px 10px; }
+}
