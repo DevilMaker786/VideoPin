@@ -1015,7 +1015,7 @@ async function pasteIntoField(targetId) {
     }
     // `ids` is the full list of tag ids in the wanted order; anything missing is kept at the end.
     // `hidden` (optional) lists the tag ids removed from the home tag bar; the tags stay in the database.
-    async function reorderTags(ids, hidden) {
+    async function reorderTags(ids, hidden, separators) {
         if (!Array.isArray(ids)) throw fail("A list of tag ids is required.");
         await update("tags", d => {
             const byId = new Map(d.tags.map(t => [t.id, t]));
@@ -1025,6 +1025,10 @@ async function pasteIntoField(targetId) {
             if (Array.isArray(hidden)) {
                 const hiddenIds = new Set(hidden);
                 d.tags.forEach(t => { if (hiddenIds.has(t.id)) t.hidden = true; else delete t.hidden; });
+            }
+            if (Array.isArray(separators)) {
+                const separatorIds = new Set(separators);
+                d.tags.forEach(t => { t.separatorAfter = separatorIds.has(t.id); });
             }
         });
     }
@@ -1265,7 +1269,7 @@ async function pasteIntoField(targetId) {
             if (method === "GET") return { ok: true, tags: data.tags.tags };
             if (method === "POST") { const tag = await addTag(body); return { ok: true, tag, tags: data.tags.tags }; }
         }
-        if (path === "/api/tags/order" && method === "PUT") { await reorderTags(body.ids, body.hidden); return { ok: true, tags: data.tags.tags }; }
+        if (path === "/api/tags/order" && method === "PUT") { await reorderTags(body.ids, body.hidden, body.separators); return { ok: true, tags: data.tags.tags }; }
         if ((match = path.match(/^\/api\/tags\/([\w-]+)$/))) {
             if (method === "PUT") { const tag = await editTag(match[1], body); return { ok: true, tag, tags: data.tags.tags }; }
             if (method === "DELETE") { const tag = await removeTag(match[1]); return { ok: true, tag, tags: data.tags.tags }; }
@@ -1980,10 +1984,12 @@ function createHomeTagButtons() {
     allButton.classList.add("sc-type-btn");
 
     let previousKey = "all";
+    const separatorAfterKeys = new Set(tagDatabase.filter(isSeparatorAfter).map(tag => getTagKey(tag.name)));
     masterTags.forEach((displayName, key) => {
         if (hiddenFromBar.has(key)) return;   // removed from the bar in "Tags bar order"
         addTagSeparator(container, previousKey, key);
         addTagButton(container, key, displayName);
+        if (separatorAfterKeys.has(key)) appendTagSeparator(container);
         previousKey = key;
     });
 
@@ -2062,14 +2068,19 @@ function addTagButton(container, value, text) {
 
 // Inserts a "|" divider between two tag buttons, but only at the pairs listed in tagSeparators.
 function addTagSeparator(container, previousKey, currentKey) {
-    // if (!tagSeparators.has(`${previousKey}|${currentKey}`)) return;
-    if (!["all", "rel", "in"].includes(previousKey.toLowerCase())) return;
+    if (previousKey.toLowerCase() !== "all") return;   // the divider after All always stays
+    appendTagSeparator(container);
+}
 
+function appendTagSeparator(container) {
     const separator = document.createElement("span");
     separator.className = "tag-separator";
     separator.textContent = "|";
     container.appendChild(separator);
 }
+
+// A tag has a separator after it when set so in "Tags bar" (tags saved before that setting use the old defaults: Rel and In).
+const isSeparatorAfter = tag => (tag.separatorAfter === undefined ? ["rel", "in"].includes(getTagKey(tag.name)) : tag.separatorAfter === true);
 
 // Wires click handlers on every tag button to update currentTag and re-render.
 function initializeHomeTagEvents() {
@@ -5557,7 +5568,7 @@ let dragFrom = -1;
 
 function openOrderModal() {
     const counts = new Map(getTagStats().map(tag => [tag.key, tag.count]));
-    orderDraft = tagDatabase.map(tag => ({ id: tag.id, name: tag.name, count: counts.get(getTagKey(tag.name)) || 0, hidden: !!tag.hidden }));
+    orderDraft = tagDatabase.map(tag => ({ id: tag.id, name: tag.name, count: counts.get(getTagKey(tag.name)) || 0, hidden: !!tag.hidden, separatorAfter: isSeparatorAfter(tag) }));
     renderOrderList();
     $("orderModal").classList.add("show");
 }
@@ -5576,6 +5587,7 @@ function renderOrderList() {
             <span class="tm-count" title="Videos using this tag">${tag.count}</span>
             <button type="button" class="tm-btn tm-order-move" data-move="-1" data-index="${index}" aria-label="Move up"${index === 0 ? " disabled" : ""}>↑</button>
             <button type="button" class="tm-btn tm-order-move" data-move="1" data-index="${index}" aria-label="Move down"${index === orderDraft.length - 1 ? " disabled" : ""}>↓</button>
+            <button type="button" class="tm-order-sep${tag.separatorAfter ? " is-on" : ""}" data-sep="${index}" title="Separator after this tag" aria-label="Separator after this tag" aria-pressed="${tag.separatorAfter ? "true" : "false"}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 3v18"/></svg></button>
             <button type="button" class="tm-order-del" data-remove="${index}" title="Remove from the tags bar" aria-label="Remove from the tags bar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/></svg></button>
         </li>`).join("") || '<li class="panel-empty">No tags yet.</li>';
 }
@@ -5590,7 +5602,7 @@ async function saveTagOrder() {
     const button = $("orderSaveBtn");
     button.disabled = true;
     try {
-        await tagsRequest(`${TAGS_API}/order`, "PUT", { ids: orderDraft.map(tag => tag.id), hidden: orderDraft.filter(tag => tag.hidden).map(tag => tag.id) });
+        await tagsRequest(`${TAGS_API}/order`, "PUT", { ids: orderDraft.map(tag => tag.id), hidden: orderDraft.filter(tag => tag.hidden).map(tag => tag.id), separators: orderDraft.filter(tag => tag.separatorAfter).map(tag => tag.id) });
         closeOrderModal();
         showTagsStatus("Tags bar order saved.");
     } catch (error) {
@@ -5613,6 +5625,8 @@ function initializeOrderModal() {
 
     const list = $("orderList");
     list.addEventListener("click", e => {
+        const sep = e.target.closest("[data-sep]");
+        if (sep) { const i = Number(sep.dataset.sep); orderDraft[i].separatorAfter = !orderDraft[i].separatorAfter; renderOrderList(); return; }
         const remove = e.target.closest("[data-remove]");
         if (remove) { orderDraft[Number(remove.dataset.remove)].hidden = true; renderOrderList(); return; }
         const move = e.target.closest("[data-move]");

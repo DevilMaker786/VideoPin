@@ -5198,3 +5198,21 @@ button.vl-link:hover { border-color: var(--accent-strong); background: var(--sur
 }
 #orderModal .tm-order-del svg { width: 13px; height: 13px; }
 #orderModal .tm-order-del:hover { border-color: #ff5a6e; background: color-mix(in srgb, #ff5a6e 14%, transparent); color: #ff8a98; }
+
+/* Tags bar order popup: separator button per row */
+#orderModal .tm-order-sep {
+    width: 24px;
+    height: 24px;
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--text-2);
+    cursor: pointer;
+}
+#orderModal .tm-order-sep svg { width: 13px; height: 13px; }
+#orderModal .tm-order-sep:hover { border-color: var(--accent-strong); color: var(--text-strong); }
+#orderModal .tm-order-sep.is-on { border-color: var(--accent-strong); background: color-mix(in srgb, var(--accent-strong) 18%, transparent); color: var(--accent-text); }
