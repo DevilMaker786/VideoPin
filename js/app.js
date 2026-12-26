@@ -5486,7 +5486,7 @@ function openTagModal(id = null, prefillName = "", isMainDefault = false) {
     const tag = id ? tagDatabase.find(item => item.id === id) : null;
     editingTagId = tag ? tag.id : null;
     setModalIsMain(tag ? tag.isMain === true : isMainDefault);
-    setModalOnBar(tag ? !tag.hidden : true);
+    setModalOnBar(tag ? !tag.hidden : false);   // existing tags keep their bar setting; a new tag starts off the bar
     $("tagDeleteBtn").hidden = !tag;
     modalSubTags = tag ? [...(tag.subTags || [])] : [];
     const currentName = tag ? tag.name : prefillName;
