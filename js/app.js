@@ -5471,7 +5471,7 @@ let modalOnBar = true;                       // whether this tag is shown on the
 function setModalOnBar(value) {
     modalOnBar = value;
     const button = $("tagBarBtn");
-    button.textContent = value ? "On bar" : "Off bar";
+    button.textContent = "Tagsbar";
     button.classList.toggle("is-on", value);
     button.setAttribute("aria-pressed", String(value));
 }
