@@ -5581,12 +5581,12 @@ function openOrderModal() {
     });
     orderFilter = "all";
     orderQuery = "";
-    if ($("orderSearch")) $("orderSearch").value = "";
-    if ($("orderSort")) $("orderSort").value = "custom";
+    $("orderSearch").value = "";
+    $("orderSort").value = "custom";
     syncOrderFilterButtons();
     renderOrderList();
     $("orderModal").classList.add("show");
-    setTimeout(() => $("orderSearch")?.focus(), 50);
+    setTimeout(() => $("orderSearch").focus(), 50);
 }
 
 function closeOrderModal() {
