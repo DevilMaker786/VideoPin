@@ -5574,7 +5574,7 @@ function renderOrderList() {
             <span class="tm-order-pos">${index + 1}</span>
             <span class="tm-order-name">${escapeHTML(tag.name)}</span>
             <span class="tm-count" title="Videos using this tag">${tag.count}</span>
-            <label class="tm-order-hide" title="Tick to remove this tag from the home tag bar (it stays in the database)"><input type="checkbox" data-hide="${index}"${tag.hidden ? " checked" : ""}> Remove from bar</label>
+            <label class="tm-order-hide" title="Tick to remove this tag from the home tag bar (it stays in the database)"><input type="checkbox" data-hide="${index}"${tag.hidden ? " checked" : ""}> Remove</label>
             <button type="button" class="tm-btn tm-order-move" data-move="-1" data-index="${index}" aria-label="Move up"${index === 0 ? " disabled" : ""}>↑</button>
             <button type="button" class="tm-btn tm-order-move" data-move="1" data-index="${index}" aria-label="Move down"${index === orderDraft.length - 1 ? " disabled" : ""}>↓</button>
         </li>`).join("") || '<li class="panel-empty">No tags yet.</li>';

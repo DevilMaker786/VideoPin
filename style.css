@@ -5162,3 +5162,22 @@ button.vl-link:hover { border-color: var(--accent-strong); background: var(--sur
     color: #fff;
     box-shadow: 0 6px 18px color-mix(in srgb, var(--accent-strong) 45%, transparent);
 }
+
+/* Tags bar order popup: compact */
+#orderModal .tm-modal { width: min(440px, 92vw); max-height: 80vh; border-radius: 16px; }
+#orderModal .add-modal-header { padding: 12px 14px; }
+#orderModal .add-modal-header h2 { margin: 2px 0 0; font-size: 15px; }
+#orderModal .add-modal-kicker { font-size: 9.5px; letter-spacing: .12em; }
+#orderModal .tm-modal-body { padding: 10px 12px; gap: 8px; }
+#orderModal .tm-section-note { font-size: 11.5px; line-height: 1.35; color: var(--text-2); }
+#orderModal .tm-order-tools { gap: 6px; }
+#orderModal .tm-order-tools .tm-btn { height: 26px; padding: 0 9px; font-size: 11.5px; }
+#orderModal .tm-order-list { gap: 4px; max-height: 46vh; overflow-y: auto; padding-right: 2px; }
+#orderModal .tm-order-item { padding: 5px 8px; gap: 8px; border-radius: 9px; font-size: 12.5px; }
+#orderModal .tm-order-item .tm-order-move { width: 24px; height: 24px; font-size: 11px; }
+#orderModal .tm-order-pos { font-size: 11px; min-width: 18px; }
+#orderModal .tm-count { font-size: 10.5px; padding: 1px 6px; }
+#orderModal .tm-order-hide { font-size: 11px; }
+#orderModal .modal-actions { padding: 10px 12px; margin-top: 0; }
+#orderModal .modal-actions .cancel-btn,
+#orderModal .modal-actions .save-btn { height: 30px; padding: 0 12px; font-size: 12px; }
