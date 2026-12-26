@@ -38,7 +38,6 @@ let editingVideoId = null;     // id of the video being edited, or null when add
 let currentView = "grid";      // "grid" or "list" — which home-page view is showing
 let masterTags = new Map();    // lowercase tag key -> canonical display name, from the tag database
 let tagDatabase = [];          // [{id, name, description, subTags[]}] exactly as stored in the tags database
-let barLayout = [];            // the tags bar in order: {key} for a tag, {separator, id} for a separator row
 // Per-category name -> thumbnail URL, from the female/male stars, studios and distributors databases (see SC_SHEETS above).
 let scThumbnails = { female: new Map(), male: new Map(), studio: new Map(), distributor: new Map() };
 let scDetails = { female: new Map(), male: new Map(), studio: new Map(), distributor: new Map() };
@@ -1016,13 +1015,9 @@ async function pasteIntoField(targetId) {
     }
     // `ids` is the full list of tag ids in the wanted order; anything missing is kept at the end.
     // `hidden` (optional) lists the tag ids removed from the home tag bar; the tags stay in the database.
-    async function reorderTags(ids, hidden) {
+    async function reorderTags(ids, hidden, separators) {
         if (!Array.isArray(ids)) throw fail("A list of tag ids is required.");
         await update("tags", d => {
-            // Separator rows of the tags bar: the ones in the list are kept (new ones added), the others removed.
-            const wanted = new Set(ids);
-            d.tags = d.tags.filter(t => !t.separator || wanted.has(t.id));
-            ids.forEach(id => { if (typeof id === "string" && id.startsWith("sep-") && !d.tags.some(t => t.id === id)) d.tags.push({ id, separator: true, name: id }); });
             const byId = new Map(d.tags.map(t => [t.id, t]));
             const ordered = [];
             ids.forEach(id => { if (byId.has(id)) { ordered.push(byId.get(id)); byId.delete(id); } });
@@ -1030,6 +1025,10 @@ async function pasteIntoField(targetId) {
             if (Array.isArray(hidden)) {
                 const hiddenIds = new Set(hidden);
                 d.tags.forEach(t => { if (hiddenIds.has(t.id)) t.hidden = true; else delete t.hidden; });
+            }
+            if (Array.isArray(separators)) {
+                const separatorIds = new Set(separators);
+                d.tags.forEach(t => { t.separatorAfter = separatorIds.has(t.id); });
             }
         });
     }
@@ -1270,7 +1269,7 @@ async function pasteIntoField(targetId) {
             if (method === "GET") return { ok: true, tags: data.tags.tags };
             if (method === "POST") { const tag = await addTag(body); return { ok: true, tag, tags: data.tags.tags }; }
         }
-        if (path === "/api/tags/order" && method === "PUT") { await reorderTags(body.ids, body.hidden); return { ok: true, tags: data.tags.tags }; }
+        if (path === "/api/tags/order" && method === "PUT") { await reorderTags(body.ids, body.hidden, body.separators); return { ok: true, tags: data.tags.tags }; }
         if ((match = path.match(/^\/api\/tags\/([\w-]+)$/))) {
             if (method === "PUT") { const tag = await editTag(match[1], body); return { ok: true, tag, tags: data.tags.tags }; }
             if (method === "DELETE") { const tag = await removeTag(match[1]); return { ok: true, tag, tags: data.tags.tags }; }
@@ -1702,20 +1701,16 @@ async function loadTagDatabase() {
 
 // Replaces the in-memory tag list (after loading, adding, editing, deleting or importing).
 function setTagDatabase(tags) {
-    const all = Array.isArray(tags) ? tags : [];
-    tagDatabase = all.filter(tag => !tag.separator);
-    barLayout = [];
+    tagDatabase = Array.isArray(tags) ? tags : [];
     masterTags.clear();
     masterTagDescriptions.clear();
     masterTagSubTags.clear();
     hiddenFromBar.clear();
 
-    all.forEach(tag => {
-        if (tag.separator) { barLayout.push({ separator: true, id: tag.id }); return; }
+    tagDatabase.forEach(tag => {
         const displayName = cleanString(tag.name);
         const key = getTagKey(displayName);
         if (!key) return;
-        barLayout.push({ key });
         masterTags.set(key, displayName);
         if (tag.hidden) hiddenFromBar.add(key);
         if (tag.description) masterTagDescriptions.set(key, cleanString(tag.description));
@@ -1989,13 +1984,12 @@ function createHomeTagButtons() {
     allButton.classList.add("sc-type-btn");
 
     let previousKey = "all";
-    barLayout.forEach(item => {
-        if (item.separator) { appendTagSeparator(container); return; }   // a separator row of the tags bar
-        const key = item.key;
-        if (!masterTags.has(key)) return;
+    const separatorAfterKeys = new Set(tagDatabase.filter(isSeparatorAfter).map(tag => getTagKey(tag.name)));
+    masterTags.forEach((displayName, key) => {
         if (hiddenFromBar.has(key)) return;   // removed from the bar in "Tags bar order"
         addTagSeparator(container, previousKey, key);
-        addTagButton(container, key, masterTags.get(key));
+        addTagButton(container, key, displayName);
+        if (separatorAfterKeys.has(key)) appendTagSeparator(container);
         previousKey = key;
     });
 
@@ -2085,7 +2079,8 @@ function appendTagSeparator(container) {
     container.appendChild(separator);
 }
 
-
+// A tag has a separator after it when set so in "Tags bar" (tags saved before that setting use the old defaults: Rel and In).
+const isSeparatorAfter = tag => (tag.separatorAfter === undefined ? ["rel", "in"].includes(getTagKey(tag.name)) : tag.separatorAfter === true);
 
 // Wires click handlers on every tag button to update currentTag and re-render.
 function initializeHomeTagEvents() {
@@ -5573,20 +5568,9 @@ let dragFrom = -1;
 
 function openOrderModal() {
     const counts = new Map(getTagStats().map(tag => [tag.key, tag.count]));
-    const byKey = new Map(tagDatabase.map(tag => [getTagKey(tag.name), tag]));
-    orderDraft = barLayout.map(item => {
-        if (item.separator) return { id: item.id, name: "Separator", separator: true, count: 0, hidden: false };
-        const tag = byKey.get(item.key);
-        return { id: tag.id, name: tag.name, count: counts.get(item.key) || 0, hidden: !!tag.hidden };
-    });
-    orderFilter = "all";
-    orderQuery = "";
-    $("orderSearch").value = "";
-    $("orderSort").value = "custom";
-    syncOrderFilterButtons();
+    orderDraft = tagDatabase.map(tag => ({ id: tag.id, name: tag.name, count: counts.get(getTagKey(tag.name)) || 0, hidden: !!tag.hidden, separatorAfter: isSeparatorAfter(tag) }));
     renderOrderList();
     $("orderModal").classList.add("show");
-    setTimeout(() => $("orderSearch").focus(), 50);
 }
 
 function closeOrderModal() {
@@ -5603,6 +5587,7 @@ function renderOrderList() {
             <span class="tm-count" title="Videos using this tag">${tag.count}</span>
             <button type="button" class="tm-btn tm-order-move" data-move="-1" data-index="${index}" aria-label="Move up"${index === 0 ? " disabled" : ""}>↑</button>
             <button type="button" class="tm-btn tm-order-move" data-move="1" data-index="${index}" aria-label="Move down"${index === orderDraft.length - 1 ? " disabled" : ""}>↓</button>
+            <button type="button" class="tm-order-sep${tag.separatorAfter ? " is-on" : ""}" data-sep="${index}" title="Separator after this tag" aria-label="Separator after this tag" aria-pressed="${tag.separatorAfter ? "true" : "false"}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 3v18"/></svg></button>
             <button type="button" class="tm-order-del" data-remove="${index}" title="Remove from the tags bar" aria-label="Remove from the tags bar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/></svg></button>
         </li>`).join("") || '<li class="panel-empty">No tags yet.</li>';
 }
@@ -5617,7 +5602,7 @@ async function saveTagOrder() {
     const button = $("orderSaveBtn");
     button.disabled = true;
     try {
-        await tagsRequest(`${TAGS_API}/order`, "PUT", { ids: orderDraft.map(tag => tag.id), hidden: orderDraft.filter(tag => !tag.separator && tag.hidden).map(tag => tag.id) });
+        await tagsRequest(`${TAGS_API}/order`, "PUT", { ids: orderDraft.map(tag => tag.id), hidden: orderDraft.filter(tag => tag.hidden).map(tag => tag.id), separators: orderDraft.filter(tag => tag.separatorAfter).map(tag => tag.id) });
         closeOrderModal();
         showTagsStatus("Tags bar order saved.");
     } catch (error) {
@@ -5636,22 +5621,14 @@ function initializeOrderModal() {
     document.addEventListener("keydown", e => { if (e.key === "Escape" && $("orderModal").classList.contains("show")) closeOrderModal(); });
 
     $("orderSortName").addEventListener("click", () => { orderDraft.sort((a, b) => a.name.localeCompare(b.name)); renderOrderList(); });
-    $("orderAddSepBtn").addEventListener("click", () => {
-        orderDraft.push({ id: `sep-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`, name: "Separator", separator: true, count: 0, hidden: false });
-        renderOrderList();
-    });
     $("orderSortUsed").addEventListener("click", () => { orderDraft.sort((a, b) => b.count - a.count || a.name.localeCompare(b.name)); renderOrderList(); });
 
     const list = $("orderList");
     list.addEventListener("click", e => {
+        const sep = e.target.closest("[data-sep]");
+        if (sep) { const i = Number(sep.dataset.sep); orderDraft[i].separatorAfter = !orderDraft[i].separatorAfter; renderOrderList(); return; }
         const remove = e.target.closest("[data-remove]");
-        if (remove) {
-            const i = Number(remove.dataset.remove);
-            if (orderDraft[i].separator) orderDraft.splice(i, 1);   // a separator row is deleted
-            else orderDraft[i].hidden = true;                        // a tag is taken off the bar (it stays in the database)
-            renderOrderList();
-            return;
-        }
+        if (remove) { orderDraft[Number(remove.dataset.remove)].hidden = true; renderOrderList(); return; }
         const move = e.target.closest("[data-move]");
         if (move) { const i = Number(move.dataset.index); moveOrderItem(i, i + Number(move.dataset.move)); }
     });

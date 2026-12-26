@@ -5216,6 +5216,3 @@ button.vl-link:hover { border-color: var(--accent-strong); background: var(--sur
 #orderModal .tm-order-sep svg { width: 13px; height: 13px; }
 #orderModal .tm-order-sep:hover { border-color: var(--accent-strong); color: var(--text-strong); }
 #orderModal .tm-order-sep.is-on { border-color: var(--accent-strong); background: color-mix(in srgb, var(--accent-strong) 18%, transparent); color: var(--accent-text); }
-
-/* Tags bar order popup: a separator row */
-#orderModal .tm-order-item.is-separator .tm-order-name { color: var(--text-2); font-style: italic; }
