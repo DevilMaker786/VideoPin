@@ -5574,9 +5574,9 @@ function renderOrderList() {
             <span class="tm-order-pos">${index + 1}</span>
             <span class="tm-order-name">${escapeHTML(tag.name)}</span>
             <span class="tm-count" title="Videos using this tag">${tag.count}</span>
-            <label class="tm-order-hide" title="Tick to remove this tag from the home tag bar (it stays in the database)"><input type="checkbox" data-hide="${index}"${tag.hidden ? " checked" : ""}> Remove</label>
             <button type="button" class="tm-btn tm-order-move" data-move="-1" data-index="${index}" aria-label="Move up"${index === 0 ? " disabled" : ""}>↑</button>
             <button type="button" class="tm-btn tm-order-move" data-move="1" data-index="${index}" aria-label="Move down"${index === orderDraft.length - 1 ? " disabled" : ""}>↓</button>
+            <button type="button" class="tm-order-del" data-remove="${index}" title="Remove from the tags bar" aria-label="Remove from the tags bar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/></svg></button>
         </li>`).join("") || '<li class="panel-empty">No tags yet.</li>';
 }
 
@@ -5612,13 +5612,9 @@ function initializeOrderModal() {
     $("orderSortUsed").addEventListener("click", () => { orderDraft.sort((a, b) => b.count - a.count || a.name.localeCompare(b.name)); renderOrderList(); });
 
     const list = $("orderList");
-    list.addEventListener("change", e => {
-        const box = e.target.closest("[data-hide]");
-        if (!box) return;
-        orderDraft[Number(box.dataset.hide)].hidden = box.checked;
-        renderOrderList();
-    });
     list.addEventListener("click", e => {
+        const remove = e.target.closest("[data-remove]");
+        if (remove) { orderDraft[Number(remove.dataset.remove)].hidden = true; renderOrderList(); return; }
         const move = e.target.closest("[data-move]");
         if (move) { const i = Number(move.dataset.index); moveOrderItem(i, i + Number(move.dataset.move)); }
     });

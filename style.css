@@ -5181,3 +5181,20 @@ button.vl-link:hover { border-color: var(--accent-strong); background: var(--sur
 #orderModal .modal-actions { padding: 10px 12px; margin-top: 0; }
 #orderModal .modal-actions .cancel-btn,
 #orderModal .modal-actions .save-btn { height: 30px; padding: 0 12px; font-size: 12px; }
+
+/* Tags bar order popup: trash icon at the end of each row */
+#orderModal .tm-order-del {
+    width: 24px;
+    height: 24px;
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--text-2);
+    cursor: pointer;
+}
+#orderModal .tm-order-del svg { width: 13px; height: 13px; }
+#orderModal .tm-order-del:hover { border-color: #ff5a6e; background: color-mix(in srgb, #ff5a6e 14%, transparent); color: #ff8a98; }
