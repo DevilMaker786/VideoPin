@@ -5567,7 +5567,8 @@ function closeOrderModal() {
 }
 
 function renderOrderList() {
-    $("orderList").innerHTML = orderDraft.map((tag, index) => `
+    // Only the tags that are on the tags bar are listed
+    $("orderList").innerHTML = orderDraft.map((tag, index) => tag.hidden ? "" : `
         <li class="tm-order-item${tag.hidden ? " is-hidden" : ""}" draggable="true" data-index="${index}">
             <span class="tm-order-grip" aria-hidden="true">⋮⋮</span>
             <span class="tm-order-pos">${index + 1}</span>
