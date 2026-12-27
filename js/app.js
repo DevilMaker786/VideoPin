@@ -1471,7 +1471,7 @@ addEditVideoModal: `
                     <div class="form-group">
                         <label for="newViews">Views</label>
                         <div class="form-input-row">
-                            <input type="number" id="newViews" min="0" value="0">
+                            <input type="number" id="newViews" min="0" value="">
                             <button type="button" class="paste-btn" data-paste-target="newViews" title="Paste from clipboard">📋</button>
                         </div>
                     </div>
@@ -3417,7 +3417,7 @@ function clearVideoForm() {
     VIDEO_FORM_FIELDS.forEach(id => {
         if ($(id)) $(id).value = "";
     });
-    $("newViews").value = "0";
+    $("newViews").value = "";
 }
 
 /* ==================== SAVE / DELETE ==================== */
