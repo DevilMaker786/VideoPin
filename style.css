@@ -5248,3 +5248,46 @@ button.vl-link:hover { border-color: var(--accent-strong); background: var(--sur
     #tagModal .add-modal-header { padding: 10px 12px 8px; }
     #tagModal .modal-actions { padding: 8px 12px 10px; }
 }
+
+/* Stars and Companies inline edit panel: compact card design (layout and thumbnail sizes unchanged) */
+.sc-details-modal.sc-inline .sc-details-modal-content {
+    position: relative;
+    overflow: hidden;
+    border: 1px solid color-mix(in srgb, var(--accent-strong) 22%, var(--border));
+    border-radius: 16px;
+    background:
+        radial-gradient(120% 60% at 100% 0%, color-mix(in srgb, var(--accent-strong) 10%, transparent), transparent 60%),
+        var(--surface-2);
+}
+.sc-details-modal.sc-inline .sc-details-modal-content::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--accent-strong), color-mix(in srgb, var(--accent-strong) 30%, transparent));
+}
+.sc-details-modal.sc-inline .sc-details-header {
+    padding: 9px 12px;
+    border-bottom: 1px solid var(--border);
+}
+.sc-details-modal.sc-inline .sc-details-header h2 { font-size: 13.5px; }
+.sc-details-modal.sc-inline .sc-details-body { padding: 6px 10px 8px; }
+.sc-details-modal.sc-inline .sc-edit-layout { gap: 2px 10px; padding: 4px 0; }
+.sc-details-modal.sc-inline .sc-edit-fields { gap: 4px 6px; }
+.sc-details-modal.sc-inline .sc-edit-field { gap: 3px; }
+.sc-details-modal.sc-inline .sc-edit-field span { font-size: 9px; letter-spacing: .07em; text-transform: uppercase; }
+.sc-details-modal.sc-inline .sc-edit-field input,
+.sc-details-modal.sc-inline .sc-edit-field-row input {
+    height: 28px;
+    padding: 0 8px;
+    font-size: 12px;
+    border-radius: 8px;
+}
+.sc-details-modal.sc-inline .sc-details-header-actions { gap: 5px; }
+.sc-details-modal.sc-inline .sc-details-cancel-btn,
+.sc-details-modal.sc-inline .sc-details-save-btn {
+    height: 28px;
+    padding: 0 11px;
+    font-size: 12px;
+    border-radius: 9px;
+}
