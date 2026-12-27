@@ -5294,3 +5294,24 @@ button.vl-link:hover { border-color: var(--accent-strong); background: var(--sur
 
 /* Edit popup (Stars and Companies): the popup itself */
 .sc-details-modal.sc-edit-popup .sc-details-modal-content { width: min(640px, 94vw); max-height: 88vh; overflow: auto; }
+
+/* Link buttons: full text is shown; the buttons wrap onto as many rows as needed */
+.sc-details-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+.sc-details-links .sc-detail-link {
+    flex: 0 0 auto;
+    width: auto;
+    max-width: 100%;
+    padding: 7px 10px;
+    overflow: visible;
+    text-overflow: clip;
+    white-space: nowrap;
+}
+.sc-details-links .sc-detail-link-text {
+    overflow: visible;
+    text-overflow: clip;
+    white-space: nowrap;
+}
