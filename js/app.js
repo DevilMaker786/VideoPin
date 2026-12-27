@@ -4468,14 +4468,11 @@ function openScDetailsModal(type, name) {
 
     renderScDetailsView(type, details);
 
-    scInlineAnchor = { type, name };
-    scEditInline = true;
-    if (!placeScInlinePanel()) {
-        // The card isn't on screen, so fall back to the popup rather than show nothing.
-        exitScInlineEdit();
-        $("scDetailsModal").classList.remove("sc-edit-popup");   // the details popup keeps its own look
-        $("scDetailsModal").classList.add("show");
-    }
+    // Details open as a popup (not inline in the grid).
+    scInlineAnchor = null;
+    scEditInline = false;
+    $("scDetailsModal").classList.remove("sc-edit-popup");   // the details popup keeps its own look
+    $("scDetailsModal").classList.add("show");
 }
 
 // Opens the details modal directly in "add" mode for an image found by the "New" scan:
