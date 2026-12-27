@@ -7015,11 +7015,22 @@ function attachFieldSuggest(inputId, candidates, commaSeparated) {
 // Company names from the Stars & Companies databases (studios or distributors).
 const companyNames = type => [...(scDetails[type] ? scDetails[type].values() : [])].map(entry => entry.name || "").filter(Boolean);
 
+// Distributor suggestions: if the Studio is linked to a distributor (in the videos) and that distributor is in the
+// Companies list, suggest that distributor only; otherwise suggest all distributors.
+function distributorSuggestions() {
+    const all = companyNames("distributor");
+    const studio = getTagKey($("newStudio") ? $("newStudio").value : "");
+    if (!studio) return all;
+    const linked = new Set(distributorStudioRows().filter(row => row.studios.has(studio)).map(row => getTagKey(row.name)));
+    const present = all.filter(name => linked.has(getTagKey(name)));
+    return present.length ? present : all;
+}
+
 function initializeVideoFieldSuggest() {
     attachFieldSuggest("tagMainInput", () => tagDatabase.filter(tag => tag.isMain === true).map(tag => tag.name), false);
     attachFieldSuggest("newTags", allTagNames, true);
     attachFieldSuggest("newStudio", () => companyNames("studio"), false);
-    attachFieldSuggest("newDistributor", () => companyNames("distributor"), false);
+    attachFieldSuggest("newDistributor", distributorSuggestions, false);
 }
 
 function initializeSharedEvents() {
