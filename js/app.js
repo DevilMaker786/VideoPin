@@ -4473,6 +4473,7 @@ function openScDetailsModal(type, name) {
     if (!placeScInlinePanel()) {
         // The card isn't on screen, so fall back to the popup rather than show nothing.
         exitScInlineEdit();
+        $("scDetailsModal").classList.remove("sc-edit-popup");   // the details popup keeps its own look
         $("scDetailsModal").classList.add("show");
     }
 }
@@ -4929,19 +4930,15 @@ let scEditInline = false;   // true while the edit form is shown in the grid
 let scInlineAnchor = null;  // { type, name, path? } of the card the panel sits under
 
 function openScEditInline(anchor, type, name, details, options = {}) {
+    // Edit opens as a popup (not inline in the grid).
     ensureScDetailsModal();
     exitScInlineEdit();
     // Remember which entry is being edited, so its Fit / Fill buttons know what to change (new entries keep their own record).
     if (!options.isNew) currentScDetails = { type, name, details: { ...details } };
     renderScEditView(type, name, details, options);
-
-    scInlineAnchor = anchor;
-    scEditInline = true;
-    if (!placeScInlinePanel()) {
-        // The card isn't on screen, so fall back to the popup rather than show nothing.
-        exitScInlineEdit();
-        $("scDetailsModal").classList.add("show");
-    }
+    const modal = $("scDetailsModal");
+    modal.classList.add("sc-edit-popup");
+    modal.classList.add("show");
 }
 
 // Puts the panel in the grid, full width, directly after the row that holds its card.

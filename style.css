@@ -3753,18 +3753,18 @@ body[data-page="settings"] .search-container { visibility: hidden; }   /* header
 }
 
 /* Inline edit panel: shorter header. */
-.sc-details-modal.sc-inline .sc-details-header {
+.sc-details-modal.sc-inline, .sc-details-modal.sc-edit-popup .sc-details-header {
     min-height: 0;
     padding: 8px 12px 8px 14px;
 }
 
-.sc-details-modal.sc-inline .sc-details-header h2 {
+.sc-details-modal.sc-inline, .sc-details-modal.sc-edit-popup .sc-details-header h2 {
     font-size: 14px;
 }
 
 /* Inline edit panel: no close button in the header. */
 /* Inline panel: the close (×) button sits at the far right, after the Edit / Save actions. */
-.sc-details-modal.sc-inline .sc-details-header .modal-close {
+.sc-details-modal.sc-inline, .sc-details-modal.sc-edit-popup .sc-details-header .modal-close {
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -3772,13 +3772,13 @@ body[data-page="settings"] .search-container { visibility: hidden; }   /* header
     flex-shrink: 0;
 }
 
-.sc-details-modal.sc-inline .sc-details-body {
+.sc-details-modal.sc-inline, .sc-details-modal.sc-edit-popup .sc-details-body {
     overflow: visible;
     padding: 4px 8px;
 }
 
 /* Column 1 is exactly one card wide (--sc-card-w, measured from a card); the fields fill the rest. */
-.sc-details-modal.sc-inline .sc-edit-layout {
+.sc-details-modal.sc-inline, .sc-details-modal.sc-edit-popup .sc-edit-layout {
     display: grid;
     grid-template-columns: var(--sc-card-w, 160px) minmax(0, 1fr);
     gap: 2px 12px;
@@ -3786,18 +3786,18 @@ body[data-page="settings"] .search-container { visibility: hidden; }   /* header
     padding: 6px 0;
 }
 
-.sc-details-modal.sc-inline .sc-edit-thumb-col,
-.sc-details-modal.sc-inline .sc-edit-thumb-cell {
+.sc-details-modal.sc-inline, .sc-details-modal.sc-edit-popup .sc-edit-thumb-col,
+.sc-details-modal.sc-inline, .sc-details-modal.sc-edit-popup .sc-edit-thumb-cell {
     min-width: 0;
 }
 
-.sc-details-modal.sc-inline .sc-edit-fields {
+.sc-details-modal.sc-inline, .sc-details-modal.sc-edit-popup .sc-edit-fields {
     grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 2px 7px;
 }
 
 /* Thumbnail link row: Fit (left) and Fill (right) fill the row's full height in column 1; the link input spans columns 2-4. */
-.sc-details-modal.sc-inline .sc-edit-thumb-row {
+.sc-details-modal.sc-inline, .sc-details-modal.sc-edit-popup .sc-edit-thumb-row {
     grid-column: 1 / -1;
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -3806,18 +3806,18 @@ body[data-page="settings"] .search-container { visibility: hidden; }   /* header
     min-width: 0;
 }
 
-.sc-details-modal.sc-inline .sc-edit-thumb-row > .sc-edit-field {
+.sc-details-modal.sc-inline, .sc-details-modal.sc-edit-popup .sc-edit-thumb-row > .sc-edit-field {
     min-width: 0;
 }
 
-.sc-details-modal.sc-inline .sc-edit-fit-cluster {
+.sc-details-modal.sc-inline, .sc-details-modal.sc-edit-popup .sc-edit-fit-cluster {
     grid-column: 1;
     display: flex;
     min-width: 0;
     align-self: stretch;
 }
 
-.sc-details-modal.sc-inline .sc-edit-fit-cluster .sc-align-controls {
+.sc-details-modal.sc-inline, .sc-details-modal.sc-edit-popup .sc-edit-fit-cluster .sc-align-controls {
     flex: 1 1 auto;
     display: flex;
     flex-direction: row;
@@ -3828,7 +3828,7 @@ body[data-page="settings"] .search-container { visibility: hidden; }   /* header
     min-width: 0;
 }
 
-.sc-details-modal.sc-inline .sc-edit-fit-cluster .sc-align-controls .settings-seg {
+.sc-details-modal.sc-inline, .sc-details-modal.sc-edit-popup .sc-edit-fit-cluster .sc-align-controls .settings-seg {
     flex: 1 1 0;
     height: auto;
     min-height: 0;
@@ -3838,11 +3838,11 @@ body[data-page="settings"] .search-container { visibility: hidden; }   /* header
 }
 
 @media (max-width: 900px) {
-    .sc-details-modal.sc-inline .sc-edit-fields {
+    .sc-details-modal.sc-inline, .sc-details-modal.sc-edit-popup .sc-edit-fields {
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
-    .sc-details-modal.sc-inline .sc-edit-thumb-row {
+    .sc-details-modal.sc-inline, .sc-details-modal.sc-edit-popup .sc-edit-thumb-row {
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
@@ -3859,16 +3859,16 @@ body[data-page="settings"] .search-container { visibility: hidden; }   /* header
 }
 
 /* Fit / Fill sit below the edit panel's thumbnail, at the bottom of the first column. */
-.sc-details-modal.sc-inline .sc-edit-layout {
+.sc-details-modal.sc-inline, .sc-details-modal.sc-edit-popup .sc-edit-layout {
     align-items: stretch;
 }
 
-.sc-details-modal.sc-inline .sc-edit-thumb-col {
+.sc-details-modal.sc-inline, .sc-details-modal.sc-edit-popup .sc-edit-thumb-col {
     display: flex;
     flex-direction: column;
 }
 
-.sc-details-modal.sc-inline .sc-edit-thumb-cell {
+.sc-details-modal.sc-inline, .sc-details-modal.sc-edit-popup .sc-edit-thumb-cell {
     flex: 1 1 auto;
     display: flex;
     flex-direction: column;
@@ -5250,7 +5250,7 @@ button.vl-link:hover { border-color: var(--accent-strong); background: var(--sur
 }
 
 /* Stars and Companies inline edit panel: compact card design (layout and thumbnail sizes unchanged) */
-.sc-details-modal.sc-inline .sc-details-modal-content {
+.sc-details-modal.sc-inline, .sc-details-modal.sc-edit-popup .sc-details-modal-content {
     position: relative;
     overflow: hidden;
     border: 1px solid color-mix(in srgb, var(--accent-strong) 22%, var(--border));
@@ -5259,35 +5259,38 @@ button.vl-link:hover { border-color: var(--accent-strong); background: var(--sur
         radial-gradient(120% 60% at 100% 0%, color-mix(in srgb, var(--accent-strong) 10%, transparent), transparent 60%),
         var(--surface-2);
 }
-.sc-details-modal.sc-inline .sc-details-modal-content::before {
+.sc-details-modal.sc-inline, .sc-details-modal.sc-edit-popup .sc-details-modal-content::before {
     content: "";
     position: absolute;
     inset: 0 0 auto 0;
     height: 3px;
     background: linear-gradient(90deg, var(--accent-strong), color-mix(in srgb, var(--accent-strong) 30%, transparent));
 }
-.sc-details-modal.sc-inline .sc-details-header {
+.sc-details-modal.sc-inline, .sc-details-modal.sc-edit-popup .sc-details-header {
     padding: 9px 12px;
     border-bottom: 1px solid var(--border);
 }
-.sc-details-modal.sc-inline .sc-details-header h2 { font-size: 13.5px; }
-.sc-details-modal.sc-inline .sc-details-body { padding: 6px 10px 8px; }
-.sc-details-modal.sc-inline .sc-edit-layout { gap: 2px 10px; padding: 4px 0; }
-.sc-details-modal.sc-inline .sc-edit-fields { gap: 4px 6px; }
-.sc-details-modal.sc-inline .sc-edit-field { gap: 3px; }
-.sc-details-modal.sc-inline .sc-edit-field span { font-size: 9px; letter-spacing: .07em; text-transform: uppercase; }
-.sc-details-modal.sc-inline .sc-edit-field input,
-.sc-details-modal.sc-inline .sc-edit-field-row input {
+.sc-details-modal.sc-inline, .sc-details-modal.sc-edit-popup .sc-details-header h2 { font-size: 13.5px; }
+.sc-details-modal.sc-inline, .sc-details-modal.sc-edit-popup .sc-details-body { padding: 6px 10px 8px; }
+.sc-details-modal.sc-inline, .sc-details-modal.sc-edit-popup .sc-edit-layout { gap: 2px 10px; padding: 4px 0; }
+.sc-details-modal.sc-inline, .sc-details-modal.sc-edit-popup .sc-edit-fields { gap: 4px 6px; }
+.sc-details-modal.sc-inline, .sc-details-modal.sc-edit-popup .sc-edit-field { gap: 3px; }
+.sc-details-modal.sc-inline, .sc-details-modal.sc-edit-popup .sc-edit-field span { font-size: 9px; letter-spacing: .07em; text-transform: uppercase; }
+.sc-details-modal.sc-inline, .sc-details-modal.sc-edit-popup .sc-edit-field input,
+.sc-details-modal.sc-inline, .sc-details-modal.sc-edit-popup .sc-edit-field-row input {
     height: 28px;
     padding: 0 8px;
     font-size: 12px;
     border-radius: 8px;
 }
-.sc-details-modal.sc-inline .sc-details-header-actions { gap: 5px; }
-.sc-details-modal.sc-inline .sc-details-cancel-btn,
-.sc-details-modal.sc-inline .sc-details-save-btn {
+.sc-details-modal.sc-inline, .sc-details-modal.sc-edit-popup .sc-details-header-actions { gap: 5px; }
+.sc-details-modal.sc-inline, .sc-details-modal.sc-edit-popup .sc-details-cancel-btn,
+.sc-details-modal.sc-inline, .sc-details-modal.sc-edit-popup .sc-details-save-btn {
     height: 28px;
     padding: 0 11px;
     font-size: 12px;
     border-radius: 9px;
 }
+
+/* Edit popup (Stars and Companies): the popup itself */
+.sc-details-modal.sc-edit-popup .sc-details-modal-content { width: min(640px, 94vw); max-height: 88vh; overflow: auto; }
