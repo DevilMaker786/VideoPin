@@ -3079,7 +3079,7 @@ function openVideoLinksModal(video, allowPopup = true) {
             `<button class="video-link-fav-btn" type="button"></button>`);
         const favButton = modal.querySelector(".video-link-fav-btn");
         const paintFavorite = () => {
-            const on = video.favorite === true;
+            const on = isFavorite(video);
             const label = on ? "Remove from favorites" : "Add to favorites";
             favButton.textContent = on ? "★" : "☆";
             favButton.classList.toggle("is-on", on);
@@ -3088,18 +3088,12 @@ function openVideoLinksModal(video, allowPopup = true) {
             favButton.title = label;
         };
         paintFavorite();
-        favButton?.addEventListener("click", async e => {
+        favButton?.addEventListener("click", e => {
+            // Same favorites list as the stars on the cards and the favorites view.
             e.stopPropagation();
-            const previous = video.favorite === true;
-            video.favorite = !previous;
+            toggleFavorite(video.id);
             paintFavorite();
-            try {
-                await saveVideoRecord(video, video.favorite ? "Added to favorites." : "Removed from favorites.");
-            } catch (error) {
-                video.favorite = previous;
-                paintFavorite();
-                alert(`Could not save favorite: ${error.message}`);
-            }
+            if (typeof refreshCurrentView === "function") refreshCurrentView();
         });
     }
 
