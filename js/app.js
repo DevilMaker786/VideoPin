@@ -6962,8 +6962,11 @@ function attachFieldSuggest(inputId, candidates, commaSeparated) {
         const parts = commaSeparated ? input.value.split(",") : [input.value];
         const query = parts[parts.length - 1].trim().toLowerCase();
         const used = new Set(parts.slice(0, -1).map(getTagKey).filter(Boolean));
+        // Matching ignores spaces and punctuation, so "DadCrush" finds "Dad Crush" (and "dad crush" finds "DadCrush").
+        const squash = text => String(text).toLowerCase().replace(/[^\p{L}\p{N}]/gu, "");
+        const squashed = squash(query);
         const matches = candidates()
-            .filter(name => !used.has(getTagKey(name)) && (!query || name.toLowerCase().includes(query)))
+            .filter(name => !used.has(getTagKey(name)) && (!query || name.toLowerCase().includes(query) || (squashed && squash(name).includes(squashed))))
             .slice(0, 120);
         box.innerHTML = matches.length
             ? matches.map(name => `<button type="button" class="tag-sub-suggest-item" data-pick-name="${escapeHTML(name)}">${escapeHTML(name)}</button>`).join("")
