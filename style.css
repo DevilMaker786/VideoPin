@@ -5315,3 +5315,6 @@ button.vl-link:hover { border-color: var(--accent-strong); background: var(--sur
     text-overflow: clip;
     white-space: nowrap;
 }
+
+/* Home page: the "★ Star" source menu is removed (the favorites star button stays in the tag bar) */
+#sourceFilter { display: none !important; }
