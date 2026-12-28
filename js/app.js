@@ -3008,7 +3008,7 @@ function openVideoLinksModal(video, allowPopup = true) {
     if (!links) return;
     links.innerHTML = "";
     // List view: the panel is inline, so Edit goes in the header (before ×). Grid popup keeps it in the body.
-    const inHeader = false;   // the details are always a popup now (Edit sits in the body)
+    const inHeader = true;   // Edit sits in the header, before the close icon
     modal.querySelector(".video-links-header-edit")?.remove();
     modal.querySelector(".video-link-fav-btn")?.remove();
 
