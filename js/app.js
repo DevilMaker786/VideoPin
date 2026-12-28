@@ -384,7 +384,11 @@ async function pasteIntoField(targetId) {
     const isEmptyValue = v => v === undefined || v === null || (typeof v === "string" && !v.trim()) || (Array.isArray(v) && v.length === 0);
     function withoutEmpty(item) {
         const out = {};
-        for (const [k, v] of Object.entries(item)) if (!isEmptyValue(v)) out[k] = JSON.parse(JSON.stringify(v));
+        for (const [k, v] of Object.entries(item)) {
+            if (isEmptyValue(v)) continue;
+            if (k === "views" && v === 0) continue;   // zero views are not kept
+            out[k] = JSON.parse(JSON.stringify(v));
+        }
         return out;
     }
 
@@ -1288,6 +1292,7 @@ async function pasteIntoField(targetId) {
     // Used by the page for the Fit / Fill field on each record.
     window.VideoPinData = () => data;
     window.VideoPinUpdate = (name, change) => update(name, change);
+    window.VideoPinRewriteVideos = () => writeCollection(COLLECTION_SPEC["videos.json"], firebaseReady().collection("videos"), data.videos || { nextId: 1, videos: [] });
     window.VideoPinRewriteTags = () => writeCollection(COLLECTION_SPEC["tags.json"], firebaseReady().collection("tags"), { tags: (data.tags && data.tags.tags) || data.tags || [] });
 
     window.fetch = async function (input, init = {}) {
@@ -2895,7 +2900,7 @@ function createListRow(video) {
         tags: `<div class="list-tags">${listNameLinksHTML(video.tags || [], "tag")}</div>`,
         date: `<div class="list-date">${escapeHTML(formatDate(video.date))}</div>`,
         duration: `<div class="list-duration">${escapeHTML(duration)}</div>`,
-        views: `<div class="list-views">${escapeHTML(video.views.toLocaleString())}</div>`
+        views: `<div class="list-views">${video.views ? escapeHTML(video.views.toLocaleString()) : ""}</div>`
     };
 
     row.innerHTML = getVisibleListColumns().map(([key]) => cells[key]).join("");
@@ -6918,6 +6923,14 @@ async function moveTagsToNameKeys() {
     localStorage.setItem("vp-tags-by-name", "1");
 }
 
+// One time: remove zero views from the database (they are not kept any more).
+async function removeZeroViews() {
+    if (localStorage.getItem("vp-zero-views-removed") === "1") return;
+    await loadDatabase();
+    await VideoPinRewriteVideos();
+    localStorage.setItem("vp-zero-views-removed", "1");
+}
+
 // One time: remove local paths from the database (URL 8 keeps only web addresses).
 async function clearLocalPaths() {
     if (localStorage.getItem("vp-local-cleared") === "1") return;
@@ -7029,7 +7042,7 @@ function initializeSharedEvents() {
     initializeSettingsMenu();
     if (window.VideoPinAuth) VideoPinAuth.onChange(user => {
         if (user && user.email === "bigdaddy697199@gmail.com") {
-            moveTagsToNameKeys().then(markListedMainTags).then(clearLocalPaths).catch(error => console.error("Tags:", error));
+            moveTagsToNameKeys().then(markListedMainTags).then(clearLocalPaths).then(removeZeroViews).catch(error => console.error("Tags:", error));
         }
     });
     document.addEventListener("click", e => {
