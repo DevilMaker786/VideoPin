@@ -89,6 +89,24 @@ function isLocalVideo(video) {
 }
 
 // Turns "1,234" or "" into a real number (0 for anything unparsable).
+// Duration: accepts 00:53:17 (HH:MM:SS), 53:17 (MM:SS) or a number of minutes (63 = 01:03:00). Returns HH:MM:SS, "" if empty, or null if not accepted.
+function normalizeDuration(value) {
+    const text = String(value ?? "").trim();
+    if (!text) return "";
+    let seconds = null;
+    let match;
+    if ((match = text.match(/^(\d{1,2}):([0-5]\d):([0-5]\d)$/))) {
+        seconds = Number(match[1]) * 3600 + Number(match[2]) * 60 + Number(match[3]);
+    } else if ((match = text.match(/^(\d{1,3}):([0-5]\d)$/))) {
+        seconds = Number(match[1]) * 60 + Number(match[2]);
+    } else if (/^\d{1,4}$/.test(text)) {
+        seconds = Number(text) * 60;
+    }
+    if (seconds === null) return null;
+    const pad = n => String(n).padStart(2, "0");
+    return `${pad(Math.floor(seconds / 3600))}:${pad(Math.floor((seconds % 3600) / 60))}:${pad(seconds % 60)}`;
+}
+
 function parseNumber(value) {
     const n = Number(String(value ?? "").replace(/,/g, "").trim());
     return Number.isFinite(n) ? n : 0;
@@ -3378,6 +3396,7 @@ function openEditVideoModal(id) {
     $("newDistributor").value = video.distributor;
     $("newDuration").value = video.duration;
     $("newViews").value = video.views;
+    if ($("newDuration")) $("newDuration").onblur = () => { const d = normalizeDuration($("newDuration").value); if (d !== null) $("newDuration").value = d; };
     $("newTags").value = video.tags.join(", ");
     $("newDate").value = video.date;
     $("newThumbnail").value = video.thumbnail;
@@ -3433,13 +3452,20 @@ async function saveVideoFromForm() {
         return;
     }
 
+    const duration = normalizeDuration(getValue("newDuration"));
+    if (duration === null) {
+        alert("Duration must be 00:53:17 (hours:minutes:seconds), 53:17 (minutes:seconds) or a number of minutes such as 63.");
+        $("newDuration")?.focus();
+        return;
+    }
+
     const videoData = {
         femaleStars: getValue("newFemaleStars"),
         maleStars: getValue("newMaleStars"),
         title,
         studio: getValue("newStudio"),
         distributor: getValue("newDistributor"),
-        duration: getValue("newDuration"),
+        duration,
         views: parseNumber($("newViews").value),
         tags: parseTags($("newTags").value),
         date: normalizeDate($("newDate").value),
