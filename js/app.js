@@ -7081,6 +7081,14 @@ function initializeSharedEvents() {
     $("closeAddModal")?.addEventListener("click", closeAddVideoModal);
     $("cancelAddVideo")?.addEventListener("click", closeAddVideoModal);
     $("saveVideo")?.addEventListener("click", saveVideoFromForm);
+    // Enter in a field of the Add / Edit video popup saves it (same as the Save button).
+    $("addVideoModal")?.addEventListener("keydown", e => {
+        if (e.key !== "Enter" || e.isComposing || e.shiftKey) return;
+        if (!$("addVideoModal").classList.contains("show")) return;
+        if (e.target.tagName !== "INPUT" || e.target.type === "button" || e.target.type === "checkbox") return;
+        e.preventDefault();
+        saveVideoFromForm();
+    });
     $("deleteEditVideo")?.addEventListener("click", () => {
         if (editingVideoId !== null) deleteVideo(editingVideoId);
     });
