@@ -371,6 +371,13 @@ async function pasteIntoField(targetId) {
         else window.addEventListener("vp-firebase-ready", () => resolve(), { once: true });
     });
     const isOwnerSignedIn = () => !!(fbAuth && fbAuth.currentUser && fbAuth.currentUser.email === OWNER_EMAIL);
+    // Waits until Firebase has finished restoring the sign-in (the saved copy can show "signed in" before that).
+    const awaitAuthReady = () => firebaseLoaded.then(() => {
+        firebaseReady();
+        return new Promise(resolve => {
+            const stop = fbAuth.onAuthStateChanged(() => { stop(); resolve(); });
+        });
+    });
 
     // Each database file is a Firestore collection; each record is its own document. Videos are keyed by
     // their title, stars and companies by their name, tags by their ID. Order is kept in a "position" field.
@@ -488,7 +495,7 @@ async function pasteIntoField(targetId) {
                         return {
                             async write(chunk) { text += chunk; },
                             async close() {
-                                if (!isOwnerSignedIn()) throw fail("Sign in with the owner Google account to save changes.", 403);
+                                await awaitAuthReady(); if (!isOwnerSignedIn()) throw fail("Sign in with the owner Google account to save changes.", 403);
                                 await writeCollection(spec, coll, JSON.parse(text));
                             }
                         };
@@ -649,7 +656,7 @@ async function pasteIntoField(targetId) {
         const copy = structuredClone(before);
         const result = change(copy);
         const next = result === undefined ? copy : result;
-        if (!isOwnerSignedIn()) throw fail("Sign in with the owner Google account to save changes.", 403);
+        await awaitAuthReady(); if (!isOwnerSignedIn()) throw fail("Sign in with the owner Google account to save changes.", 403);
         data[name] = next;
         dataVersion++;
         writeCache(data);
