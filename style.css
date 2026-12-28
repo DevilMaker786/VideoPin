@@ -5318,3 +5318,18 @@ button.vl-link:hover { border-color: var(--accent-strong); background: var(--sur
 
 /* Home page: the "★ Star" source menu is removed (the favorites star button stays in the tag bar) */
 #sourceFilter { display: none !important; }
+
+/* Video details: compact popup */
+#videoLinksModal .modal-content { width: min(760px, 94vw); max-height: 88vh; overflow: auto; border-radius: 16px; position: relative; }
+#videoLinksModal .modal-content::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 3px; background: linear-gradient(90deg, var(--accent-strong), color-mix(in srgb, var(--accent-strong) 30%, transparent)); }
+#videoLinksModal .video-links-header { padding: 10px 14px; }
+#videoLinksModal .video-links-header h2 { font-size: 15px; margin: 2px 0 0; }
+#videoLinksModal .video-links-kicker { font-size: 9.5px; letter-spacing: .12em; }
+#videoLinksModal .video-links-layout,
+#videoLinksModal .video-links-grid.vl-3col { gap: 12px; padding: 12px; }
+#videoLinksModal .vl-preview-img,
+#videoLinksModal .vl-preview-empty { aspect-ratio: 16 / 10; border-radius: 10px; }
+#videoLinksModal .vl-link-list,
+#videoLinksModal .sc-details-links { gap: 5px; }
+#videoLinksModal .sc-detail-link { padding: 5px 9px; font-size: 12px; }
+#videoLinksModal .video-links-details { padding: 10px; }

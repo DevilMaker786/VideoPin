@@ -3008,7 +3008,7 @@ function openVideoLinksModal(video, allowPopup = true) {
     if (!links) return;
     links.innerHTML = "";
     // List view: the panel is inline, so Edit goes in the header (before ×). Grid popup keeps it in the body.
-    const inHeader = currentView === "list";
+    const inHeader = false;   // the details are always a popup now (Edit sits in the body)
     modal.querySelector(".video-links-header-edit")?.remove();
     modal.querySelector(".video-link-fav-btn")?.remove();
 
@@ -3147,10 +3147,6 @@ function showVideoLinksPanel(videoId, allowPopup) {
     detachVideoLinksInline();
     videoLinksInlineId = id;
 
-    if (currentView === "list" && placeVideoLinksInline()) {
-        modal.classList.remove("show");
-        return;
-    }
     if (allowPopup || alreadyPopup) {
         modal.classList.add("show");
     } else {
@@ -3160,6 +3156,7 @@ function showVideoLinksPanel(videoId, allowPopup) {
 
 // Places the panel right after its row in the list. Returns false if that row isn't rendered.
 function placeVideoLinksInline() {
+    return false;   // the details panel is a popup in every view
     const modal = $("videoLinksModal");
     if (!modal || videoLinksInlineId === null) return false;
 
