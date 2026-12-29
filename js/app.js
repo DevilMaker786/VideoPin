@@ -3741,6 +3741,16 @@ function getScList(type) {
         });
     });
 
+    // Studios and distributors saved in the Companies database are listed too (with their Major setting),
+    // even when no video uses them yet.
+    if (type === "studio" || type === "distributor") {
+        scDetails[type].forEach((details, key) => {
+            const entry = entries.get(key) || { name: details.name || key, gender: type, count: 0, localCount: 0 };
+            entry.major = details.major || "";
+            entries.set(key, entry);
+        });
+    }
+
     return [...entries.values()]
         .map(entry => ({ ...entry, thumbnail: scThumbnails[type].get(entry.name.toLowerCase()) || "" }))
         .sort((a, b) => a.name.localeCompare(b.name));
