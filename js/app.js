@@ -767,7 +767,7 @@ async function pasteIntoField(targetId) {
     };
     // Turns a stored company into the four-category shape the pages use (IAFD / DATA 18 for that role).
     function companyForRole(item, role) {
-        const out = { name: item.name, favorite: item.favorite === true, major: item.major || "" };
+        const out = { name: item.name, favorite: item.favorite === true };
         COMPANY_SHARED.forEach(c => { out[c] = item[c] || ""; });
         out.IAFD = item[COMPANY_LINK[role].IAFD] || "";
         out["DATA 18"] = item[COMPANY_LINK[role]["DATA 18"]] || "";
@@ -778,7 +778,6 @@ async function pasteIntoField(targetId) {
     // Copies the form values into a stored company for one role.
     function setCompanyValues(item, role, values) {
         COMPANY_SHARED.forEach(c => { item[c] = cleanText(values[c]); });
-        if (values.major !== undefined) item.major = cleanText(values.major);
         // A role-specific field (e.g. "IAFD-Distributors") is used when it is sent; otherwise
         // the generic IAFD / DATA 18 value applies to the role being edited.
         COMPANY_TYPES.forEach(r => {
@@ -4335,34 +4334,28 @@ function renderStarsCompanies() {
     countText = `${list.length} ${list.length === 1 ? singular : plural}`;
     emptyText = `No ${plural} found.`;
     if (scCommonOnly && !scFavoritesOnly && !scDetailsMode && !isCeleb) {
-        // Major view: each major distributor on the left, its related distributors and studios on the right
-        const majors = list.filter(item => item.major === "self");
-        const everything = [...getScList("studio"), ...getScList("distributor")];
-        const rows = majors.map(major => {
-            const seen = new Set();
-            const related = everything.filter(item => {
-                if (!item.major || item.major === "self" || getTagKey(item.major) !== getTagKey(major.name)) return false;
-                const id = `${item.gender}:${getTagKey(item.name)}`;
-                if (seen.has(id)) return false;
-                seen.add(id);
-                return true;
-            });
-            return { entry: major, related };
+        // Distributor view: each distributor on the left (its card), its studios on the right (their cards)
+        const relations = new Map(distributorStudioRows().map(row => [row.key, row]));
+        const studioItems = new Map(getScList("studio").map(item => [item.name.toLowerCase(), item]));
+        const rows = list.map(entry => {
+            const relation = relations.get(getTagKey(entry.name));
+            return { entry, studios: relation ? relation.studios : new Map() };
         });
-        list = majors;
-        countText = `${rows.length} ${rows.length === 1 ? "major" : "majors"}`;
-        emptyText = "No major distributors yet. Set one in its Edit popup (Major: This is a major distributor).";
+        list = rows.map(row => row.entry);
+        countText = `${rows.length} ${rows.length === 1 ? "distributor" : "distributors"}`;
+        emptyText = "No distributors found.";
         grid.classList.add("dsr-host");
+        const studioCard = (key, name) => createScCard(studioItems.get(key) || { name, gender: "studio", count: 0, localCount: 0, thumbnail: "" }, false);
         grid.innerHTML = rows.map(row => `
             <div class="dsr-row">
                 <div class="dsr-left">${createScCard(row.entry, false)}</div>
                 <div class="dsr-right">
-                    ${row.related.length
-                        ? row.related.map(item => createScCard(item, false)).join("")
-                        : `<div class="dsr-none">No related items</div>`}
+                    ${row.studios.size
+                        ? [...row.studios.entries()].map(([key, name]) => studioCard(key, name)).join("")
+                        : `<div class="dsr-none">No studio</div>`}
                 </div>
             </div>`).join("");
-        list = rows.map(row => row.entry);
+        list = rows;
     } else {
         grid.classList.remove("dsr-host");
         grid.innerHTML = list.map(item => createScCard(item, isCeleb)).join("");
@@ -4843,23 +4836,6 @@ function renderScEditView(type, name, details, options = {}) {
         </form>
     `;
 
-    if (type === "studio" || type === "distributor") {
-        const host = $("scDetailsEditForm")?.querySelector(".sc-edit-fields") || $("scDetailsEditForm");
-        const current = details.major || "";
-        const majors = getScList("distributor").filter(item => item.major === "self" && getTagKey(item.name) !== getTagKey(name || ""));
-        const options = [
-            `<option value="">Not set</option>`,
-            ...(type === "distributor" ? [`<option value="self"${current === "self" ? " selected" : ""}>This is a major distributor</option>`] : []),
-            ...majors.map(m => `<option value="${escapeHTML(m.name)}"${current && current !== "self" && getTagKey(current) === getTagKey(m.name) ? " selected" : ""}>Related to ${escapeHTML(m.name)}</option>`),
-        ].join("");
-        host?.insertAdjacentHTML("beforeend", `
-            <label class="sc-edit-field sc-edit-major">
-                <span>Major</span>
-                <div class="sc-edit-field-row">
-                    <select id="scEditInput_major" data-sc-field="major">${options}</select>
-                </div>
-            </label>`);
-    }
     $("scEditInput_Thumbnails")?.addEventListener("input", e => updateScThumbPreview(e.target.value));
     updateScThumbPreview(details.Thumbnails);
     if (isWideType) initializeScFitControls($("scDetailsEditForm"));
