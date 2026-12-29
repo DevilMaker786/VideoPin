@@ -6067,14 +6067,14 @@ function buildTbTagButtons() {
         container.appendChild(divider);
     };
 
-    // The same bar as the home page: All, then the tags in the saved order with their separators (hidden tags left out).
+    // The same bar as the home page: All, a divider, then the tags (hidden tags left out).
     addButton("all", "All");
-    addDivider();
-    barLayout.forEach(item => {
-        if (item.separator) { addDivider(); return; }
-        const key = item.key;
-        if (!masterTags.has(key) || hiddenFromBar.has(key)) return;
-        addButton(key, masterTags.get(key), masterTagDescriptions.get(key) || "");
+    let previousKey = "all";
+    masterTags.forEach((displayName, key) => {
+        if (hiddenFromBar.has(key)) return;   // removed from the bar in "Tags bar order"
+        if (previousKey === "all") addDivider();
+        addButton(key, displayName, masterTagDescriptions.get(key) || "");
+        previousKey = key;
     });
 }
 
