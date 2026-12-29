@@ -7067,20 +7067,15 @@ function initializeVideoFieldSuggest() {
 }
 
 function initializeSharedEvents() {
-    // On the home page, clicking a star, studio, distributor or tag name in the list shows the results here
-    // (the search box or the tag bar), instead of opening another page.
+    // On the home page, clicking a star, studio, distributor or tag name in the list fills the search box
+    // with that name, so the results show here instead of opening another page.
     document.addEventListener("click", e => {
         const link = e.target.closest(".list-link");
         if (!link || !$("globalSearch") || document.body.dataset.page !== "home") return;
         e.preventDefault();
         const label = link.textContent.trim();
-        if (link.dataset.listLink === "tag") {
-            currentTag = getTagKey(label);
-            syncHomeTag();
-        } else {
-            $("globalSearch").value = label;
-            searchText = label;
-        }
+        $("globalSearch").value = label;
+        searchText = label;
         refreshCurrentView();
     });
     initializeVideoFieldSuggest();
