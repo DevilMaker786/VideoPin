@@ -779,6 +779,7 @@ async function pasteIntoField(targetId) {
     function setCompanyValues(item, role, values) {
         COMPANY_SHARED.forEach(c => { item[c] = cleanText(values[c]); });
         if (values.major !== undefined) item.major = cleanText(values.major);
+        if (values.major !== undefined) item.major = cleanText(values.major);
         // A role-specific field (e.g. "IAFD-Distributors") is used when it is sent; otherwise
         // the generic IAFD / DATA 18 value applies to the role being edited.
         COMPANY_TYPES.forEach(r => {
@@ -1784,6 +1785,7 @@ async function loadScDatabase() {
             if (!name) return;
 
             const entry = { name, favorite: item.favorite === true };
+            if (item.major !== undefined) entry.major = cleanString(item.major);   // the Major setting (companies)
             SC_DETAIL_COLUMNS.forEach(column => { entry[column] = cleanString(item[column]); });
             SC_COMPANY_LINK_FIELDS.forEach(field => { if (item[field] !== undefined) entry[field] = cleanString(item[field]); });
             details.set(name.toLowerCase(), entry);
@@ -1813,6 +1815,9 @@ async function updateScDetails(type, name, values) {
     const extras = SC_COMPANY_LINK_FIELDS.filter(field => values[field] !== undefined);
     extras.forEach(field => { details[field] = cleanString(values[field]); });
 
+    // The Major setting (distributors) is sent too.
+    if (values.major !== undefined) details.major = cleanString(values.major);
+
     details.name = cleanString(name);
     scDetails[type].set(key, details);
 
@@ -1823,7 +1828,7 @@ async function updateScDetails(type, name, values) {
     try {
         const result = await apiJson(SC_API, {
             method: "PUT",
-            body: JSON.stringify({ type, name: details.name, values: Object.fromEntries([...SC_DETAIL_COLUMNS, ...extras].map(column => [column, details[column] || ""])) })
+            body: JSON.stringify({ type, name: details.name, values: Object.fromEntries([...SC_DETAIL_COLUMNS, ...extras, ...(values.major !== undefined ? ["major"] : [])].map(column => [column, details[column] || ""])) })
         });
         // Reload the databases so a common name shows the new values under both studios and distributors.
         try { await loadScDatabase(); }
@@ -3737,6 +3742,15 @@ function getScList(type) {
         });
     });
 
+    // Studios and distributors saved in the Companies database are listed too (with their Major setting).
+    if (type === "studio" || type === "distributor") {
+        scDetails[type].forEach((details, key) => {
+            const entry = entries.get(key) || { name: details.name || key, gender: type, count: 0, localCount: 0 };
+            entry.major = details.major || "";
+            entries.set(key, entry);
+        });
+    }
+
     return [...entries.values()]
         .map(entry => ({ ...entry, thumbnail: scThumbnails[type].get(entry.name.toLowerCase()) || "" }))
         .sort((a, b) => a.name.localeCompare(b.name));
@@ -4843,23 +4857,6 @@ function renderScEditView(type, name, details, options = {}) {
         </form>
     `;
 
-    if (type === "studio" || type === "distributor") {
-        const host = $("scDetailsEditForm")?.querySelector(".sc-edit-fields") || $("scDetailsEditForm");
-        const current = details.major || "";
-        const majors = getScList("distributor").filter(item => item.major === "self" && getTagKey(item.name) !== getTagKey(name || ""));
-        const options = [
-            `<option value="">Not set</option>`,
-            ...(type === "distributor" ? [`<option value="self"${current === "self" ? " selected" : ""}>This is a major distributor</option>`] : []),
-            ...majors.map(m => `<option value="${escapeHTML(m.name)}"${current && current !== "self" && getTagKey(current) === getTagKey(m.name) ? " selected" : ""}>Related to ${escapeHTML(m.name)}</option>`),
-        ].join("");
-        host?.insertAdjacentHTML("beforeend", `
-            <label class="sc-edit-field sc-edit-major">
-                <span>Major</span>
-                <div class="sc-edit-field-row">
-                    <select id="scEditInput_major" data-sc-field="major">${options}</select>
-                </div>
-            </label>`);
-    }
     $("scEditInput_Thumbnails")?.addEventListener("input", e => updateScThumbPreview(e.target.value));
     updateScThumbPreview(details.Thumbnails);
     if (isWideType) initializeScFitControls($("scDetailsEditForm"));
@@ -4875,6 +4872,21 @@ function renderScEditView(type, name, details, options = {}) {
     `);
 
     $("scDetailsCancelBtn")?.addEventListener("click", closeScDetailsModal);
+
+    // Distributors: an On / Off button in the header sets whether this distributor is a major one.
+    if (type === "distributor") {
+        let majorOn = (details.major || "") === "self";
+        $("scDetailsEditForm")?.insertAdjacentHTML("beforeend", `<input type="hidden" id="scMajorValue" data-sc-field="major" value="">`);
+        const paint = () => {
+            $("scMajorValue").value = majorOn ? "self" : "";
+            const button = $("scMajorBtn");
+            button.textContent = majorOn ? "Major: On" : "Major: Off";
+            button.classList.toggle("is-on", majorOn);
+        };
+        $("scDetailsModal")?.querySelector(".sc-details-header-actions")?.insertAdjacentHTML("afterbegin", `<button id="scMajorBtn" class="sc-details-cancel-btn" type="button"></button>`);
+        $("scMajorBtn").addEventListener("click", () => { majorOn = !majorOn; paint(); });
+        paint();
+    }
 
     $("scDetailsSaveBtn")?.addEventListener("click", async () => {
         const values = {};
