@@ -1813,9 +1813,6 @@ async function updateScDetails(type, name, values) {
     const extras = SC_COMPANY_LINK_FIELDS.filter(field => values[field] !== undefined);
     extras.forEach(field => { details[field] = cleanString(values[field]); });
 
-    // The Major choice (a studio or distributor edit) is sent too.
-    if (values.major !== undefined) details.major = cleanString(values.major);
-
     details.name = cleanString(name);
     scDetails[type].set(key, details);
 
@@ -1826,7 +1823,7 @@ async function updateScDetails(type, name, values) {
     try {
         const result = await apiJson(SC_API, {
             method: "PUT",
-            body: JSON.stringify({ type, name: details.name, values: Object.fromEntries([...SC_DETAIL_COLUMNS, ...extras, ...(values.major !== undefined ? ["major"] : [])].map(column => [column, details[column] || ""])) })
+            body: JSON.stringify({ type, name: details.name, values: Object.fromEntries([...SC_DETAIL_COLUMNS, ...extras].map(column => [column, details[column] || ""])) })
         });
         // Reload the databases so a common name shows the new values under both studios and distributors.
         try { await loadScDatabase(); }
@@ -4851,9 +4848,9 @@ function renderScEditView(type, name, details, options = {}) {
         const current = details.major || "";
         const majors = getScList("distributor").filter(item => item.major === "self" && getTagKey(item.name) !== getTagKey(name || ""));
         const options = [
-            `<option value="">—</option>`,
-            ...(type === "distributor" ? [`<option value="self"${current === "self" ? " selected" : ""}>Major</option>`] : []),
-            ...majors.map(m => `<option value="${escapeHTML(m.name)}"${current && current !== "self" && getTagKey(current) === getTagKey(m.name) ? " selected" : ""}>↳ ${escapeHTML(m.name)}</option>`),
+            `<option value="">Not set</option>`,
+            ...(type === "distributor" ? [`<option value="self"${current === "self" ? " selected" : ""}>This is a major distributor</option>`] : []),
+            ...majors.map(m => `<option value="${escapeHTML(m.name)}"${current && current !== "self" && getTagKey(current) === getTagKey(m.name) ? " selected" : ""}>Related to ${escapeHTML(m.name)}</option>`),
         ].join("");
         host?.insertAdjacentHTML("beforeend", `
             <label class="sc-edit-field sc-edit-major">
