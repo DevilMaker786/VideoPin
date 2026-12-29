@@ -1784,7 +1784,6 @@ async function loadScDatabase() {
             if (!name) return;
 
             const entry = { name, favorite: item.favorite === true };
-            if (item.major !== undefined) entry.major = cleanString(item.major);   // the Major setting (companies)
             SC_DETAIL_COLUMNS.forEach(column => { entry[column] = cleanString(item[column]); });
             SC_COMPANY_LINK_FIELDS.forEach(field => { if (item[field] !== undefined) entry[field] = cleanString(item[field]); });
             details.set(name.toLowerCase(), entry);
