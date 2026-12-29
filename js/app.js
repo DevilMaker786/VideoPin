@@ -4365,7 +4365,7 @@ function renderStarsCompanies() {
         });
         list = majors;
         countText = `${rows.length} ${rows.length === 1 ? "major" : "majors"}`;
-        emptyText = "No major distributors yet. Set one in its Edit popup (Major: This is a major distributor).";
+        emptyText = "No major distributors yet. In a distributor's Edit popup, set Major to Major.";
         grid.classList.add("dsr-host");
         grid.innerHTML = rows.map(row => `
             <div class="dsr-row">
