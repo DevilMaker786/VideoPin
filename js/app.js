@@ -3801,6 +3801,7 @@ function initializeScBarEvents() {
             } else {
                 scCommonOnly = !scCommonOnly;
             }
+            if (scCommonOnly) scType = "distributor";   // Common lists the distributors (with their studios)
             if (scCommonOnly) {
                 scFavoritesOnly = false;
                 scSort = "default";
@@ -4332,7 +4333,7 @@ function renderStarsCompanies() {
     const [singular, plural] = isCeleb ? ["celebrity", "celebrities"] : ["company", "companies"];
     countText = `${list.length} ${list.length === 1 ? singular : plural}`;
     emptyText = `No ${plural} found.`;
-    if (scType === "distributor" && !scFavoritesOnly && !scDetailsMode && !isCeleb) {
+    if (scCommonOnly && !scFavoritesOnly && !scDetailsMode && !isCeleb) {
         // Distributor view: each distributor on the left (its card), its studios on the right (their cards)
         const relations = new Map(distributorStudioRows().map(row => [row.key, row]));
         const studioItems = new Map(getScList("studio").map(item => [item.name.toLowerCase(), item]));
