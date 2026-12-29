@@ -5333,3 +5333,6 @@ button.vl-link:hover { border-color: var(--accent-strong); background: var(--sur
 #videoLinksModal .sc-details-links { gap: 5px; }
 #videoLinksModal .sc-detail-link { padding: 5px 9px; font-size: 12px; }
 #videoLinksModal .video-links-details { padding: 10px; }
+
+/* Edit popup: the Major choice */
+.sc-edit-major select { width: 100%; height: 30px; padding: 0 8px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); color: var(--text-strong); font: inherit; font-size: 12px; }
