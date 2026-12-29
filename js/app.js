@@ -4845,12 +4845,10 @@ function renderScEditView(type, name, details, options = {}) {
     $("closeScDetailsModal").insertAdjacentHTML("beforebegin", `
         <div class="sc-details-header-actions">
             ${commonBadgeHtml}
-            <button id="scDetailsCancelBtn" class="sc-details-cancel-btn" type="button">Cancel</button>
             <button id="scDetailsSaveBtn" class="sc-details-save-btn" type="button">${isNew ? "Add" : "Save Changes"}</button>
         </div>
     `);
 
-    $("scDetailsCancelBtn")?.addEventListener("click", closeScDetailsModal);
 
     $("scDetailsSaveBtn")?.addEventListener("click", async () => {
         const values = {};
