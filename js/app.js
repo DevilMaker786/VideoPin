@@ -699,16 +699,16 @@ async function pasteIntoField(targetId) {
         unsavedChanges = false;
     }
     let retries = 0;
+    // Saves the unsaved changes. The returned promise resolves only when Firebase has the change.
     function queueFlush() {
-        saveQueue = saveQueue
-            .then(flushUnsaved)
-            .then(() => { retries = 0; })
-            .catch(error => {
-                console.error("Save failed:", error);
-                unsavedChanges = true;
-                if (typeof showNotice === "function") showNotice("Could not save to Firebase. Your change stays on screen and will be saved again.");
-                if (retries++ < 6) setTimeout(() => queueFlush(), 10000);   // try again in 10 seconds (up to 6 times)
-            });
+        const run = saveQueue.then(flushUnsaved).then(() => { retries = 0; });
+        saveQueue = run.catch(error => {
+            console.error("Save failed:", error);
+            unsavedChanges = true;
+            if (typeof showNotice === "function") showNotice("Could not save to Firebase. Your change stays on screen and will be saved again.");
+            if (retries++ < 6) setTimeout(() => queueFlush().catch(() => {}), 10000);   // try again in 10 seconds (up to 6 times)
+        });
+        return run;
     }
     async function update(name, change) {
         const before = data[name];
@@ -722,8 +722,11 @@ async function pasteIntoField(targetId) {
         writeCache(data);
         unsavedChanges = true;
         pendingSaves++;
-        queueFlush();
-        saveQueue = saveQueue.finally(() => { pendingSaves--; });
+        try {
+            await queueFlush();   // the caller (and its "saved" message) waits until Firebase has the change
+        } finally {
+            pendingSaves--;
+        }
     }
 
     /* ---------- videos ---------- */
