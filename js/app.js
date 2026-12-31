@@ -398,6 +398,7 @@ async function pasteIntoField(targetId) {
             const data = d.data();
             if (d.id === META_DOC) { nextId = data.nextId || 1; return; }
             const { position = 0, ...item } = data;
+            storedPositions.set(`${spec.coll}:${d.id}`, position);
             rows.push({ position, item });
         });
         rows.sort((a, b) => a.position - b.position);
@@ -443,12 +444,37 @@ async function pasteIntoField(targetId) {
     async function writeChanges(spec, coll, before, after) {
         const oldRows = rowsOf(spec, before), newRows = rowsOf(spec, after);
         const withoutPosition = row => { const { position, ...rest } = row; return JSON.stringify(rest); };
+        const ids = [...newRows.keys()].filter(id => id !== META_DOC);
+        const stored = id => storedPositions.get(`${spec.coll}:${id}`);
+
+        // Keep the stored positions that are still in order. The others get a position between their neighbours.
+        const kept = ids.map(id => (oldRows.has(id) && stored(id) !== undefined ? stored(id) : null));
+        let last = -Infinity;
+        kept.forEach((value, i) => { if (value !== null && value > last) last = value; else kept[i] = null; });
+        const position = new Map();
+        let i = 0;
+        while (i < ids.length) {
+            if (kept[i] !== null) { position.set(ids[i], kept[i]); i++; continue; }
+            let j = i;
+            while (j < ids.length && kept[j] === null) j++;
+            const count = j - i;
+            const prev = i > 0 ? kept[i - 1] : null;
+            const next = j < ids.length ? kept[j] : null;
+            const start = prev !== null ? prev : (next !== null ? next - 1000 * (count + 1) : 0);
+            const end = next !== null ? next : start + 1000 * (count + 1);
+            const step = (end - start) / (count + 1);
+            for (let k = 0; k < count; k++) position.set(ids[i + k], start + step * (k + 1));
+            i = j;
+        }
+
         const ops = [];
         oldRows.forEach((_, id) => { if (!newRows.has(id)) ops.push({ del: true, ref: coll.doc(id) }); });
-        newRows.forEach((row, id) => {
+        ids.forEach(id => {
+            const row = newRows.get(id);
+            row.position = position.get(id);
             const old = oldRows.get(id);
             if (!old || withoutPosition(old) !== withoutPosition(row)) ops.push({ set: true, ref: coll.doc(id), data: row });
-            else if (old.position !== row.position) ops.push({ merge: true, ref: coll.doc(id), data: { position: row.position } });
+            else if (stored(id) !== row.position) ops.push({ merge: true, ref: coll.doc(id), data: { position: row.position } });
         });
         for (let i = 0; i < ops.length; i += 400) {          // Firestore allows up to 500 writes per batch
             const batch = fbDb.batch();
@@ -459,6 +485,8 @@ async function pasteIntoField(targetId) {
             });
             await batch.commit();
         }
+        ids.forEach(id => storedPositions.set(`${spec.coll}:${id}`, position.get(id)));
+        oldRows.forEach((_, id) => { if (!newRows.has(id)) storedPositions.delete(`${spec.coll}:${id}`); });
     }
 
     async function writeCollection(spec, coll, value) {
@@ -475,6 +503,8 @@ async function pasteIntoField(targetId) {
             await batch.commit();
             task.done += part.length;
         }
+        keep.forEach((data, id) => { if (id !== META_DOC) storedPositions.set(`${spec.coll}:${id}`, data.position); });
+        existing.docs.forEach(d => { if (!keep.has(d.id)) storedPositions.delete(`${spec.coll}:${d.id}`); });
     }
 
     // Mimics the small part of the folder-handle API used by readJsonFile / writeJsonFile.
@@ -588,6 +618,8 @@ async function pasteIntoField(targetId) {
     /* ---------- fast start: show the saved copy in this browser, refresh it from Firebase in the background ---------- */
     // The saved copy keeps the library and when it was saved. While it is fresh, pages do not re-read Firebase.
     const CACHE_KEY = "videopin-cache-v1";
+    // The position each record has in the database (used to save only what changed).
+    const storedPositions = new Map();
     function readCache() {
         try {
             const saved = JSON.parse(localStorage.getItem(CACHE_KEY) || "null");
@@ -595,7 +627,7 @@ async function pasteIntoField(targetId) {
         } catch { return null; }
     }
     function writeCache(value) {
-        try { localStorage.setItem(CACHE_KEY, JSON.stringify({ at: Date.now(), data: value })); } catch { /* full or blocked: just skip the copy */ }
+        try { localStorage.setItem(CACHE_KEY, JSON.stringify({ at: Date.now(), data: value, positions: Object.fromEntries(storedPositions) })); } catch { /* full or blocked: just skip the copy */ }
     }
     let refreshing = null;
     // Fetches the latest data; if it differs from what the page shows, the page is told to redraw.
@@ -624,6 +656,7 @@ async function pasteIntoField(targetId) {
         const readFromFirebase = !sessionStorage.getItem("vp-read-this-tab") || navType === "reload";
         sessionStorage.setItem("vp-read-this-tab", "1");
         if (cached && KEYS.every(k => cached.data[k])) {
+            Object.entries(cached.positions || {}).forEach(([key, value]) => storedPositions.set(key, value));
             data = cached.data;               // instant: the page opens from the saved copy
             if (readFromFirebase) refreshInBackground();
             return Promise.resolve(data);
