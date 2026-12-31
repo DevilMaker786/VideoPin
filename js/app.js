@@ -637,10 +637,11 @@ async function pasteIntoField(targetId) {
         const startVersion = dataVersion;
         return refreshing = fetchFromServer().then(fresh => {
             // A save happened while this was reading (or is still being written): its result may be older, so drop it.
-            if (startVersion !== dataVersion || pendingSaves > 0) return;
+            if (startVersion !== dataVersion || pendingSaves > 0 || unsavedChanges) return;
             writeCache(fresh);
             if (JSON.stringify(fresh) !== JSON.stringify(data)) {
                 data = fresh;
+                savedState.clear();
                 window.dispatchEvent(new Event("vp-data-updated"));
             }
         }).catch(error => console.error("Background refresh failed:", error))
@@ -684,27 +685,45 @@ async function pasteIntoField(targetId) {
     // A write that fails reloads the data from Firebase and tells the user.
     let pendingSaves = 0;
     let saveQueue = Promise.resolve();
+    // The state Firebase has for each database (the base for the next save). Changes that are not saved yet stay on screen.
+    const savedState = new Map();
+    let unsavedChanges = false;
+    async function flushUnsaved() {
+        for (const name of KEYS) {
+            if (!savedState.has(name)) continue;
+            if (JSON.stringify(savedState.get(name)) === JSON.stringify(data[name])) continue;
+            const spec = COLLECTION_SPEC[FILES[name]];
+            await writeChanges(spec, firebaseReady().collection(spec.coll), savedState.get(name), data[name]);
+            savedState.set(name, structuredClone(data[name]));
+        }
+        unsavedChanges = false;
+    }
+    let retries = 0;
+    function queueFlush() {
+        saveQueue = saveQueue
+            .then(flushUnsaved)
+            .then(() => { retries = 0; })
+            .catch(error => {
+                console.error("Save failed:", error);
+                unsavedChanges = true;
+                if (typeof showNotice === "function") showNotice("Could not save to Firebase. Your change stays on screen and will be saved again.");
+                if (retries++ < 6) setTimeout(() => queueFlush(), 10000);   // try again in 10 seconds (up to 6 times)
+            });
+    }
     async function update(name, change) {
         const before = data[name];
         const copy = structuredClone(before);
         const result = change(copy);
         const next = result === undefined ? copy : result;
         await awaitAuthReady(); if (!isOwnerSignedIn()) throw fail("Sign in with the owner Google account to save changes.", 403);
+        if (!savedState.has(name)) savedState.set(name, structuredClone(before));
         data[name] = next;
         dataVersion++;
         writeCache(data);
+        unsavedChanges = true;
         pendingSaves++;
-        saveQueue = saveQueue
-            .then(() => writeChanges(COLLECTION_SPEC[FILES[name]], firebaseReady().collection(COLLECTION_SPEC[FILES[name]].coll), before, next))
-            .catch(async error => {
-                console.error("Save failed:", error);
-                if (typeof showNotice === "function") showNotice("Could not save to Firebase: " + (error.message || error));
-                const fresh = await fetchFromServer();
-                data = fresh;
-                writeCache(fresh);
-                window.dispatchEvent(new Event("vp-data-updated"));
-            })
-            .finally(() => { pendingSaves--; });
+        queueFlush();
+        saveQueue = saveQueue.finally(() => { pendingSaves--; });
     }
 
     /* ---------- videos ---------- */
