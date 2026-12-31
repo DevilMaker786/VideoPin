@@ -5333,3 +5333,7 @@ button.vl-link:hover { border-color: var(--accent-strong); background: var(--sur
 #videoLinksModal .sc-details-links { gap: 5px; }
 #videoLinksModal .sc-detail-link { padding: 5px 9px; font-size: 12px; }
 #videoLinksModal .video-links-details { padding: 10px; }
+
+/* Search: clear button shows an X icon */
+.search-clear { display: flex; align-items: center; justify-content: center; }
+.search-clear svg { width: 11px; height: 11px; }
