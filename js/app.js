@@ -1373,7 +1373,7 @@ header: `<header class="header">
     <div class="search-container">
         <span class="search-icon">🔍</span>
         <input type="text" id="globalSearch" placeholder="Search videos, stars, studio, tags..." autocomplete="off">
-        <button id="clearSearchBtn" class="search-clear" type="button" hidden aria-label="Clear search" title="Clear search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+        <button id="clearSearchBtn" class="search-clear" type="button" hidden aria-label="Clear search" title="Clear search">×</button>
     </div>
 
     <!-- ==================== ICON LINKS (Tags, Settings) ========= -->
@@ -7075,7 +7075,7 @@ function initializeSharedEvents() {
         e.preventDefault();
         const label = link.textContent.trim();
         $("globalSearch").value = label;
-        $("globalSearch").dispatchEvent(new Event("input"));   // also shows the clear button
+        searchText = label;
         refreshCurrentView();
     });
     initializeVideoFieldSuggest();
