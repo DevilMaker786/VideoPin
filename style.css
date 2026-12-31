@@ -5337,3 +5337,6 @@ button.vl-link:hover { border-color: var(--accent-strong); background: var(--sur
 /* Search: clear button shows an X icon */
 .search-clear { display: flex; align-items: center; justify-content: center; }
 .search-clear svg { width: 11px; height: 11px; }
+
+/* A video row whose change is not in the database yet */
+.list-unsaved { margin-left: 6px; color: #f5a524; font-size: 12px; }

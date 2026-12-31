@@ -688,7 +688,26 @@ async function pasteIntoField(targetId) {
     // The state Firebase has for each database (the base for the next save). Changes that are not saved yet stay on screen.
     const savedState = new Map();
     let unsavedChanges = false;
+    // Saved-state tracking: a version for every change; the "saved" report waits for Firebase to have that version.
+    let lastSavedVersion = 0;
+    const savedWaiters = [];
+    let unsavedVideoIds = new Set();
+    const settleWaiters = saved => {
+        for (let i = savedWaiters.length - 1; i >= 0; i--) {
+            if (saved && savedWaiters[i].version <= lastSavedVersion) { savedWaiters[i].resolve(true); savedWaiters.splice(i, 1); }
+            else if (!saved) { savedWaiters[i].resolve(false); savedWaiters.splice(i, 1); }
+        }
+    };
+    function computeUnsavedVideoIds() {
+        const rowsById = list => new Map(((list && list.videos) || []).map(v => [String(v.id), JSON.stringify(v)]));
+        const was = rowsById(savedState.get("videos")), now = rowsById(data.videos);
+        const ids = new Set();
+        now.forEach((json, id) => { if (was.get(id) !== json) ids.add(id); });
+        was.forEach((json, id) => { if (!now.has(id)) ids.add(id); });
+        return ids;
+    }
     async function flushUnsaved() {
+        const covers = dataVersion;
         for (const name of KEYS) {
             if (!savedState.has(name)) continue;
             if (JSON.stringify(savedState.get(name)) === JSON.stringify(data[name])) continue;
@@ -697,6 +716,10 @@ async function pasteIntoField(targetId) {
             savedState.set(name, structuredClone(data[name]));
         }
         unsavedChanges = false;
+        lastSavedVersion = Math.max(lastSavedVersion, covers);
+        unsavedVideoIds = new Set();
+        settleWaiters(true);
+        window.dispatchEvent(new Event("vp-saved"));
     }
     let retries = 0;
     // Saves the unsaved changes. The returned promise resolves only when Firebase has the change.
@@ -705,7 +728,9 @@ async function pasteIntoField(targetId) {
         saveQueue = run.catch(error => {
             console.error("Save failed:", error);
             unsavedChanges = true;
-            if (typeof showNotice === "function") showNotice("Could not save to Firebase. Your change stays on screen and will be saved again.");
+            unsavedVideoIds = computeUnsavedVideoIds();
+            settleWaiters(false);
+            window.dispatchEvent(new Event("vp-save-failed"));
             if (retries++ < 6) setTimeout(() => queueFlush().catch(() => {}), 10000);   // try again in 10 seconds (up to 6 times)
         });
         return run;
@@ -722,11 +747,7 @@ async function pasteIntoField(targetId) {
         writeCache(data);
         unsavedChanges = true;
         pendingSaves++;
-        try {
-            await queueFlush();   // the caller (and its "saved" message) waits until Firebase has the change
-        } finally {
-            pendingSaves--;
-        }
+        queueFlush().catch(() => {}).finally(() => { pendingSaves--; });   // saved in the background; the caller does not wait
     }
 
     /* ---------- videos ---------- */
@@ -1372,6 +1393,12 @@ async function pasteIntoField(targetId) {
     // Used by the page for the Fit / Fill field on each record.
     window.VideoPinData = () => data;
     window.VideoPinUpdate = (name, change) => update(name, change);
+    window.VideoPinVersion = () => dataVersion;
+    window.VideoPinWaitForSaved = version => new Promise(resolve => {
+        if (lastSavedVersion >= version) resolve(true);
+        else savedWaiters.push({ version, resolve });
+    });
+    window.VideoPinUnsavedIds = () => unsavedVideoIds;
     window.VideoPinRewriteVideos = () => writeCollection(COLLECTION_SPEC["videos.json"], firebaseReady().collection("videos"), data.videos || { nextId: 1, videos: [] });
     window.VideoPinRewriteTags = () => writeCollection(COLLECTION_SPEC["tags.json"], firebaseReady().collection("tags"), { tags: (data.tags && data.tags.tags) || data.tags || [] });
 
@@ -1926,7 +1953,13 @@ async function saveVideoRecord(video, successMessage) {
         body: JSON.stringify({ video: videoToStored(video) })
     });
 
-    showNotice(successMessage);
+    reportWhenSaved(successMessage);
+}
+
+// Shows the saved message only once Firebase has the change; otherwise a message that it is not saved yet.
+function reportWhenSaved(successMessage) {
+    const version = VideoPinVersion();
+    VideoPinWaitForSaved(version).then(saved => showNotice(saved ? successMessage : "Not saved to the database yet. It will be saved again."));
 }
 
 async function addVideoRecord(video) {
@@ -1936,7 +1969,7 @@ async function addVideoRecord(video) {
     });
 
     video.id = Number(result.id);   // the next free ID is handed out by the database
-    showNotice("Video added successfully.");
+    reportWhenSaved("Video added successfully.");
 }
 
 async function deleteVideoRecord(video) {
@@ -2972,7 +3005,7 @@ function createListRow(video) {
     const type = getUrlType(video.local);
 
     const cells = {
-        title: `<div class="list-title open-list-title">${video.thumbnail ? `<img class="list-title-thumb" src="${escapeHTML(normalizeVideoUrl(String(video.thumbnail).trim()))}" alt="" loading="lazy" onerror="this.style.display='none'">` : ""}${video.isNewFile ? '<span class="new-badge-inline">NEW</span>' : ""}<strong>${escapeHTML(video.title)}</strong></div>`,
+        title: `<div class="list-title open-list-title">${video.thumbnail ? `<img class="list-title-thumb" src="${escapeHTML(normalizeVideoUrl(String(video.thumbnail).trim()))}" alt="" loading="lazy" onerror="this.style.display='none'">` : ""}${video.isNewFile ? '<span class="new-badge-inline">NEW</span>' : ""}<strong>${escapeHTML(video.title)}</strong>${(VideoPinUnsavedIds() || new Set()).has(String(video.id)) ? '<span class="list-unsaved" title="Not saved to the database yet">⚠</span>' : ""}</div>`,
         femaleStars: `<div class="list-female-stars">${video.femaleStars ? `<span class="list-icon">♀️</span><span class="list-column-text">${listNameLinksHTML(parseTags(video.femaleStars), "star", "female")}</span>` : ""}</div>`,
         maleStars: `<div class="list-male-stars">${video.maleStars ? `<span class="list-icon">♂️</span><span class="list-column-text">${listNameLinksHTML(parseTags(video.maleStars), "star", "male")}</span>` : ""}</div>`,
         studio: `<div class="list-studio">${video.studio ? `<span class="list-icon">🎙️</span><span class="list-column-text">${listNameLinksHTML(parseTags(video.studio), "company", "studio")}</span>` : ""}</div>`,
@@ -5681,7 +5714,7 @@ async function saveTagOrder() {
     try {
         await tagsRequest(`${TAGS_API}/order`, "PUT", { ids: orderDraft.map(tag => tag.id), hidden: orderDraft.filter(tag => tag.hidden).map(tag => tag.id), separators: orderDraft.filter(tag => tag.separatorAfter).map(tag => tag.id) });
         closeOrderModal();
-        showTagsStatus("Tags bar order saved.");
+        VideoPinWaitForSaved(VideoPinVersion()).then(saved => showTagsStatus(saved ? "Tags bar order saved." : "Not saved to the database yet. It will be saved again.", !saved));
     } catch (error) {
         showTagsStatus(`Could not save the order: ${error.message}`, true);
     } finally {
@@ -7122,6 +7155,9 @@ function initializeVideoFieldSuggest() {
 }
 
 function initializeSharedEvents() {
+    // When Firebase confirms (or refuses) a save, the list shows the current state (warning icons).
+    window.addEventListener("vp-saved", () => { if (typeof refreshCurrentView === "function") refreshCurrentView(); });
+    window.addEventListener("vp-save-failed", () => { if (typeof refreshCurrentView === "function") refreshCurrentView(); });
     // On the home page, clicking a star, studio, distributor or tag name in the list fills the search box
     // with that name, so the results show here instead of opening another page.
     document.addEventListener("click", e => {
