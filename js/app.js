@@ -5448,14 +5448,13 @@ function initializeExtras() {
         search.dispatchEvent(new Event("input"));
         search.blur();
     });
-    // Paste icon: pastes the clipboard text at the cursor (replacing any selected text), then searches.
+    // Paste icon: clears the search box, then adds the clipboard text and searches.
     $("searchPasteBtn")?.addEventListener("click", async () => {
         try {
             const text = await navigator.clipboard.readText();
-            const start = search.selectionStart ?? search.value.length;
-            const end = search.selectionEnd ?? start;
-            search.value = search.value.slice(0, start) + text + search.value.slice(end);
-            search.setSelectionRange(start + text.length, start + text.length);
+            search.value = "";          // clear the search box first
+            search.value = text;        // then add the pasted text
+            search.setSelectionRange(text.length, text.length);
             search.dispatchEvent(new Event("input"));
         } catch {
             showNotice("Could not paste here. Press Ctrl+V in the search box.");
