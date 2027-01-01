@@ -4828,10 +4828,12 @@ function initializeScFitControls(footer) {
                 markScFitSelected(footer);
                 return;
             }
-            const next = getThumbFit(type, name) === mode ? "crop" : mode;
+            // The highlighted button decides the next state (the saved copy may not be updated yet).
+            const shown = footer.querySelector("[data-sc-fit].selected")?.dataset.scFit || "crop";
+            const next = shown === mode ? "crop" : mode;
             setThumbFit(type, name, next);
             applyScEntryFit(type, name, next);
-            markScFitSelected(footer);
+            markScFitSelected(footer, next);
         });
     });
     markScFitSelected(footer);
@@ -4839,8 +4841,8 @@ function initializeScFitControls(footer) {
 
 let pendingScFit = "crop";   // the Fit / Fill choice for a new entry (before it has a name)
 
-function markScFitSelected(root) {
-    const current = currentScDetails && currentScDetails.name ? getThumbFit(currentScDetails.type, currentScDetails.name) : pendingScFit;
+function markScFitSelected(root, forced) {
+    const current = forced !== undefined ? forced : (currentScDetails && currentScDetails.name ? getThumbFit(currentScDetails.type, currentScDetails.name) : pendingScFit);
     root.querySelectorAll("[data-sc-fit]").forEach(button =>
         button.classList.toggle("selected", current === button.dataset.scFit));
 }
