@@ -5513,3 +5513,15 @@ button.vl-link:hover { border-color: var(--accent-strong); background: var(--sur
     background: var(--surface);
     box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent-strong) 18%, transparent);
 }
+
+/* Search box: larger icons (search, clear, paste) */
+.search-container .search-icon { font-size: 17px; }
+.search-clear,
+.search-paste {
+    width: 26px;
+    height: 26px;
+}
+.search-clear svg,
+.search-paste svg { width: 15px; height: 15px; }
+.search-clear { right: 68px; }
+.search-paste { right: 38px; }
