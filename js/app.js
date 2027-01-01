@@ -4807,7 +4807,8 @@ function renderScFitControls() {
 
 // Updates the open popup and the matching card without re-rendering the grid.
 function applyScEntryFit(type, name, mode) {
-    $("scDetailsBody")?.querySelector(".sc-details-thumbnail, .sc-edit-thumb-preview")?.setAttribute("data-fit", mode);
+    // The preview in the popup (edit form or details) shows the same Fit / Fill at once.
+    $("scDetailsModal")?.querySelectorAll(".sc-details-thumbnail, .sc-edit-thumb-preview").forEach(el => el.setAttribute("data-fit", mode));
     document.querySelectorAll(".sc-card").forEach(card => {
         if (card.dataset.scType === type && card.dataset.scName === name) {
             card.querySelector(".sc-thumb")?.setAttribute("data-fit", mode);
