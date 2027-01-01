@@ -5405,3 +5405,13 @@ button.vl-link:hover { border-color: var(--accent-strong); background: var(--sur
     color: #fff;
     box-shadow: 0 6px 16px color-mix(in srgb, var(--accent-strong) 35%, transparent);
 }
+
+/* Add / Edit video popup: shorter header and footer */
+#addVideoModal .add-modal-header { padding: 5px 12px 4px; }
+#addVideoModal .add-modal-header h2 { font-size: 13px; line-height: 1.2; margin: 0; }
+#addVideoModal .add-modal-kicker { font-size: 8.5px; line-height: 1.2; }
+#addVideoModal .add-modal-header .modal-close { width: 22px; height: 22px; font-size: 12px; }
+#addVideoModal .modal-actions { padding: 4px 12px 5px; }
+#addVideoModal .modal-actions .cancel-btn,
+#addVideoModal .modal-actions .save-btn,
+#addVideoModal .modal-actions #deleteEditVideo { height: 24px; padding: 0 10px; font-size: 11px; }
