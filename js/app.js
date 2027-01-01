@@ -1607,6 +1607,7 @@ addEditVideoModal: `
                         <span class="vid-thumb-label">Thumbnail preview</span>
                         <div id="vidThumbPreview" class="sc-thumb sc-thumb-wide sc-edit-thumb-preview" data-fit="crop">
                             <img id="vidThumbImg" alt="">
+                            <span id="vidThumbText" class="sc-edit-thumb-text">No thumbnail</span>
                         </div>
                         <div class="sc-align-controls vid-fit-controls" title="Thumbnail alignment">
                             <button type="button" class="settings-seg" data-vid-fit="fit" title="Show the whole image inside the thumbnail">Fit</button>
@@ -3411,15 +3412,22 @@ function getVideoThumbFitForForm() {
 // Shows the thumbnail URL in the preview box (blank, loading, loaded, or unavailable).
 function updateVideoThumbPreview(value) {
     const img = $("vidThumbImg");
-    if (!img) return;
+    const text = $("vidThumbText");
+    if (!img || !text) return;
 
-    // The preview shows only the picture (no text).
     const url = normalizeVideoUrl(String(value || "").trim());
     img.style.display = "none";
-    if (!url) { img.removeAttribute("src"); return; }
+    text.style.display = "";
 
-    img.onload = () => { img.style.display = "block"; };
-    img.onerror = () => { img.style.display = "none"; };
+    if (!url) {
+        img.removeAttribute("src");
+        text.textContent = "No thumbnail";
+        return;
+    }
+
+    text.textContent = "Loading…";
+    img.onload = () => { img.style.display = "block"; text.style.display = "none"; };
+    img.onerror = () => { img.style.display = "none"; text.textContent = "Thumbnail unavailable"; };
     img.src = url;
 }
 
