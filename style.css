@@ -5360,3 +5360,48 @@ button.vl-link:hover { border-color: var(--accent-strong); background: var(--sur
 #addVideoModal .modal-actions .save-btn,
 #addVideoModal .modal-actions #deleteEditVideo { height: 30px; padding: 0 12px; font-size: 12px; }
 #addVideoModal .thumb-preview { max-height: 110px; }
+
+/* Add / Edit video popup: compact card design (same look as the tag and Stars/Companies popups) */
+#addVideoModal {
+    background: rgb(4 6 10 / .62);
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+}
+#addVideoModal .add-modal-content {
+    position: relative;
+    width: min(720px, 94vw);
+    max-height: 88vh;
+    border: 1px solid color-mix(in srgb, var(--accent-strong) 22%, var(--border));
+    border-radius: 16px;
+    background:
+        radial-gradient(120% 60% at 100% 0%, color-mix(in srgb, var(--accent-strong) 10%, transparent), transparent 60%),
+        var(--surface-2);
+    box-shadow: 0 24px 60px rgb(0 0 0 / .55);
+    overflow: hidden;
+}
+#addVideoModal .add-modal-content::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--accent-strong), color-mix(in srgb, var(--accent-strong) 30%, transparent));
+}
+#addVideoModal .add-modal-header { padding: 9px 14px 8px; border-bottom: 1px solid var(--border); }
+#addVideoModal .add-modal-header h2 { font-size: 14px; }
+#addVideoModal .add-modal-body { padding: 8px 12px; gap: 6px; overflow-y: auto; }
+#addVideoModal .form-grid { gap: 6px 8px; }
+#addVideoModal .form-group input,
+#addVideoModal .form-group select { height: 28px; font-size: 12px; border-radius: 8px; }
+#addVideoModal .form-group label { font-size: 9px; letter-spacing: .07em; text-transform: uppercase; color: var(--text-2); }
+#addVideoModal .form-group label small { font-size: 8.5px; text-transform: none; letter-spacing: 0; }
+#addVideoModal .form-group textarea { padding: 5px 8px; font-size: 12px; border-radius: 8px; }
+#addVideoModal .modal-actions { padding: 7px 12px 9px; border-top: 1px solid var(--border); background: rgb(0 0 0 / .18); }
+#addVideoModal .modal-actions .cancel-btn,
+#addVideoModal .modal-actions .save-btn,
+#addVideoModal .modal-actions #deleteEditVideo { height: 28px; padding: 0 12px; font-size: 11.5px; border-radius: 9px; }
+#addVideoModal .modal-actions .save-btn {
+    background: linear-gradient(180deg, var(--accent-strong), color-mix(in srgb, var(--accent-strong) 80%, #000));
+    border: 0;
+    color: #fff;
+    box-shadow: 0 6px 16px color-mix(in srgb, var(--accent-strong) 35%, transparent);
+}
