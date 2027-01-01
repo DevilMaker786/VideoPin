@@ -1604,7 +1604,6 @@ addEditVideoModal: `
                 <div class="vid-media-layout">
                     <!-- Thumbnail preview + Fit/Fill, the same pane as the stars/companies edit view -->
                     <div class="vid-thumb-col">
-                        <span class="vid-thumb-label">Thumbnail preview</span>
                         <div id="vidThumbPreview" class="sc-thumb sc-thumb-wide sc-edit-thumb-preview" data-fit="crop">
                             <img id="vidThumbImg" alt="">
                             <span id="vidThumbText" class="sc-edit-thumb-text">No thumbnail</span>
