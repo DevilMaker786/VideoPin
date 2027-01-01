@@ -5432,3 +5432,25 @@ button.vl-link:hover { border-color: var(--accent-strong); background: var(--sur
     #addVideoModal .add-modal-content { max-height: 96vh; overflow-y: auto; }
     #addVideoModal .add-modal-body { overflow: visible; }
 }
+
+/* Search: paste icon (left of the clear button) */
+.search-container #globalSearch { padding-right: 92px; }
+.search-paste {
+    position: absolute;
+    top: 50%;
+    right: 62px;
+    transform: translateY(-50%);
+    width: 20px;
+    height: 20px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: var(--surface-3);
+    color: var(--text-2);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.search-paste svg { width: 12px; height: 12px; }
+.search-paste:hover { color: var(--text-strong); }

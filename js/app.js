@@ -1456,6 +1456,7 @@ header: `<header class="header">
     <div class="search-container">
         <span class="search-icon">🔍</span>
         <input type="text" id="globalSearch" placeholder="Search videos, stars, studio, tags..." autocomplete="off">
+        <button id="searchPasteBtn" class="search-paste" type="button" title="Paste into search" aria-label="Paste into search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="3" width="8" height="4" rx="1"/><path d="M16 5h2a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h2"/></svg></button>
         <button id="clearSearchBtn" class="search-clear" type="button" hidden aria-label="Clear search" title="Clear search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     </div>
 
@@ -5446,6 +5447,20 @@ function initializeExtras() {
         search.value = "";
         search.dispatchEvent(new Event("input"));
         search.blur();
+    });
+    // Paste icon: pastes the clipboard text at the cursor (replacing any selected text), then searches.
+    $("searchPasteBtn")?.addEventListener("click", async () => {
+        try {
+            const text = await navigator.clipboard.readText();
+            const start = search.selectionStart ?? search.value.length;
+            const end = search.selectionEnd ?? start;
+            search.value = search.value.slice(0, start) + text + search.value.slice(end);
+            search.setSelectionRange(start + text.length, start + text.length);
+            search.dispatchEvent(new Event("input"));
+        } catch {
+            showNotice("Could not paste here. Press Ctrl+V in the search box.");
+        }
+        search.focus();
     });
     clear?.addEventListener("click", () => {
         search.value = "";
