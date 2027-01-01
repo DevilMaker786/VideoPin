@@ -5415,3 +5415,20 @@ button.vl-link:hover { border-color: var(--accent-strong); background: var(--sur
 #addVideoModal .modal-actions .cancel-btn,
 #addVideoModal .modal-actions .save-btn,
 #addVideoModal .modal-actions #deleteEditVideo { height: 24px; padding: 0 10px; font-size: 11px; }
+
+/* Add / Edit video popup: no scrollbar (everything fits; fields are compact) */
+#addVideoModal .add-modal-content { max-height: none; overflow: hidden; width: min(860px, 96vw); }
+#addVideoModal .add-modal-body { overflow: hidden; padding: 6px 10px; gap: 4px; }
+#addVideoModal .form-grid { gap: 4px 8px; }
+#addVideoModal .form-group { gap: 2px; }
+#addVideoModal .form-group label { font-size: 8.5px; line-height: 1.1; }
+#addVideoModal .form-group input,
+#addVideoModal .form-group select { height: 25px; padding: 0 7px; font-size: 11.5px; }
+#addVideoModal .form-group textarea { min-height: 0; height: 40px; font-size: 11.5px; }
+#addVideoModal .paste-btn { height: 25px; width: 25px; font-size: 11px; }
+#addVideoModal .thumb-preview,
+#addVideoModal .vid-thumb-preview { max-height: 90px; }
+@media (max-width: 600px) {
+    #addVideoModal .add-modal-content { max-height: 96vh; overflow-y: auto; }
+    #addVideoModal .add-modal-body { overflow: visible; }
+}
