@@ -5340,3 +5340,23 @@ button.vl-link:hover { border-color: var(--accent-strong); background: var(--sur
 
 /* A video row whose change is not in the database yet */
 .list-unsaved { margin-left: 6px; color: #f5a524; font-size: 12px; }
+
+/* Add / Edit video popup: compact */
+#addVideoModal .add-modal-content { width: min(760px, 94vw); max-height: 90vh; border-radius: 16px; overflow: hidden; }
+#addVideoModal .add-modal-header { padding: 10px 14px; }
+#addVideoModal .add-modal-header h2 { font-size: 15px; margin: 2px 0 0; }
+#addVideoModal .add-modal-kicker { font-size: 9.5px; letter-spacing: .12em; }
+#addVideoModal .add-modal-body { padding: 10px 12px; gap: 8px; }
+#addVideoModal .form-grid { gap: 8px; }
+#addVideoModal .form-group { gap: 3px; }
+#addVideoModal .form-group label { font-size: 10px; letter-spacing: .06em; }
+#addVideoModal .form-group input,
+#addVideoModal .form-group select,
+#addVideoModal .form-group textarea { height: 30px; padding: 0 8px; font-size: 12.5px; border-radius: 8px; }
+#addVideoModal .form-group textarea { height: auto; padding: 6px 8px; }
+#addVideoModal .paste-btn { height: 30px; width: 30px; font-size: 12px; }
+#addVideoModal .modal-actions { padding: 8px 12px; margin-top: 0; }
+#addVideoModal .modal-actions .cancel-btn,
+#addVideoModal .modal-actions .save-btn,
+#addVideoModal .modal-actions #deleteEditVideo { height: 30px; padding: 0 12px; font-size: 12px; }
+#addVideoModal .thumb-preview { max-height: 110px; }
