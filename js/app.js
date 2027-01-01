@@ -4473,9 +4473,10 @@ function renderStarsCompanies() {
 /* Fit / Fill is stored as a "thumbFit" field on each record ("fit" or "fill"). No field means the default, crop.
    Videos use the videos database, stars the stars database, studios and distributors the companies database. */
 function fitTarget(type, name) {
+    const same = value => getTagKey(value) === getTagKey(name);
     if (type === "video") return { collection: "videos", list: "videos", match: v => String(v.id) === String(name) };
-    if (type === "female" || type === "male") return { collection: "stars", list: "items", match: i => i.name === name && i.gender === type };
-    return { collection: "companies", list: "items", match: i => i.name === name };
+    if (type === "female" || type === "male") return { collection: "stars", list: "items", match: i => same(i.name) && i.gender === type };
+    return { collection: "companies", list: "items", match: i => same(i.name) };
 }
 
 function getThumbFit(type, name) {
@@ -4604,6 +4605,7 @@ function openScNewEntryModal(type, imagePath, suggestedName) {
         ...Object.fromEntries(SC_LINK_COLUMNS.map(column => [column, ""]))
     };
     currentScDetails = { type, name: "", details: { ...details } };
+    pendingScFit = "crop";
 
     openScEditInline({ type, name: suggestedName, path: imagePath }, type, suggestedName, details, { isNew: true });
 }
@@ -4819,6 +4821,11 @@ function initializeScFitControls(footer) {
             if (!currentScDetails) return;
             const { type, name } = currentScDetails;
             const mode = button.dataset.scFit;
+            if (!name) {   // a new entry: applied when it is saved
+                pendingScFit = pendingScFit === mode ? "crop" : mode;
+                markScFitSelected(footer);
+                return;
+            }
             const next = getThumbFit(type, name) === mode ? "crop" : mode;
             setThumbFit(type, name, next);
             applyScEntryFit(type, name, next);
@@ -4828,8 +4835,10 @@ function initializeScFitControls(footer) {
     markScFitSelected(footer);
 }
 
+let pendingScFit = "crop";   // the Fit / Fill choice for a new entry (before it has a name)
+
 function markScFitSelected(root) {
-    const current = currentScDetails ? getThumbFit(currentScDetails.type, currentScDetails.name) : "crop";
+    const current = currentScDetails && currentScDetails.name ? getThumbFit(currentScDetails.type, currentScDetails.name) : pendingScFit;
     root.querySelectorAll("[data-sc-fit]").forEach(button =>
         button.classList.toggle("selected", current === button.dataset.scFit));
 }
@@ -4950,6 +4959,7 @@ function renderScEditView(type, name, details, options = {}) {
         }
 
         await updateScDetails(type, finalName, values);
+        if (isNew && pendingScFit !== "crop") setThumbFit(type, finalName, pendingScFit);   // the Fit / Fill chosen for the new entry
 
         // Refresh the card thumbnail immediately without changing any other card behaviour.
         // For a brand-new entry this also drops its image out of the "New" scan, since it's
