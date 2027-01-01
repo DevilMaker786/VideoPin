@@ -5472,3 +5472,12 @@ button.vl-link:hover { border-color: var(--accent-strong); background: var(--sur
 /* Tag bar and letter/filter bars: same padding on every page (3px top and bottom, 14px sides) */
 .tag-section,
 .sc-bar { padding: 3px 14px; }
+
+/* The bars inside the sticky group stick as one group (no second offset, so no gap under the header) */
+.sticky-bars > .sc-bar,
+.sticky-bars > .tag-section,
+.sticky-bars .sc-bar,
+.sticky-bars .tag-section {
+    position: relative;
+    top: auto;
+}

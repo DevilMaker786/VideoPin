@@ -14,6 +14,6 @@
         script.onerror = () => console.error("Could not load " + file);
         document.head.appendChild(script);
     });
-    const version = "20261221eb";
+    const version = "20261221ec";
     document.write('<script src="js/app.js?v=' + version + '"><\/script>');
 })();
