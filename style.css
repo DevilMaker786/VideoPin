@@ -5468,3 +5468,7 @@ button.vl-link:hover { border-color: var(--accent-strong); background: var(--sur
     font-size: 14px;
 }
 .search-container .search-icon { line-height: 40px; }
+
+/* Tag bar and letter/filter bars: same padding on every page (3px top and bottom, 14px sides) */
+.tag-section,
+.sc-bar { padding: 3px 14px; }
