@@ -5508,3 +5508,6 @@ button.vl-link:hover { border-color: var(--accent-strong); background: var(--sur
     #addVideoModal .form-grid.five-column-grid > .form-group { grid-column: span 1; }
     #addVideoModal .form-grid.five-column-grid > .form-group.span-4 { grid-column: span 2; }
 }
+
+/* Add / Edit video popup: narrower */
+#addVideoModal .add-modal-content { width: min(720px, 92vw); }
