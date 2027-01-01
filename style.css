@@ -5481,3 +5481,16 @@ button.vl-link:hover { border-color: var(--accent-strong); background: var(--sur
     position: relative;
     top: auto;
 }
+
+/* Search box: larger icons (search, clear, paste); clear stays before paste */
+.search-container .search-icon { font-size: 17px; }
+.search-clear,
+.search-paste {
+    width: 26px;
+    height: 26px;
+}
+.search-clear svg,
+.search-paste svg { width: 15px; height: 15px; }
+.search-clear { right: 66px; }
+.search-paste { right: 34px; }
+.search-container #globalSearch { padding-right: 100px; }
