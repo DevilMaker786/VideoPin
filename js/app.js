@@ -844,6 +844,7 @@ async function pasteIntoField(targetId) {
     // Turns a stored company into the four-category shape the pages use (IAFD / DATA 18 for that role).
     function companyForRole(item, role) {
         const out = { name: item.name, favorite: item.favorite === true };
+        if (item.thumbFit) out.thumbFit = item.thumbFit;   // the Fit / Fill choice comes back with the list
         COMPANY_SHARED.forEach(c => { out[c] = item[c] || ""; });
         out.IAFD = item[COMPANY_LINK[role].IAFD] || "";
         out["DATA 18"] = item[COMPANY_LINK[role]["DATA 18"]] || "";
