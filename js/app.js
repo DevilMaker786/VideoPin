@@ -1530,59 +1530,59 @@ addEditVideoModal: `
 
             <!-- ==================== BASIC DETAILS ==================== -->
             <section class="form-section">
-                <div class="form-grid">
-                    <div class="form-group">
+                <div class="form-grid five-column-grid">
+                    <div class="form-group span-2">
                         <label for="newFemaleStars">Female Stars</label>
                         <div class="form-input-row">
                             <input type="text" id="newFemaleStars" autocomplete="off">
                             <button type="button" class="paste-btn" data-paste-target="newFemaleStars" title="Paste from clipboard">📋</button>
                         </div>
                     </div>
-                    <div class="form-group">
+                    <div class="form-group span-2">
                         <label for="newMaleStars">Male Stars</label>
                         <div class="form-input-row">
                             <input type="text" id="newMaleStars" autocomplete="off">
                             <button type="button" class="paste-btn" data-paste-target="newMaleStars" title="Paste from clipboard">📋</button>
                         </div>
                     </div>
-                </div>
-                <div class="form-grid four-column-grid">
-                    <div class="form-group span-3">
-                        <label for="newTitle">Movie / Video Title <span>*</span></label>
-                        <div class="form-input-row">
-                            <input type="text" id="newTitle" autocomplete="off" required>
-                            <button type="button" class="paste-btn" data-paste-target="newTitle" title="Paste from clipboard">📋</button>
-                        </div>
-                    </div>
-                    <div class="form-group">
+                    <div class="form-group ">
                         <label for="newDate">Date</label>
                         <div class="form-input-row">
                             <input type="date" id="newDate">
                         </div>
                     </div>
                 </div>
-                <div class="form-grid four-column-grid">
-                    <div class="form-group">
+                <div class="form-grid five-column-grid">
+                    <div class="form-group span-4">
+                        <label for="newTitle">Movie / Video Title <span>*</span></label>
+                        <div class="form-input-row">
+                            <input type="text" id="newTitle" autocomplete="off" required>
+                            <button type="button" class="paste-btn" data-paste-target="newTitle" title="Paste from clipboard">📋</button>
+                        </div>
+                    </div>
+                    <div class="form-group ">
+                        <label for="newDuration">Duration</label>
+                        <div class="form-input-row">
+                            <input type="text" id="newDuration" placeholder="e.g. 12:30" autocomplete="off">
+                        </div>
+                    </div>
+                </div>
+                <div class="form-grid five-column-grid">
+                    <div class="form-group span-2">
                         <label for="newStudio">Studio</label>
                         <div class="form-input-row">
                             <input type="text" id="newStudio" autocomplete="off">
                             <button type="button" class="paste-btn" data-paste-target="newStudio" title="Paste from clipboard">📋</button>
                         </div>
                     </div>
-                    <div class="form-group">
+                    <div class="form-group span-2">
                         <label for="newDistributor">Distributor</label>
                         <div class="form-input-row">
                             <input type="text" id="newDistributor" autocomplete="off">
                             <button type="button" class="paste-btn" data-paste-target="newDistributor" title="Paste from clipboard">📋</button>
                         </div>
                     </div>
-                    <div class="form-group">
-                        <label for="newDuration">Duration</label>
-                        <div class="form-input-row">
-                            <input type="text" id="newDuration" placeholder="e.g. 12:30" autocomplete="off">
-                        </div>
-                    </div>
-                    <div class="form-group">
+                    <div class="form-group ">
                         <label for="newViews">Views</label>
                         <div class="form-input-row">
                             <input type="number" id="newViews" min="0" value="">

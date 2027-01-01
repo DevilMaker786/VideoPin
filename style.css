@@ -5494,3 +5494,17 @@ button.vl-link:hover { border-color: var(--accent-strong); background: var(--sur
 .search-clear { right: 66px; }
 .search-paste { right: 34px; }
 .search-container #globalSearch { padding-right: 100px; }
+
+/* Add / Edit video popup: rows
+   row 1: Female (2), Male (2), Date (1)
+   row 2: Title (4), Duration (1)
+   row 3: Studio (2), Distributor (2), Views (1) */
+#addVideoModal .form-grid.five-column-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+#addVideoModal .form-grid.five-column-grid > .form-group.span-2 { grid-column: span 2; }
+#addVideoModal .form-grid.five-column-grid > .form-group.span-4 { grid-column: span 4; }
+#addVideoModal .form-grid.five-column-grid > .form-group:not(.span-2):not(.span-4) { grid-column: span 1; }
+@media (max-width: 600px) {
+    #addVideoModal .form-grid.five-column-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    #addVideoModal .form-grid.five-column-grid > .form-group { grid-column: span 1; }
+    #addVideoModal .form-grid.five-column-grid > .form-group.span-4 { grid-column: span 2; }
+}
