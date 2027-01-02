@@ -5532,3 +5532,8 @@ button.vl-link:hover { border-color: var(--accent-strong); background: var(--sur
     z-index: 1;
 }
 .search-container #globalSearch { padding-left: 46px; }
+
+/* Search box: paste icon moved to the right edge (clear stays before it) */
+.search-paste { right: 10px; }
+.search-clear { right: 42px; }
+.search-container #globalSearch { padding-right: 78px; }
