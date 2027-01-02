@@ -5511,3 +5511,24 @@ button.vl-link:hover { border-color: var(--accent-strong); background: var(--sur
 
 /* Add / Edit video popup: narrower */
 #addVideoModal .add-modal-content { width: min(720px, 92vw); }
+
+/* Search box: the search icon is highlighted (its own accent circle, with space before the text) */
+.search-container .search-icon {
+    position: absolute;
+    left: 8px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 28px;
+    height: 28px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--accent-strong), color-mix(in srgb, var(--accent-strong) 70%, #000));
+    box-shadow: 0 4px 12px color-mix(in srgb, var(--accent-strong) 35%, transparent);
+    font-size: 14px;
+    line-height: 1;
+    pointer-events: none;
+    z-index: 1;
+}
+.search-container #globalSearch { padding-left: 46px; }
