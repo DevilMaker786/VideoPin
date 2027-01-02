@@ -5609,3 +5609,47 @@ button.vl-link:hover { border-color: var(--accent-strong); background: var(--sur
 }
 #addVideoModal .tag-chip-x svg { width: 9px; height: 9px; }
 #addVideoModal .tag-chip-x:hover { background: rgb(255 90 110 / .28); color: #fff; }
+
+/* Add / Edit video popup: Tags box (chips + typing field in one box) */
+#addVideoModal .tag-editor {
+    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 6px;
+    min-height: 28px;
+    padding: 3px 30px 3px 4px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--surface);
+    cursor: text;
+    transition: border-color .15s ease, box-shadow .15s ease;
+}
+#addVideoModal .tag-editor:focus-within {
+    border-color: var(--accent-strong);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent-strong) 18%, transparent);
+}
+#addVideoModal .tag-editor-chips { display: contents; }
+#addVideoModal .tag-editor-input {
+    flex: 1 1 120px;
+    min-width: 110px;
+    height: 20px;
+    padding: 0 4px;
+    border: 0;
+    background: transparent;
+    color: var(--text-strong);
+    font-size: 12px;
+    outline: none;
+}
+#addVideoModal .tag-editor-paste {
+    position: absolute;
+    right: 4px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 22px;
+    height: 22px;
+    font-size: 11px;
+}
+#addVideoModal .tag-chip[draggable="true"] { cursor: grab; }
+#addVideoModal .tag-chip.dragging { opacity: .4; }
+#addVideoModal .tag-chip-name { white-space: nowrap; }

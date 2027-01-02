@@ -1606,12 +1606,13 @@ addEditVideoModal: `
                 </div>
                 <div class="form-grid">
                     <div class="form-group full-width">
-                        <label for="newTags">Tags</label>
-                        <div class="form-input-row">
-                            <input type="text" id="newTags" placeholder="Tag1, Tag2, Tag3" autocomplete="off">
-                            <button type="button" class="paste-btn" data-paste-target="newTags" title="Paste from clipboard">📋</button>
+                        <label for="newTagsText">Tags <small>(Enter or comma adds, drag to reorder)</small></label>
+                        <div class="tag-editor" id="newTagsEditor">
+                            <div class="tag-editor-chips" id="newTagsChips"></div>
+                            <input type="text" id="newTagsText" class="tag-editor-input" placeholder="Type a tag" autocomplete="off">
+                            <button type="button" class="tag-editor-paste paste-btn" data-paste-target="newTagsText" title="Paste from clipboard">📋</button>
                         </div>
-                        <div id="newTagsChips" class="tag-chips"></div>
+                        <input type="hidden" id="newTags">
                     </div>
                 </div>
             </section>
@@ -3505,8 +3506,7 @@ function openEditVideoModal(id) {
     $("newDuration").value = video.duration;
     $("newViews").value = video.views;
     if ($("newDuration")) $("newDuration").onblur = () => { const d = normalizeDuration($("newDuration").value); if (d !== null) $("newDuration").value = d; };
-    $("newTags").value = video.tags.join(", ");
-    renderTagChips();
+    setTagEditorTags(video.tags);
     $("newDate").value = video.date;
     $("newThumbnail").value = video.thumbnail;
     $("newVideoUrl").value = video.local;
@@ -3545,7 +3545,7 @@ function clearVideoForm() {
         if ($(id)) $(id).value = "";
     });
     $("newViews").value = "";
-    renderTagChips();
+    setTagEditorTags([]);
 }
 
 /* ==================== SAVE / DELETE ==================== */
@@ -7123,13 +7123,86 @@ async function markListedMainTags() {
 
 // Add / Edit video: suggestions while typing in a field (Tags, Studio, Distributor).
 // Tags are comma-separated (the list follows the text after the last comma); Studio and Distributor are single values.
-// Shows the tags of the Tags field as chips, each with a small × to remove it.
+// The Tags box: chips (drag to reorder, × to remove) and a typing field. The list is kept in tagEditorTags;
+// the hidden "newTags" field holds it as a comma list, which is what is saved.
+let tagEditorTags = [];
+let dragTagIndex = -1;
+function setTagEditorTags(list) {
+    tagEditorTags = [...new Set((list || []).map(tag => String(tag).trim()).filter(Boolean))];
+    renderTagChips();
+}
 function renderTagChips() {
-    const box = $("newTagsChips");
-    if (!box || !$("newTags")) return;
-    const tags = parseTags($("newTags").value);
-    box.innerHTML = tags.map((tag, index) => `
-        <span class="tag-chip">${escapeHTML(tag)}<button type="button" class="tag-chip-x" data-chip="${index}" aria-label="Remove ${escapeHTML(tag)}" title="Remove"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></span>`).join("");
+    const hidden = $("newTags"), box = $("newTagsChips");
+    if (!hidden || !box) return;
+    hidden.value = tagEditorTags.join(", ");
+    box.innerHTML = tagEditorTags.map((tag, index) => `
+        <span class="tag-chip" draggable="true" data-chip-index="${index}">
+            <span class="tag-chip-name">${escapeHTML(tag)}</span>
+            <button type="button" class="tag-chip-x" data-chip="${index}" aria-label="Remove ${escapeHTML(tag)}" title="Remove"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+        </span>`).join("");
+}
+function addTagChip(text) {
+    const tag = String(text).trim();
+    if (!tag || tagEditorTags.some(existing => getTagKey(existing) === getTagKey(tag))) return;
+    tagEditorTags.push(tag);
+    renderTagChips();
+}
+// Turns the typed text into chip(s): everything typed before a comma, or all of it on Enter / leaving the field.
+function commitTagText() {
+    const input = $("newTagsText");
+    if (!input || !input.value.trim()) return;
+    input.value.split(",").map(part => part.trim()).filter(Boolean).forEach(addTagChip);
+    input.value = "";
+}
+function initializeTagEditor() {
+    const input = $("newTagsText"), box = $("newTagsChips");
+    if (!input || !box) return;
+    input.addEventListener("input", () => {
+        if (!input.value.includes(",")) return;
+        const parts = input.value.split(",");
+        const rest = parts.pop();
+        parts.map(part => part.trim()).filter(Boolean).forEach(addTagChip);
+        input.value = rest.trimStart();
+    });
+    input.addEventListener("keydown", e => {
+        if (e.key === "Enter") { e.preventDefault(); commitTagText(); }
+        if (e.key === "Backspace" && !input.value && tagEditorTags.length) { tagEditorTags.pop(); renderTagChips(); }
+    });
+    input.addEventListener("blur", commitTagText);
+    // A suggestion picked from the list becomes a chip.
+    document.addEventListener("mousedown", e => {
+        if (e.target.closest && e.target.closest(".tag-sub-suggest [data-pick-name]")) setTimeout(commitTagText, 0);
+    });
+    $("newTagsEditor")?.addEventListener("click", e => { if (!e.target.closest("button")) input.focus(); });
+    box.addEventListener("click", e => {
+        const remove = e.target.closest("[data-chip]");
+        if (!remove) return;
+        tagEditorTags.splice(Number(remove.dataset.chip), 1);
+        renderTagChips();
+    });
+    box.addEventListener("dragstart", e => {
+        const chip = e.target.closest("[data-chip-index]");
+        if (!chip) return;
+        dragTagIndex = Number(chip.dataset.chipIndex);
+        e.dataTransfer.effectAllowed = "move";
+        e.dataTransfer.setData("text/plain", String(dragTagIndex));
+        chip.classList.add("dragging");
+    });
+    box.addEventListener("dragover", e => {
+        if (dragTagIndex < 0 || !e.target.closest("[data-chip-index]")) return;
+        e.preventDefault();
+    });
+    box.addEventListener("drop", e => {
+        const chip = e.target.closest("[data-chip-index]");
+        if (dragTagIndex < 0 || !chip) return;
+        e.preventDefault();
+        const to = Number(chip.dataset.chipIndex);
+        const [moved] = tagEditorTags.splice(dragTagIndex, 1);
+        tagEditorTags.splice(to, 0, moved);
+        dragTagIndex = -1;
+        renderTagChips();
+    });
+    box.addEventListener("dragend", () => { dragTagIndex = -1; renderTagChips(); });
 }
 
 function attachFieldSuggest(inputId, candidates, commaSeparated) {
@@ -7202,18 +7275,8 @@ function distributorSuggestions() {
 
 function initializeVideoFieldSuggest() {
     attachFieldSuggest("tagMainInput", () => tagDatabase.filter(tag => tag.isMain === true).map(tag => tag.name), false);
-    attachFieldSuggest("newTags", allTagNames, true);
-    ["input", "change", "focusout"].forEach(type => $("newTags")?.addEventListener(type, renderTagChips));
-    $("addVideoModal")?.addEventListener("click", () => setTimeout(renderTagChips, 0));
-    // A small × on a tag chip removes that tag from the list.
-    $("newTagsChips")?.addEventListener("click", e => {
-        const remove = e.target.closest("[data-chip]");
-        if (!remove) return;
-        const tags = parseTags($("newTags").value);
-        tags.splice(Number(remove.dataset.chip), 1);
-        $("newTags").value = tags.join(", ");
-        renderTagChips();
-    });
+    attachFieldSuggest("newTagsText", allTagNames, false);
+    initializeTagEditor();
     attachFieldSuggest("newStudio", () => companyNames("studio"), false);
     attachFieldSuggest("newDistributor", distributorSuggestions, false);
 }
@@ -7254,7 +7317,7 @@ function initializeSharedEvents() {
     $("addVideoModal")?.addEventListener("keydown", e => {
         if (e.key !== "Enter" || e.isComposing || e.shiftKey) return;
         if (!$("addVideoModal").classList.contains("show")) return;
-        if (e.target.tagName !== "INPUT" || e.target.type === "button" || e.target.type === "checkbox") return;
+        if (e.target.tagName !== "INPUT" || e.target.type === "button" || e.target.type === "checkbox" || e.target.id === "newTagsText") return;
         e.preventDefault();
         saveVideoFromForm();
     });
