@@ -33,6 +33,16 @@ let currentSubTag = "all";        // currently selected tag filter
 let currentSource = "all";     // "all" / "local" / "new" — home-page source filter
 let newVideoFiles = [];        // video-like objects for files found in the picked video folder that
                                 // aren't referenced by any video's URL in the videos database (see js/13-new-files.js)
+// Search text and titles are compared the same way: curly quotes and apostrophes match straight ones, "…" matches "...", case and extra spaces are ignored.
+const searchKey = value => String(value ?? "")
+    .normalize("NFKC")
+    .replace(/[\u2018\u2019\u201A\u201B\u2032\u0060\u00B4]/g, "'")
+    .replace(/[\u201C\u201D\u201E\u201F\u2033]/g, '"')
+    .replace(/\u2026/g, "...")
+    .replace(/[\u2010-\u2015\u2212]/g, "-")
+    .toLowerCase()
+    .replace(/\s+/g, " ")
+    .trim();
 let searchText = "";           // current text typed into the header search box
 let editingVideoId = null;     // id of the video being edited, or null when adding a new one
 let currentView = "grid";      // "grid" or "list" — which home-page view is showing
@@ -2367,7 +2377,7 @@ function syncSourceFilter() {
 /* ==================== FILTERING / SORTING ==================== */
 // Returns videos matching the current tag + source + search text (the single source of truth for what's "visible").
 function getFilteredVideos() {
-    const search = searchText.trim().toLowerCase();
+    const search = searchKey(searchText);
 
     // "New" filter shows folder-scan results instead of the `videos` list — see js/13-new-files.js.
     if (currentSource === "new") {
@@ -2397,7 +2407,7 @@ function getFilteredVideos() {
             video.distributor, ...getDisplayTags(video),
             video.local, video.url2, video.url3, video.url4, video.url5,
             video.iafd, video.data18, video.url6, video.url7
-        ].join(" ").toLowerCase();
+        ].map(searchKey).join(" ");
 
         return searchableText.includes(search);
     });
@@ -4410,14 +4420,14 @@ function renderStarsCompanies() {
     // The inline edit panel lives inside the grid; move it out before the cards are rebuilt.
     if (scEditInline) detachScInlinePanel();
 
-    const query = searchText.trim().toLowerCase();
+    const query = searchKey(searchText);
     const isCeleb = isCelebType(scType);
     let list, countText, emptyText;
 
     const sourceList = scFavoritesOnly ? getFavoriteScList() : getCurrentScList();
     list = sortScList(sourceList.filter(item =>
         (scLetter === "all" || item.name[0].toUpperCase() === scLetter) &&
-        (!query || item.name.toLowerCase().includes(query))
+        (!query || searchKey(item.name).includes(query))
     ));
     const [singular, plural] = isCeleb ? ["celebrity", "celebrities"] : ["company", "companies"];
     countText = `${list.length} ${list.length === 1 ? singular : plural}`;
@@ -5525,7 +5535,7 @@ function initializeDataPages() {
 }
 
 const searchMatches = (...texts) => {
-    const query = searchText.trim().toLowerCase();
+    const query = searchKey(searchText);
     return !query || texts.join(" ").toLowerCase().includes(query);
 };
 
@@ -6054,7 +6064,7 @@ function getTagBrowseEntries() {
 
 // Applies the bars (type, tag, not-in-database, search) and the sort.
 function getTagBrowseList() {
-    const search = searchText.trim().toLowerCase();
+    const search = searchKey(searchText);
     const byName = (a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: "base" });
 
     const list = getTagBrowseEntries().filter(entry => {
@@ -6062,7 +6072,7 @@ function getTagBrowseList() {
         if (tbType === "sub" && !entry.isSub) return false;
         if (tbTag !== "all" && entry.key !== tbTag && !(entry.isSub && entry.parentKey === tbTag)) return false;
         if (tbNotInDb && entry.inDb) return false;
-        if (search && !entry.name.toLowerCase().includes(search)) return false;
+        if (search && !searchKey(entry.name).includes(search)) return false;
         return true;
     });
 
