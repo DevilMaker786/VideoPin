@@ -43,6 +43,8 @@ const searchKey = value => String(value ?? "")
     .toLowerCase()
     .replace(/\s+/g, " ")
     .trim();
+// Words in any order: every word typed must appear in the text (e.g. "Deal Daddy" finds "Daddy's ... Deal").
+const searchWordsMatch = (text, query) => !query || query.split(" ").filter(Boolean).every(word => text.includes(word));
 let searchText = "";           // current text typed into the header search box
 let editingVideoId = null;     // id of the video being edited, or null when adding a new one
 let currentView = "grid";      // "grid" or "list" — which home-page view is showing
@@ -2409,7 +2411,7 @@ function getFilteredVideos() {
             video.iafd, video.data18, video.url6, video.url7
         ].map(searchKey).join(" ");
 
-        return searchableText.includes(search);
+        return searchWordsMatch(searchableText, search);
     });
 }
 
@@ -4427,7 +4429,7 @@ function renderStarsCompanies() {
     const sourceList = scFavoritesOnly ? getFavoriteScList() : getCurrentScList();
     list = sortScList(sourceList.filter(item =>
         (scLetter === "all" || item.name[0].toUpperCase() === scLetter) &&
-        (!query || searchKey(item.name).includes(query))
+        searchWordsMatch(searchKey(item.name), query)
     ));
     const [singular, plural] = isCeleb ? ["celebrity", "celebrities"] : ["company", "companies"];
     countText = `${list.length} ${list.length === 1 ? singular : plural}`;
@@ -6072,7 +6074,7 @@ function getTagBrowseList() {
         if (tbType === "sub" && !entry.isSub) return false;
         if (tbTag !== "all" && entry.key !== tbTag && !(entry.isSub && entry.parentKey === tbTag)) return false;
         if (tbNotInDb && entry.inDb) return false;
-        if (search && !searchKey(entry.name).includes(search)) return false;
+        if (search && !searchWordsMatch(searchKey(entry.name), search)) return false;
         return true;
     });
 
