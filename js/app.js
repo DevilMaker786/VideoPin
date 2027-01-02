@@ -41,6 +41,7 @@ const searchKey = value => String(value ?? "")
     .replace(/\u2026/g, "...")
     .replace(/[\u2010-\u2015\u2212]/g, "-")
     .toLowerCase()
+    .replace(/[^\p{L}\p{N}]+/gu, " ")   // symbols (" ' ! - ( ) . etc.) are ignored: only the words count
     .replace(/\s+/g, " ")
     .trim();
 // Words in any order: every word typed must appear in the text (e.g. "Deal Daddy" finds "Daddy's ... Deal").
