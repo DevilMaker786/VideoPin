@@ -1611,6 +1611,7 @@ addEditVideoModal: `
                             <input type="text" id="newTags" placeholder="Tag1, Tag2, Tag3" autocomplete="off">
                             <button type="button" class="paste-btn" data-paste-target="newTags" title="Paste from clipboard">📋</button>
                         </div>
+                        <div id="newTagsChips" class="tag-chips"></div>
                     </div>
                 </div>
             </section>
@@ -3505,6 +3506,7 @@ function openEditVideoModal(id) {
     $("newViews").value = video.views;
     if ($("newDuration")) $("newDuration").onblur = () => { const d = normalizeDuration($("newDuration").value); if (d !== null) $("newDuration").value = d; };
     $("newTags").value = video.tags.join(", ");
+    renderTagChips();
     $("newDate").value = video.date;
     $("newThumbnail").value = video.thumbnail;
     $("newVideoUrl").value = video.local;
@@ -3543,6 +3545,7 @@ function clearVideoForm() {
         if ($(id)) $(id).value = "";
     });
     $("newViews").value = "";
+    renderTagChips();
 }
 
 /* ==================== SAVE / DELETE ==================== */
@@ -7120,6 +7123,15 @@ async function markListedMainTags() {
 
 // Add / Edit video: suggestions while typing in a field (Tags, Studio, Distributor).
 // Tags are comma-separated (the list follows the text after the last comma); Studio and Distributor are single values.
+// Shows the tags of the Tags field as chips, each with a small × to remove it.
+function renderTagChips() {
+    const box = $("newTagsChips");
+    if (!box || !$("newTags")) return;
+    const tags = parseTags($("newTags").value);
+    box.innerHTML = tags.map((tag, index) => `
+        <span class="tag-chip">${escapeHTML(tag)}<button type="button" class="tag-chip-x" data-chip="${index}" aria-label="Remove ${escapeHTML(tag)}" title="Remove"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></span>`).join("");
+}
+
 function attachFieldSuggest(inputId, candidates, commaSeparated) {
     const input = $(inputId);
     if (!input) return;
@@ -7191,6 +7203,17 @@ function distributorSuggestions() {
 function initializeVideoFieldSuggest() {
     attachFieldSuggest("tagMainInput", () => tagDatabase.filter(tag => tag.isMain === true).map(tag => tag.name), false);
     attachFieldSuggest("newTags", allTagNames, true);
+    ["input", "change", "focusout"].forEach(type => $("newTags")?.addEventListener(type, renderTagChips));
+    $("addVideoModal")?.addEventListener("click", () => setTimeout(renderTagChips, 0));
+    // A small × on a tag chip removes that tag from the list.
+    $("newTagsChips")?.addEventListener("click", e => {
+        const remove = e.target.closest("[data-chip]");
+        if (!remove) return;
+        const tags = parseTags($("newTags").value);
+        tags.splice(Number(remove.dataset.chip), 1);
+        $("newTags").value = tags.join(", ");
+        renderTagChips();
+    });
     attachFieldSuggest("newStudio", () => companyNames("studio"), false);
     attachFieldSuggest("newDistributor", distributorSuggestions, false);
 }

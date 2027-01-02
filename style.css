@@ -5577,3 +5577,35 @@ button.vl-link:hover { border-color: var(--accent-strong); background: var(--sur
 #settingsMenuBtn.header-icon-link:hover { color: var(--text-strong); border-color: color-mix(in srgb, var(--accent-strong) 50%, var(--border)); }
 #settingsMenuBtn .header-icon { transition: transform .45s ease; }
 #settingsMenuBtn.header-icon-link:hover .header-icon { transform: rotate(60deg); }
+
+/* Add / Edit video popup: tag chips with a small remove (×) */
+#addVideoModal .tag-chips { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+#addVideoModal .tag-chips:empty { display: none; }
+#addVideoModal .tag-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    height: 20px;
+    padding: 0 3px 0 8px;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--accent-strong) 14%, transparent);
+    border: 1px solid color-mix(in srgb, var(--accent-strong) 35%, transparent);
+    color: var(--text-strong);
+    font-size: 11px;
+    line-height: 1;
+}
+#addVideoModal .tag-chip-x {
+    width: 16px;
+    height: 16px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--text-2);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+}
+#addVideoModal .tag-chip-x svg { width: 9px; height: 9px; }
+#addVideoModal .tag-chip-x:hover { background: rgb(255 90 110 / .28); color: #fff; }
